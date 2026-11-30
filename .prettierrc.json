@@ -1,0 +1,29 @@
+{
+  "singleQuote": true,
+  "trailingComma": "all",
+  "printWidth": 100,
+  "plugins": ["prettier-plugin-tailwindcss"],
+  "tailwindFunctions": ["tv"],
+  "tailwindPreserveWhitespace": true,
+  "tailwindPreserveDuplicates": true,
+  "overrides": [
+    {
+      "files": "apps/web/**",
+      "options": {
+        "tailwindStylesheet": "./apps/web/src/app/app.css"
+      }
+    },
+    {
+      "files": "apps/ops/**",
+      "options": {
+        "tailwindStylesheet": "./apps/ops/src/app/app.css"
+      }
+    },
+    {
+      "files": "apps/seller/**",
+      "options": {
+        "tailwindStylesheet": "./apps/seller/src/app/app.css"
+      }
+    }
+  ]
+}

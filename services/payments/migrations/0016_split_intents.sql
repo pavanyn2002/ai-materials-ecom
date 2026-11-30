@@ -1,0 +1,1 @@
+CREATE INDEX "holds_intent_idx" ON "holds" USING btree ("payment_intent_id");

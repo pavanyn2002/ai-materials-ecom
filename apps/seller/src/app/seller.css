@@ -1,0 +1,71 @@
+/* Seller Hub: a ledger for a supplier's desk (ui-direction.md §2). Tables first on ruled paper,
+   quiet chrome in site-board ink, tabular figures in Indian grouping, and one signature: the
+   quality meter, ten ledger cells beside each listing with the exact fix next to it. Colour has
+   one job each (§4): green done and the primary action, amber waiting for you, red a problem,
+   clay for the material and the current place. Every state also has an icon and a word. */
+:root {
+  /* --color-clay is the brand's clay seed in @brand/tokens (a setting since R2-75). */
+  --color-clay-ink: #8f3f1e;
+  --paper: oklch(0.982 0.005 85);
+  --sheet: #fff;
+  --rule: oklch(0.905 0.008 80);
+  --rule-strong: oklch(0.76 0.012 80);
+  --ink: var(--color-primary-900);
+  --text: oklch(0.21 0.01 80);
+  --muted: oklch(0.44 0.012 80);
+  --good: var(--color-primary-600);
+  --fair: var(--color-warning-500);
+  --poor: var(--color-danger-600);
+  --gutter: 1rem;
+  --rail: 15.5rem;
+  --radius: 8px;
+  --tap: 2.75rem;
+  --display-num: clamp(1.75rem, 1.35rem + 1.6vw, 2.5rem);
+}
+html,
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--text);
+}
+html {
+  scroll-padding-top: 4.5rem;
+}
+::selection {
+  background: color-mix(in oklch, var(--color-clay) 22%, white);
+}
+:where(svg) {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.2em;
+}
+a {
+  color: var(--color-primary-800);
+  text-underline-offset: 0.2em;
+}
+h1,
+h2,
+h3 {
+  letter-spacing: -0.012em;
+  line-height: 1.2;
+}
+code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  letter-spacing: 0.01em;
+  /* Ids, keys and URLs have no spaces: they break anywhere rather than widen the page. */
+  overflow-wrap: anywhere;
+}
+/* A key or secret shown once, or a payload: whole, selectable, within the page (seller-api.md K1). */
+input[data-secret] {
+  width: 100%;
+  min-width: 0;
+}
+/* A packing slip (seller-hub.md §9 Q9): one sheet, black on white, nothing but the slip on paper. */
+@media print {
+  body {
+    background: #fff;
+    color: #000;
+  }
+}

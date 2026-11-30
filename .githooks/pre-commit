@@ -1,0 +1,14 @@
+#!/bin/sh
+# Pre-commit (R0-15): refuse to commit secrets. Uses a local gitleaks if there is one, otherwise
+# the gitleaks container. Enabled by `pnpm install` (the prepare script sets core.hooksPath).
+set -e
+if command -v gitleaks >/dev/null 2>&1; then
+  exec gitleaks git --staged --redact --no-banner --config .gitleaks.toml
+fi
+if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
+  # Git for Windows: give Docker a Windows path and stop MSYS rewriting /repo.
+  REPO=$(pwd -W 2>/dev/null || pwd)
+  MSYS_NO_PATHCONV=1 exec docker run --rm -v "$REPO:/repo" -w /repo \
+    zricethezav/gitleaks:v8.28.0 git --staged --redact --no-banner --config .gitleaks.toml /repo
+fi
+echo "pre-commit: gitleaks not found and Docker is not running; secret scan skipped (CI still scans)." >&2

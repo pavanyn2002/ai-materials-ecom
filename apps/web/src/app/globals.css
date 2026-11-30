@@ -1,0 +1,74 @@
+/* Content pages: an editorial showroom (ui-direction.md §2). Calm, generous measure, serif
+   display over sans text, clay for editorial emphasis, green for the one action. Motion follows
+   §6: things arrive in reading order, and the page firms up around the reader as they scroll. */
+:root {
+  /* --color-clay is the brand's clay seed in @brand/tokens (a setting since R2-75). */
+  --color-clay-soft: color-mix(in oklch, var(--color-clay) 12%, white);
+  --color-grout: oklch(0.9 0.012 80);
+  --measure: 68ch;
+  --gutter: clamp(1.25rem, 0.8rem + 2.2vw, 3rem);
+  --display: clamp(2.5rem, 1.3rem + 4.4vw, 5rem);
+  /* The sticky header's height (TB-02: @brand/site-ui's SiteHeader, h-14 and md:h-16, its rule in). */
+  --header: 3.5rem;
+}
+@media (min-width: 48rem) {
+  :root {
+    --header: 4rem;
+  }
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header) + var(--space-4));
+  /* On a phone the bottom bar (4.5rem) and the floating help button above it (to 8.75rem) hold
+     the foot of the screen: whatever is focused or scrolled to stays clear of both (WCAG 2.4.11;
+     TF-UI-20, the AMC page's "See visit" sat under the button). From `md` neither is shown. */
+  scroll-padding-bottom: calc(9rem + env(safe-area-inset-bottom));
+}
+@media (min-width: 48rem) {
+  html {
+    scroll-padding-bottom: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+html,
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-text);
+}
+::selection {
+  background: var(--color-clay-soft);
+  color: var(--color-text);
+}
+a {
+  color: var(--color-primary-800);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+a:hover {
+  color: var(--color-clay);
+}
+a:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--color-clay);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  a {
+    transition: color var(--motion-fast) var(--motion-ease-out);
+  }
+}
+/* A page for paper (the spec sheet, a statement): white, with a printer's margin. */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  body {
+    background: #fff !important;
+  }
+}

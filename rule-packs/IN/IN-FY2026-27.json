@@ -1,0 +1,229 @@
+{
+  "pack": "IN-FY2026-27",
+  "version": 1,
+  "country": "IN",
+  "title": "India, financial year 2026-27",
+  "note": "Draft for the CA's review (R2-71, configuration.md Q16): every value and citation is to be checked against the gazette before a second person activates the pack. Rows dated before the activation start five minutes after it (C4); documents dated in between keep the values then in force. The golden cases are dated 15 March 2027, so they hold for an activation at any time in the year.",
+  "rows": [
+    {
+      "key": "tax.gst.allowed_rates_bps",
+      "value": [0, 25, 300, 500, 1800, 2800, 4000],
+      "validFrom": "2025-09-22T00:00:00+05:30",
+      "citation": "56th GST Council, 03-09-2025; Notifications 9/2025 and 10/2025-Central Tax (Rate), 17-09-2025, in force 22-09-2025: 5%, 18% and 40%, with 0.25% and 3% kept, and 28% (+ cess) kept for tobacco and pan masala until the compensation cess ends. To be confirmed by the CA."
+    },
+    {
+      "key": "tax.gst.fees_rate_bps",
+      "value": 1800,
+      "validFrom": "2026-04-01T00:00:00+05:30",
+      "citation": "Support services, SAC heading 9985, 18% (Notification 11/2017-Central Tax (Rate) as amended to 22-09-2025). Confirmed for 2026-27."
+    },
+    {
+      "key": "invoice.fees.sac",
+      "value": "998599",
+      "validFrom": "2026-04-01T00:00:00+05:30",
+      "citation": "SAC 998599, other support services n.e.c. (scheme of classification of services); invoices-and-tax.md Q1. Confirmed for 2026-27."
+    },
+    {
+      "key": "invoice.freight.sac",
+      "value": "996812",
+      "validFrom": "2026-04-01T00:00:00+05:30",
+      "citation": "SAC 996812, courier services (scheme of classification of services). Confirmed for 2026-27."
+    },
+    {
+      "key": "invoice.services.default_sac",
+      "value": "9954",
+      "validFrom": "2026-04-01T00:00:00+05:30",
+      "citation": "SAC heading 9954, construction services. Confirmed for 2026-27."
+    },
+    {
+      "key": "tax.tds.ecommerce.rate_bps",
+      "value": 10,
+      "validFrom": "2026-04-01T00:00:00+05:30",
+      "citation": "Income-tax Act 2025, in force 01-04-2026: TDS by an e-commerce operator (the 1961 Act's s.194-O) at 0.1%. Section and payment code to be confirmed by the CA."
+    },
+    {
+      "key": "tax.tds.ecommerce.no_pan_rate_bps",
+      "value": 500,
+      "validFrom": "2026-04-01T00:00:00+05:30",
+      "citation": "Income-tax Act 2025, in force 01-04-2026: the higher rate without PAN (the 1961 Act's s.206AA(1A)), 5% for e-commerce payments. To be confirmed by the CA."
+    },
+    {
+      "key": "tax.tds.ecommerce.exemption_ceiling_paise",
+      "value": 50000000,
+      "validFrom": "2026-04-01T00:00:00+05:30",
+      "citation": "Income-tax Act 2025, in force 01-04-2026: an individual or HUF with PAN whose gross through the operator stays within ₹5,00,000 a year (the 1961 Act's s.194-O(4)). To be confirmed by the CA."
+    },
+    {
+      "key": "tax.tds.ecommerce.section_label",
+      "value": "s.393, e-commerce (ex 194-O)",
+      "validFrom": "2026-04-01T00:00:00+05:30",
+      "citation": "Income-tax Act 2025, in force 01-04-2026: TDS provisions consolidated in s.393. The label printed on statements; the exact table entry and payment code to be confirmed by the CA."
+    },
+    {
+      "key": "tax.gst_tcs.rate_bps",
+      "value": 50,
+      "validFrom": "2026-04-01T00:00:00+05:30",
+      "citation": "CGST Act s.52(1); Notification 15/2024-Central Tax, in force 10-07-2024: 0.5% (CGST 0.25% + SGST 0.25%, or IGST 0.5%). Confirmed for 2026-27."
+    },
+    {
+      "key": "tax.eway.threshold_paise",
+      "value": 5000000,
+      "validFrom": "2026-04-01T00:00:00+05:30",
+      "citation": "CGST Rules 2017 r.138(1): consignments above ₹50,000. Confirmed for 2026-27."
+    },
+    {
+      "key": "tax.eway.threshold_paise",
+      "scope": "state:07",
+      "value": 10000000,
+      "validFrom": "2026-04-01T00:00:00+05:30",
+      "citation": "Delhi GST Rules r.138(14)(d): no e-way bill within Delhi up to ₹1,00,000. Notification reference to be confirmed by the CA."
+    },
+    {
+      "key": "tax.eway.threshold_paise",
+      "scope": "state:27",
+      "value": 10000000,
+      "validFrom": "2026-04-01T00:00:00+05:30",
+      "citation": "Maharashtra GST Rules r.138(14)(d): no e-way bill within Maharashtra up to ₹1,00,000. Notification reference to be confirmed by the CA."
+    },
+    {
+      "key": "tax.eway.threshold_paise",
+      "scope": "state:33",
+      "value": 10000000,
+      "validFrom": "2026-04-01T00:00:00+05:30",
+      "citation": "Tamil Nadu GST Rules r.138(14)(d): no e-way bill within Tamil Nadu up to ₹1,00,000. Notification reference to be confirmed by the CA."
+    }
+  ],
+  "cases": [
+    {
+      "name": "The 2025 Act's label in 2026-27",
+      "check": "value",
+      "input": { "key": "tax.tds.ecommerce.section_label", "at": "2027-03-15" },
+      "expect": { "value": "s.393, e-commerce (ex 194-O)" }
+    },
+    {
+      "name": "194-O until 31 March 2026",
+      "check": "value",
+      "input": { "key": "tax.tds.ecommerce.section_label", "at": "2026-03-15" },
+      "expect": { "value": "194-O" }
+    },
+    {
+      "name": "The fee SAC",
+      "check": "value",
+      "input": { "key": "invoice.fees.sac", "at": "2027-03-15" },
+      "expect": { "value": "998599" }
+    },
+    {
+      "name": "The freight SAC",
+      "check": "value",
+      "input": { "key": "invoice.freight.sac", "at": "2027-03-15" },
+      "expect": { "value": "996812" }
+    },
+    {
+      "name": "The services SAC",
+      "check": "value",
+      "input": { "key": "invoice.services.default_sac", "at": "2027-03-15" },
+      "expect": { "value": "9954" }
+    },
+    {
+      "name": "The platform's fee at its SAC's rate",
+      "check": "gstLine",
+      "input": { "at": "2027-03-15", "unitPaise": "100000", "quantity": 1, "code": "998599" },
+      "expect": { "rateBps": 1800, "allowed": true, "cgstPaise": "9000", "sgstPaise": "9000" }
+    },
+    {
+      "name": "18% on a goods line within a state",
+      "check": "gstLine",
+      "input": { "at": "2027-03-15", "unitPaise": "100000", "quantity": 2, "gstRateBps": 1800 },
+      "expect": {
+        "allowed": true,
+        "taxablePaise": "200000",
+        "cgstPaise": "18000",
+        "sgstPaise": "18000",
+        "igstPaise": "0",
+        "totalPaise": "236000"
+      }
+    },
+    {
+      "name": "40% across states",
+      "check": "gstLine",
+      "input": {
+        "at": "2027-03-15",
+        "unitPaise": "250000",
+        "quantity": 1,
+        "gstRateBps": 4000,
+        "interstate": true
+      },
+      "expect": { "allowed": true, "igstPaise": "100000", "totalPaise": "350000" }
+    },
+    {
+      "name": "12% is no longer a rate",
+      "check": "gstLine",
+      "input": { "at": "2027-03-15", "unitPaise": "100000", "quantity": 1, "gstRateBps": 1200 },
+      "expect": { "allowed": false }
+    },
+    {
+      "name": "12% was a rate before 22 September 2025",
+      "check": "gstLine",
+      "input": { "at": "2025-09-01", "unitPaise": "100000", "quantity": 1, "gstRateBps": 1200 },
+      "expect": { "allowed": true, "cgstPaise": "6000", "sgstPaise": "6000" }
+    },
+    {
+      "name": "GST on the platform's fees",
+      "check": "feeGst",
+      "input": { "at": "2027-03-15", "feePaise": "10000" },
+      "expect": { "gstPaise": "1800" }
+    },
+    {
+      "name": "TDS and TCS on a registered seller's ₹60,000",
+      "check": "settlement",
+      "input": {
+        "at": "2027-03-15",
+        "taxablePaise": "6000000",
+        "supplyGstPaise": "1080000",
+        "hasPan": true
+      },
+      "expect": {
+        "tdsPaise": "6000",
+        "exempt": false,
+        "tcsPaise": "30000",
+        "tcsCgstPaise": "15000",
+        "tcsSgstPaise": "15000"
+      }
+    },
+    {
+      "name": "5% without PAN",
+      "check": "settlement",
+      "input": {
+        "at": "2027-03-15",
+        "taxablePaise": "6000000",
+        "supplyGstPaise": "1080000",
+        "hasPan": false
+      },
+      "expect": { "tdsPaise": "300000" }
+    },
+    {
+      "name": "An individual within ₹5 lakh pays no TDS",
+      "check": "settlement",
+      "input": {
+        "at": "2027-03-15",
+        "taxablePaise": "6000000",
+        "hasPan": true,
+        "individualOrHuf": true,
+        "grossThisYearPaise": "0"
+      },
+      "expect": { "tdsPaise": "0", "exempt": true }
+    },
+    {
+      "name": "₹75,000 within Delhi needs no e-way bill",
+      "check": "eway",
+      "input": { "at": "2027-03-15", "valuePaise": "7500000", "origin": "DL", "destination": "DL" },
+      "expect": { "thresholdPaise": "10000000", "required": false }
+    },
+    {
+      "name": "₹75,000 from Delhi to Haryana needs one",
+      "check": "eway",
+      "input": { "at": "2027-03-15", "valuePaise": "7500000", "origin": "DL", "destination": "HR" },
+      "expect": { "thresholdPaise": "5000000", "required": true }
+    }
+  ]
+}

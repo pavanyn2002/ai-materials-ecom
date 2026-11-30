@@ -1,0 +1,1 @@
+ALTER TABLE "materials_orders" ADD COLUMN "claim_window_hours" integer;

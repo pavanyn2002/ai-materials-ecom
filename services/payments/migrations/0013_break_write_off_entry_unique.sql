@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "reconciliation_breaks_entry_uq" ON "reconciliation_breaks" USING btree ("resolution_entry_id");

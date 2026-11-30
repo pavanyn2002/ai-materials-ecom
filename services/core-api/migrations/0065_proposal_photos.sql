@@ -1,0 +1,1 @@
+ALTER TABLE "catalogue_proposals" ADD COLUMN "photo_ids" text[] DEFAULT '{}' NOT NULL;

@@ -1,0 +1,1 @@
+ALTER TABLE "payment_intents" ADD CONSTRAINT "payment_intents_method_ck" CHECK (method_requested in ('checkout', 'bank_transfer') and paid_paise >= 0 and paid_paise <= amount_paise);

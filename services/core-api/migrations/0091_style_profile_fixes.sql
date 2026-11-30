@@ -1,0 +1,2 @@
+ALTER TABLE "growth_style_profiles" ADD COLUMN "consent_at" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "catalogue_collections" ADD CONSTRAINT "catalogue_collections_tags_ck" CHECK (cardinality("catalogue_collections"."styles") <= 3 and cardinality("catalogue_collections"."rooms") <= 3);

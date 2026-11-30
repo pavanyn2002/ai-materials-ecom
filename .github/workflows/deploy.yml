@@ -1,0 +1,84 @@
+# Deploys one image tag to one environment (R0-12, ADR-0019). Called by deploy-staging.yml and
+# deploy-prod.yml. The GitHub environment holds the variables below and, for prod, the
+# required reviewers. Logic and rollback: .github/scripts/deploy-ecs.sh.
+#
+# Environment variables (Settings → Environments), all from `terraform output` in envs/<env>:
+#   AWS_DEPLOY_ROLE_ARN  deploy_role_arn
+#   CLUSTER              cluster_name
+#   SUBNETS              private_subnet_ids, comma-separated
+#   SECURITY_GROUP       tasks_security_group_id
+#   PUBLIC_URLS          public_urls, as JSON
+# Staging only, for the smoke suite (R0-16); without them a deploy checks health only:
+#   SMOKE_SECRET_ARN     smoke_secret_arn
+#   ATHENA_WORKGROUP     athena_workgroup
+#   ATHENA_DATABASE      athena_database
+# Repository variables: ECR_REGISTRY, `<shared registry>/brand`; AWS_PUSH_ROLE_ARN, push_role_arn
+# from envs/shared (ci.yml's images job assumes it to push to ECR).
+name: Deploy
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        type: string
+        required: true
+      tag:
+        description: Image tag (a commit SHA built and pushed by CI).
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    name: Deploy ${{ inputs.tag }} to ${{ inputs.environment }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: ${{ inputs.environment }}
+    # One deploy per environment at a time; a newer one waits rather than cancelling a rollout.
+    concurrency:
+      group: deploy-${{ inputs.environment }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag }}
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ap-south-1
+      - if: vars.SMOKE_SECRET_ARN != ''
+        uses: pnpm/action-setup@v4
+      - if: vars.SMOKE_SECRET_ARN != ''
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - if: vars.SMOKE_SECRET_ARN != ''
+        run: pnpm install --frozen-lockfile
+      # Each value is masked in the logs before it becomes an environment variable.
+      - name: Smoke suite inputs
+        if: vars.SMOKE_SECRET_ARN != ''
+        env:
+          SMOKE_SECRET_ARN: ${{ vars.SMOKE_SECRET_ARN }}
+        run: |
+          secret=$(aws secretsmanager get-secret-value --secret-id "$SMOKE_SECRET_ARN" \
+            --query SecretString --output text)
+          for key in $(jq -r 'keys[]' <<< "$secret"); do
+            value=$(jq -r --arg k "$key" '.[$k]' <<< "$secret")
+            echo "::add-mask::$value"
+            printf '%s=%s\n' "$key" "$value" >> "$GITHUB_ENV"
+          done
+          echo "SMOKE_COMMAND=pnpm --silent smoke --env=staging" >> "$GITHUB_ENV"
+      - name: Deploy, smoke, roll back on failure
+        env:
+          CLUSTER: ${{ vars.CLUSTER }}
+          REGISTRY: ${{ vars.ECR_REGISTRY }}
+          SUBNETS: ${{ vars.SUBNETS }}
+          SECURITY_GROUP: ${{ vars.SECURITY_GROUP }}
+          PUBLIC_URLS: ${{ vars.PUBLIC_URLS }}
+          ATHENA_WORKGROUP: ${{ vars.ATHENA_WORKGROUP }}
+          ATHENA_DATABASE: ${{ vars.ATHENA_DATABASE }}
+        run: bash .github/scripts/deploy-ecs.sh "${{ inputs.environment }}" "${{ inputs.tag }}"

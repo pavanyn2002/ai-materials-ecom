@@ -1,0 +1,47 @@
+{
+  "name": "@app/cms",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "{Brand} content CMS: Payload 3 admin and content API (R1-44, docs/design/content.md)",
+  "scripts": {
+    "dev": "node ../../scripts/with-env.mjs cms next dev -p 3004",
+    "build": "next build",
+    "build:local": "node ../../scripts/with-env.mjs cms next build",
+    "start": "next start -p 3004",
+    "start:local": "node ../../scripts/with-env.mjs cms next start -p 3004",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --coverage",
+    "payload": "payload",
+    "migrate": "tsx src/migrate.ts",
+    "migrate:create": "payload migrate:create && node scripts/tidy-migrations.mjs",
+    "importmap": "payload generate:importmap",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@brand/config": "workspace:^",
+    "@payloadcms/db-postgres": "3.90.2",
+    "@payloadcms/next": "3.90.2",
+    "@payloadcms/plugin-seo": "3.90.2",
+    "@payloadcms/richtext-lexical": "3.90.2",
+    "@payloadcms/storage-s3": "3.90.2",
+    "@platform/contracts": "workspace:^",
+    "@platform/kernel": "workspace:^",
+    "graphql": "^16.11.0",
+    "next": "16.4.2",
+    "payload": "3.90.2",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "sharp": "0.35.5",
+    "zod": "^4.6.7",
+    "@aws-sdk/client-s3": "^3.1151.0"
+  },
+  "devDependencies": {
+    "@testcontainers/postgresql": "^12.2.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "pg": "^8.23.1",
+    "@types/pg": "^8.23.1",
+    "@playwright/test": "^1.64.0"
+  }
+}

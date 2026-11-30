@@ -1,0 +1,49 @@
+{
+  "name": "@svc/core-api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Core API modular monolith; Templates module first (R0-08)",
+  "scripts": {
+    "typecheck": "node --max-old-space-size=8192 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --coverage",
+    "openapi:export": "tsx scripts/export-openapi.ts",
+    "db:generate": "node ../../scripts/db-generate.mjs",
+    "db:migrate": "tsx src/migrate.ts",
+    "start": "tsx src/server.ts",
+    "start:local": "node ../../scripts/with-env.mjs core-api tsx src/server.ts",
+    "seed:templates": "tsx src/seed-templates.ts",
+    "seed:catalogue": "tsx src/seed-catalogue.ts",
+    "seed:cities": "tsx src/seed-cities.ts",
+    "seed:approvals": "tsx src/seed-approvals.ts",
+    "seed:demo": "tsx src/seed-demo.ts",
+    "seed:demo:local": "node ../../scripts/with-env.mjs core-api tsx src/seed-demo.ts",
+    "dev": "node ../../scripts/with-env.mjs core-api tsx watch src/server.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1150.0",
+    "@aws-sdk/client-secrets-manager": "^3.1150.0",
+    "@aws-sdk/client-sqs": "^3.1150.0",
+    "@aws-sdk/s3-request-presigner": "^3.1150.0",
+    "@brand/config": "workspace:^",
+    "@platform/ai": "workspace:^",
+    "@platform/attribution": "workspace:^",
+    "@platform/authz": "workspace:^",
+    "@platform/contracts": "workspace:^",
+    "@platform/db-kit": "workspace:^",
+    "@platform/http": "workspace:^",
+    "@platform/kernel": "workspace:^",
+    "@platform/outbox": "workspace:^",
+    "@platform/telemetry": "workspace:^",
+    "@platform/templating": "workspace:^",
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@platform/testing": "workspace:^",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^0.31.11",
+    "fast-check": "^4.10.2"
+  }
+}

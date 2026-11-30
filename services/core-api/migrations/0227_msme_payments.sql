@@ -1,0 +1,4 @@
+ALTER TABLE "commerce_supplier_credit_accounts" ADD COLUMN "written_agreement" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+ALTER TABLE "commerce_supplier_credit_entries" ADD COLUMN "udyam_number" text;--> statement-breakpoint
+ALTER TABLE "commerce_supplier_credit_entries" ADD COLUMN "written_agreement" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+ALTER TABLE "commerce_supplier_credit_entries" ADD CONSTRAINT "commerce_supplier_credit_entries_udyam_ck" CHECK ("commerce_supplier_credit_entries"."udyam_number" is null or "commerce_supplier_credit_entries"."udyam_number" ~ '^UDYAM-[A-Z]{2}-[0-9]{2}-[0-9]{7}$');

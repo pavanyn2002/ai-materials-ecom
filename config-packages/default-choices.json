@@ -1,0 +1,135 @@
+{
+  "format": "brand:config-package/1",
+  "manifest": {
+    "packageId": "cpk_default_choices",
+    "packageVersion": 1,
+    "producedAt": "2026-10-31T00:00:00.000Z",
+    "producedBy": "product-defaults",
+    "release": "default-choices-1",
+    "environment": "repository",
+    "kinds": ["setting"],
+    "includesEnvironment": false
+  },
+  "items": [
+    {
+      "kind": "setting",
+      "key": "reviews.replies.enabled@default",
+      "revision": 0,
+      "body": {
+        "value": true
+      },
+      "checksum": "8c5aaab6e1efdec7f7f9f65cc0de77461c36a46e6b7c9ee7a35299dd6e8449ee",
+      "requires": [],
+      "twoPerson": true,
+      "environmentSpecific": false
+    },
+    {
+      "kind": "setting",
+      "key": "comms.inbox.shown_days@default",
+      "revision": 0,
+      "body": {
+        "value": 180
+      },
+      "checksum": "62378053df4337279c981b7ca793aff5f926763a9bbd1bd597d83c1fcbb77006",
+      "requires": [],
+      "twoPerson": false,
+      "environmentSpecific": false
+    },
+    {
+      "kind": "setting",
+      "key": "network.disclosure.require_care_contact@default",
+      "revision": 0,
+      "body": {
+        "value": true
+      },
+      "checksum": "8c5aaab6e1efdec7f7f9f65cc0de77461c36a46e6b7c9ee7a35299dd6e8449ee",
+      "requires": [],
+      "twoPerson": true,
+      "environmentSpecific": false
+    },
+    {
+      "kind": "setting",
+      "key": "network.licences.required@service:property_sale",
+      "revision": 0,
+      "body": {
+        "value": ["rera_agent"]
+      },
+      "checksum": "5e99ed3f3fda67d7a6f676643ed69273af327188713d79958254b7b54f5479f2",
+      "requires": [],
+      "twoPerson": true,
+      "environmentSpecific": false
+    },
+    {
+      "kind": "setting",
+      "key": "network.licences.required@service:facility_management",
+      "revision": 0,
+      "body": {
+        "value": ["psara", "insurance"]
+      },
+      "checksum": "0d97a3b67c26e22fade05f85a5b901edc55c73767e1062bfe52e9c9d20880b39",
+      "requires": [],
+      "twoPerson": true,
+      "environmentSpecific": false
+    },
+    {
+      "kind": "setting",
+      "key": "network.licences.required@service:residential_construction",
+      "revision": 0,
+      "body": {
+        "value": ["contractor_licence", "insurance"]
+      },
+      "checksum": "e9951052f4fe0b282f717084676578608f196194e20735eeec577536310f544b",
+      "requires": [],
+      "twoPerson": true,
+      "environmentSpecific": false
+    },
+    {
+      "kind": "setting",
+      "key": "network.licences.required@service:commercial_construction",
+      "revision": 0,
+      "body": {
+        "value": ["contractor_licence", "insurance"]
+      },
+      "checksum": "e9951052f4fe0b282f717084676578608f196194e20735eeec577536310f544b",
+      "requires": [],
+      "twoPerson": true,
+      "environmentSpecific": false
+    },
+    {
+      "kind": "setting",
+      "key": "network.licences.required@service:property_development",
+      "revision": 0,
+      "body": {
+        "value": ["contractor_licence", "insurance"]
+      },
+      "checksum": "e9951052f4fe0b282f717084676578608f196194e20735eeec577536310f544b",
+      "requires": [],
+      "twoPerson": true,
+      "environmentSpecific": false
+    },
+    {
+      "kind": "setting",
+      "key": "network.licences.required@service:solar_services",
+      "revision": 0,
+      "body": {
+        "value": ["electrical_licence"]
+      },
+      "checksum": "c5f7a6f75792016c5f552740b9876f9b288b32581005ee2503a5110a55b6a879",
+      "requires": [],
+      "twoPerson": true,
+      "environmentSpecific": false
+    },
+    {
+      "kind": "setting",
+      "key": "network.licences.required@service:home_automation",
+      "revision": 0,
+      "body": {
+        "value": ["electrical_licence"]
+      },
+      "checksum": "c5f7a6f75792016c5f552740b9876f9b288b32581005ee2503a5110a55b6a879",
+      "requires": [],
+      "twoPerson": true,
+      "environmentSpecific": false
+    }
+  ]
+}

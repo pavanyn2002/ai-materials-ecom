@@ -1,0 +1,124 @@
+{
+  "pack": "IN-DEFAULTS-FY2026-27",
+  "version": 1,
+  "country": "IN",
+  "title": "Shipped defaults: TDS on e-commerce payouts, financial year 2026-27",
+  "note": "The shipped choice Q-G2 (owner, 2026-10-31; PRODUCT_PLAN.md §3.2, TF-10): TDS on vendors' payouts as an e-commerce operator under the Income-tax Act 2025 (the 1961 Act's s.194-O), not 194C-style contractor TDS. Every value and citation is CA to confirm (docs/compliance-checklist.md) before a second person activates the pack. The rates and the ceiling are the shipped ones (they import as unchanged); the head's Act and the section printed on statements change. Rows dated before the activation start five minutes after it (C4); documents dated before keep the values then in force. Switching back is a later dated row of the same keys. Since TC-02 (migration 0159) the 2025 Act's mapping is also the shipped default, so on a register that has it every row imports unchanged and the pack records the choice and its cases; the TDS return and certificate forms (Form 140 and Form 131) are carried with it.",
+  "rows": [
+    {
+      "key": "tax.tds.ecommerce.rate_bps",
+      "value": 10,
+      "validFrom": "2026-04-01T00:00:00+05:30",
+      "citation": "Income-tax Act 2025, s.393(1), Table, Sl. 8(v) (the 1961 Act's s.194-O): TDS by an e-commerce operator at 0.1% of the gross amount of the sale of goods or provision of services through its platform. CA to confirm."
+    },
+    {
+      "key": "tax.tds.ecommerce.no_pan_rate_bps",
+      "value": 500,
+      "validFrom": "2026-04-01T00:00:00+05:30",
+      "citation": "Income-tax Act 2025, s.397(2) (the 1961 Act's s.206AA(1A)): where the payee has not furnished a PAN, TDS on e-commerce payments at the higher of the rate in force and 5%, capped at 5%. CA to confirm."
+    },
+    {
+      "key": "tax.tds.ecommerce.exemption_ceiling_paise",
+      "value": 50000000,
+      "validFrom": "2026-04-01T00:00:00+05:30",
+      "citation": "Income-tax Act 2025, s.393(1), Table, Sl. 8(v), its condition (the 1961 Act's s.194-O(4)): no TDS on an individual or HUF payee who furnished a PAN while the year's gross through the operator stays within ₹5,00,000. CA to confirm."
+    },
+    {
+      "key": "tax.tds.ecommerce.section_label",
+      "value": "s.393(1) Table Sl. 8(v) (ex 194-O)",
+      "validFrom": "2026-04-01T00:00:00+05:30",
+      "citation": "Income-tax Act 2025, in force 01-04-2026: TDS provisions consolidated in s.393; e-commerce operators at s.393(1), Table, Sl. 8(v). The label printed on statements and reports. CA to confirm."
+    },
+    {
+      "key": "tax.withholding.act",
+      "scope": "head:ECOM_TDS",
+      "value": "Income-tax Act, 2025",
+      "validFrom": "2026-04-01T00:00:00+05:30",
+      "citation": "Income-tax Act 2025, in force 01-04-2026 (repealing the Income-tax Act 1961 for tax years from 2026-27): the Act the e-commerce TDS head is deducted under. CA to confirm."
+    },
+    {
+      "key": "tax.tds.ecommerce.return_form_label",
+      "value": "Form 140",
+      "validFrom": "2026-04-01T00:00:00+05:30",
+      "citation": "Income-tax Act 2025 and its rules, in force 01-04-2026: the quarterly TDS statement, Form 140 (the 1961 Act's Form 26Q). The name printed on reports and pages. CA to confirm."
+    },
+    {
+      "key": "tax.tds.ecommerce.certificate_form_label",
+      "value": "Form 131",
+      "validFrom": "2026-04-01T00:00:00+05:30",
+      "citation": "Income-tax Act 2025 and its rules, in force 01-04-2026: the payee's quarterly TDS certificate, Form 131 (the 1961 Act's Form 16A). The name printed on statements and pages. CA to confirm."
+    }
+  ],
+  "cases": [
+    {
+      "name": "The 2025 Act's section on statements in 2026-27",
+      "check": "value",
+      "input": { "key": "tax.tds.ecommerce.section_label", "at": "2027-03-15" },
+      "expect": { "value": "s.393(1) Table Sl. 8(v) (ex 194-O)" }
+    },
+    {
+      "name": "The head is deducted under the 2025 Act",
+      "check": "value",
+      "input": { "key": "tax.withholding.act", "scope": "head:ECOM_TDS", "at": "2027-03-15" },
+      "expect": { "value": "Income-tax Act, 2025" }
+    },
+    {
+      "name": "TDS is filed in Form 140",
+      "check": "value",
+      "input": { "key": "tax.tds.ecommerce.return_form_label", "at": "2027-03-15" },
+      "expect": { "value": "Form 140" }
+    },
+    {
+      "name": "The certificate is Form 131",
+      "check": "value",
+      "input": { "key": "tax.tds.ecommerce.certificate_form_label", "at": "2027-03-15" },
+      "expect": { "value": "Form 131" }
+    },
+    {
+      "name": "0.1% on a vendor with PAN",
+      "check": "settlement",
+      "input": {
+        "at": "2027-03-15",
+        "taxablePaise": "6000000",
+        "supplyGstPaise": "1080000",
+        "hasPan": true
+      },
+      "expect": { "tdsPaise": "6000", "exempt": false }
+    },
+    {
+      "name": "5% without PAN",
+      "check": "settlement",
+      "input": {
+        "at": "2027-03-15",
+        "taxablePaise": "6000000",
+        "supplyGstPaise": "1080000",
+        "hasPan": false
+      },
+      "expect": { "tdsPaise": "300000", "exempt": false }
+    },
+    {
+      "name": "An individual within ₹5 lakh this year pays no TDS",
+      "check": "settlement",
+      "input": {
+        "at": "2027-03-15",
+        "taxablePaise": "6000000",
+        "hasPan": true,
+        "individualOrHuf": true,
+        "grossThisYearPaise": "40000000"
+      },
+      "expect": { "tdsPaise": "0", "exempt": true }
+    },
+    {
+      "name": "An individual past ₹5 lakh this year pays 0.1%",
+      "check": "settlement",
+      "input": {
+        "at": "2027-03-15",
+        "taxablePaise": "6000000",
+        "hasPan": true,
+        "individualOrHuf": true,
+        "grossThisYearPaise": "45000000"
+      },
+      "expect": { "tdsPaise": "6000", "exempt": false }
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+ALTER TABLE "pricing_promotions" ADD COLUMN "uses" integer DEFAULT 0 NOT NULL;--> statement-breakpoint
+ALTER TABLE "pricing_promotions" ADD CONSTRAINT "pricing_promotions_uses_ck" CHECK ("pricing_promotions"."uses" >= 0 and ("pricing_promotions"."total_uses" is null or "pricing_promotions"."uses" <= "pricing_promotions"."total_uses"));

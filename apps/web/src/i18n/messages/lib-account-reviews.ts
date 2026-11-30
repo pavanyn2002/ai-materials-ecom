@@ -1,0 +1,51 @@
+// Reviews in words (lib/account/reviews.ts): when a review opens, the moderation criteria.
+// Hindi and Kannada: machine drafts for the owner's translator to review (REVIEW_STATUS).
+import { defineCatalogue } from '../catalogue';
+
+export const libAccountReviews = defineCatalogue('libAccountReviews', {
+  en: {
+    'opens.quick_job': 'once the job is done',
+    'opens.project': 'once the work is handed over',
+    'opens.materials_order': 'once the order is delivered',
+    'title.personal_data': 'Personal details',
+    'text.personal_data': 'Phone numbers, addresses, other people’s names, or faces in photos.',
+    'title.abusive': 'Abuse',
+    'text.abusive': 'Insults, threats or hateful words.',
+    'title.not_about_the_work': 'Not about the work',
+    'text.not_about_the_work': 'A review is about the work done and how it went.',
+    'title.advertising': 'Advertising',
+    'text.advertising': 'Promoting a business, a product or a link.',
+    'title.unlawful': 'Against the law',
+    'text.unlawful': 'Anything the law does not allow us to publish.',
+  },
+  hi: {
+    'opens.quick_job': 'काम पूरा होने के बाद',
+    'opens.project': 'काम सौंप दिए जाने के बाद',
+    'opens.materials_order': 'ऑर्डर डिलीवर होने के बाद',
+    'title.personal_data': 'निजी जानकारी',
+    'text.personal_data': 'फ़ोन नंबर, पते, दूसरे लोगों के नाम, या फ़ोटो में चेहरे।',
+    'title.abusive': 'गाली-गलौज',
+    'text.abusive': 'अपमान, धमकियाँ या नफ़रत भरे शब्द।',
+    'title.not_about_the_work': 'काम के बारे में नहीं',
+    'text.not_about_the_work': 'समीक्षा किए गए काम और उसके अनुभव के बारे में होती है।',
+    'title.advertising': 'विज्ञापन',
+    'text.advertising': 'किसी व्यवसाय, उत्पाद या लिंक का प्रचार।',
+    'title.unlawful': 'कानून के खिलाफ़',
+    'text.unlawful': 'ऐसा कुछ भी जिसे प्रकाशित करने की कानून हमें अनुमति नहीं देता।',
+  },
+  kn: {
+    'opens.quick_job': 'ಕೆಲಸ ಮುಗಿದ ನಂತರ',
+    'opens.project': 'ಕೆಲಸ ಹಸ್ತಾಂತರಿಸಿದ ನಂತರ',
+    'opens.materials_order': 'ಆರ್ಡರ್ ತಲುಪಿದ ನಂತರ',
+    'title.personal_data': 'ವೈಯಕ್ತಿಕ ವಿವರಗಳು',
+    'text.personal_data': 'ಫೋನ್ ಸಂಖ್ಯೆಗಳು, ವಿಳಾಸಗಳು, ಇತರರ ಹೆಸರುಗಳು, ಅಥವಾ ಫೋಟೋಗಳಲ್ಲಿನ ಮುಖಗಳು.',
+    'title.abusive': 'ನಿಂದನೆ',
+    'text.abusive': 'ಅವಮಾನ, ಬೆದರಿಕೆ ಅಥವಾ ದ್ವೇಷದ ಮಾತುಗಳು.',
+    'title.not_about_the_work': 'ಕೆಲಸದ ಬಗ್ಗೆ ಅಲ್ಲ',
+    'text.not_about_the_work': 'ವಿಮರ್ಶೆ ಮಾಡಿದ ಕೆಲಸ ಮತ್ತು ಅದು ಹೇಗೆ ನಡೆಯಿತು ಎಂಬುದರ ಬಗ್ಗೆ ಇರುತ್ತದೆ.',
+    'title.advertising': 'ಜಾಹೀರಾತು',
+    'text.advertising': 'ಒಂದು ವ್ಯವಹಾರ, ಉತ್ಪನ್ನ ಅಥವಾ ಲಿಂಕ್‌ನ ಪ್ರಚಾರ.',
+    'title.unlawful': 'ಕಾನೂನಿಗೆ ವಿರುದ್ಧ',
+    'text.unlawful': 'ಪ್ರಕಟಿಸಲು ಕಾನೂನು ನಮಗೆ ಅನುಮತಿಸದ ಯಾವುದಾದರೂ.',
+  },
+});

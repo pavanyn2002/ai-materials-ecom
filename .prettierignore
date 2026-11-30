@@ -1,0 +1,16 @@
+pnpm-lock.yaml
+coverage/
+dist/
+.next/
+.turbo/
+*.md
+.claude/
+packages/contracts/openapi/
+packages/contracts/src/clients/*/
+packages/contracts/src/i18n-manifests/
+packages/design-tokens/src/generated/
+graphify-out/
+**/test-results/
+**/playwright-report/
+**/next-env.d.ts
+apps/cms/src/payload-types.ts

@@ -1,0 +1,89 @@
+# Local development stack (R0-14). `docker compose up -d`, then `pnpm db:reset` and `pnpm dev`.
+# Host ports default to the usual ones; override any of them in a root .env (gitignored) when
+# something else already uses it. `pnpm db:reset` reads the same values. Nothing here runs in AWS.
+name: brand-platform
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: app
+    ports: ['${POSTGRES_PORT:-5432}:5432']
+    volumes: ['postgres:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d app']
+      interval: 2s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    ports: ['${REDIS_PORT:-6379}:6379']
+
+  # SQS: one queue per consumer with a dead-letter queue (decision S5, plan §5.5).
+  elasticmq:
+    image: softwaremill/elasticmq-native:1.6.11
+    ports: ['${SQS_PORT:-9324}:9324', '${SQS_UI_PORT:-9325}:9325']
+    volumes: ['./infra/local/elasticmq.conf:/opt/elasticmq.conf:ro']
+
+  # Catches every email; UI at http://localhost:8025.
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports: ['${SMTP_PORT:-1025}:1025', '${MAILPIT_PORT:-8025}:8025']
+
+  # Stands in for Google Workspace: signs anyone in as the seeded admin (R0-09 e2e).
+  mock-idp:
+    image: ghcr.io/navikt/mock-oauth2-server:2.1.10
+    ports: ['${IDP_PORT:-8090}:8090']
+    environment:
+      SERVER_PORT: '8090'
+      JSON_CONFIG_PATH: /config/mock-idp.json
+    volumes: ['./infra/local/mock-idp.json:/config/mock-idp.json:ro']
+
+  # Traces from every service (OTLP); UI at http://localhost:16686. ECS uses ADOT and X-Ray.
+  jaeger:
+    image: jaegertracing/jaeger:2.11.0
+    ports: ['${OTLP_PORT:-4318}:4318', '${JAEGER_PORT:-16686}:16686']
+
+  # S3 for media (R1-01, docs/design/media.md); `pnpm db:reset` creates the bucket.
+  localstack:
+    image: localstack/localstack:4.9
+    environment:
+      SERVICES: s3
+      # Check presigned URLs as AWS does, so a PUT that differs from what was signed fails here too.
+      S3_SKIP_SIGNATURE_VALIDATION: '0'
+    ports: ['${S3_PORT:-4566}:4566']
+
+  # Product search (R1-06, docs/design/search.md), started on request:
+  # `docker compose --profile search up -d`, then `pnpm --filter @svc/search rebuild` once.
+  # Without it the search service still runs and answers 503. AWS uses the managed domain.
+  opensearch:
+    image: opensearchproject/opensearch:3.9.0
+    profiles: ['search']
+    environment:
+      discovery.type: single-node
+      DISABLE_SECURITY_PLUGIN: 'true'
+      DISABLE_INSTALL_DEMO_CONFIG: 'true'
+      OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m
+    ports: ['${SEARCH_PORT:-9200}:9200']
+    volumes: ['opensearch:/usr/share/opensearch/data']
+
+  # KPI dashboards (R1-46, docs/design/kpis.md §4), started on request:
+  # `docker compose --profile kpis up -d`, then `pnpm kpis:load` and `pnpm kpis:metabase`.
+  # UI at http://localhost:3010. Reads the `analytics` database that `kpis:load` fills.
+  metabase:
+    image: metabase/metabase:v0.63.19.1
+    profiles: ['kpis']
+    depends_on: [postgres]
+    ports: ['${METABASE_PORT:-3010}:3000']
+    environment:
+      MB_DB_FILE: /metabase-data/metabase.db
+      MB_ANON_TRACKING_ENABLED: 'false'
+      MB_CHECK_FOR_UPDATES: 'false'
+    volumes: ['metabase:/metabase-data']
+
+volumes:
+  postgres:
+  metabase:
+  opensearch:

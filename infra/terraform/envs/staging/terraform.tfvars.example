@@ -1,0 +1,13 @@
+# Copy to terraform.tfvars (gitignored) and fill in. No secrets belong here: secret values are
+# written to Secrets Manager by the bootstrap runbook.
+domain               = "staging.brand.example"
+mail_domain          = "brand.example"
+image_registry       = "<shared-account-id>.dkr.ecr.ap-south-1.amazonaws.com/brand"
+alarm_emails         = ["owner@brand.example"]
+# Optional, besides email (FG-30). An HTTPS alarm endpoint's URL is a secret, so it is not set
+# here: export TF_VAR_alarm_https_endpoints='["https://..."]' in the shell that applies.
+# alarm_sms_numbers = ["+919800000000"]
+finance_alert_emails = ["finance@brand.example"]
+staff_email_domains  = ["brand.example"]
+ses_test_inboxes     = ["smoke-inbox@brand.example"]
+github_repository    = "<owner>/<repo>"

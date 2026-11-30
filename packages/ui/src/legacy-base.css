@@ -1,0 +1,74 @@
+/*
+ * The browser's defaults back, for the screens written before Tailwind (ADR-0025 D1, TF-UI-02 (b)).
+ *
+ * The apps' entry stylesheets put Tailwind's preflight in the `base` layer. It zeroes margins,
+ * padding and borders, flattens headings, drops list markers and link underlines, makes images
+ * blocks and strips form controls. The legacy screens (and @brand/ui) were written against the
+ * browser's own styles, so this file, first in the `legacy` layer, rolls those properties back to
+ * the user-agent values (`revert` skips every author layer, preflight included).
+ *
+ * - Everything has zero specificity, so any legacy rule still wins over it.
+ * - Inside `[data-ds]` it does not apply: a rebuilt screen or an @brand/site-ui component marks its
+ *   root with `data-ds`, and there preflight stands, as Tailwind's classes expect. Legacy markup
+ *   never goes inside a `[data-ds]` root.
+ * - It shrinks with the legacy CSS and goes when the last legacy screen does.
+ */
+
+:where(:not([data-ds], [data-ds] *)) {
+  margin: revert;
+  padding: revert;
+  border: revert;
+}
+
+:where(h1, h2, h3, h4, h5, h6):where(:not([data-ds], [data-ds] *)) {
+  font-size: revert;
+  font-weight: revert;
+}
+
+:where(ol, ul, menu):where(:not([data-ds], [data-ds] *)) {
+  list-style: revert;
+}
+
+:where(a):where(:not([data-ds], [data-ds] *)) {
+  color: revert;
+  text-decoration: revert;
+}
+
+:where(img, svg, video, canvas, audio, iframe, embed, object):where(:not([data-ds], [data-ds] *)) {
+  display: revert;
+  vertical-align: revert;
+}
+
+:where(img, video):where(:not([data-ds], [data-ds] *)) {
+  max-width: revert;
+  height: revert;
+}
+
+:where(button, input, select, optgroup, textarea):where(:not([data-ds], [data-ds] *)) {
+  font: revert;
+  font-feature-settings: revert;
+  font-variation-settings: revert;
+  letter-spacing: revert;
+  color: revert;
+  border-radius: revert;
+  background-color: revert;
+  opacity: revert;
+}
+
+:where(code, kbd, samp, pre):where(:not([data-ds], [data-ds] *)) {
+  font-family: revert;
+  font-feature-settings: revert;
+  font-variation-settings: revert;
+  font-size: revert;
+}
+
+:where(table):where(:not([data-ds], [data-ds] *)) {
+  text-indent: revert;
+  border-color: revert;
+  border-collapse: revert;
+}
+
+:where(hr):where(:not([data-ds], [data-ds] *)) {
+  height: revert;
+  color: revert;
+}

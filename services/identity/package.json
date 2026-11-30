@@ -1,0 +1,42 @@
+{
+  "name": "@svc/identity",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Identity and Accounts service (R0-05, docs/design/identity.md)",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --coverage",
+    "openapi:export": "tsx scripts/export-openapi.ts",
+    "db:generate": "node ../../scripts/db-generate.mjs",
+    "start": "tsx src/server.ts",
+    "start:local": "node ../../scripts/with-env.mjs identity tsx src/server.ts",
+    "db:migrate": "tsx src/migrate.ts",
+    "service-client:create": "tsx src/create-service-client.ts",
+    "staff:create": "tsx src/create-staff.ts",
+    "seed:local": "tsx src/seed-local.ts",
+    "dev": "node ../../scripts/with-env.mjs identity tsx watch src/server.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-sqs": "^3.1150.0",
+    "@brand/config": "workspace:^",
+    "@platform/authz": "workspace:^",
+    "@platform/contracts": "workspace:^",
+    "@platform/db-kit": "workspace:^",
+    "@platform/http": "workspace:^",
+    "@platform/kernel": "workspace:^",
+    "@platform/outbox": "workspace:^",
+    "@platform/telemetry": "workspace:^",
+    "drizzle-orm": "^0.45.4",
+    "jose": "^6.2.12",
+    "libphonenumber-js": "^1.13.15",
+    "openid-client": "^6.8.8",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@platform/testing": "workspace:^",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^0.31.11"
+  }
+}

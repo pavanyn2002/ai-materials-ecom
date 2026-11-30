@@ -1,0 +1,722 @@
+{
+  "format": "suite:statutory-pack/1",
+  "manifest": {
+    "packId": "IN-FY2026-27",
+    "packVersion": "v2",
+    "country": "IN",
+    "fiscalYear": {
+      "from": "2026-04-01",
+      "to": "2027-04-01"
+    },
+    "lawBasis": [
+      "Central Goods and Services Tax Act, 2017",
+      "Integrated Goods and Services Tax Act, 2017",
+      "Central Goods and Services Tax Rules, 2017",
+      "Income-tax Act, 1961 (the Income-tax Act, 2025 from 1 April 2026, for the CA to map)"
+    ],
+    "dateConvention": "valid_to exclusive; Asia/Kolkata",
+    "basedOn": "IN-FY2026-27/v1",
+    "sources": [
+      {
+        "id": "CGST-ACT",
+        "title": "Central Goods and Services Tax Act, 2017",
+        "url": null,
+        "kind": "PRIMARY"
+      },
+      {
+        "id": "IGST-ACT",
+        "title": "Integrated Goods and Services Tax Act, 2017",
+        "url": null,
+        "kind": "PRIMARY"
+      },
+      {
+        "id": "CGST-RULES",
+        "title": "Central Goods and Services Tax Rules, 2017, r.48(4) (e-invoicing)",
+        "url": null,
+        "kind": "PRIMARY"
+      },
+      {
+        "id": "ITA1961",
+        "title": "Income-tax Act, 1961, s.194-O",
+        "url": null,
+        "kind": "PRIMARY"
+      },
+      {
+        "id": "ITA2025",
+        "title": "Income-tax Act, 2025, s.393 (in force 1 April 2026)",
+        "url": null,
+        "kind": "PRIMARY"
+      },
+      {
+        "id": "GSTN-CODES",
+        "title": "GSTN list of state and union territory codes (GSTIN first two digits)",
+        "url": null,
+        "kind": "SECONDARY"
+      },
+      {
+        "id": "INV01",
+        "title": "GSTN e-invoice schema INV-01, version 1.1",
+        "url": null,
+        "kind": "PRIMARY"
+      }
+    ],
+    "signOff": {
+      "status": "PENDING_SPECIALIST",
+      "reviewer": null,
+      "date": null,
+      "reference": null
+    },
+    "preparedBy": "R3-19 from the values in force today (core-api 0133, 0134, 0135, 0142): no value changes; awaiting the CA's sign-off of pack v2",
+    "title": "India, financial year 2026-27 (tax structure as data)"
+  },
+  "rows": [
+    {
+      "rowKey": "27-S01",
+      "family": "gst_states",
+      "key": "states",
+      "dimensions": {},
+      "value": {
+        "states": [
+          {
+            "code": "01",
+            "name": "Jammu and Kashmir",
+            "kind": "ut",
+            "gstinPrefix": "01",
+            "addressCode": "JK"
+          },
+          {
+            "code": "02",
+            "name": "Himachal Pradesh",
+            "kind": "state",
+            "gstinPrefix": "02",
+            "addressCode": "HP"
+          },
+          {
+            "code": "03",
+            "name": "Punjab",
+            "kind": "state",
+            "gstinPrefix": "03",
+            "addressCode": "PB"
+          },
+          {
+            "code": "04",
+            "name": "Chandigarh",
+            "kind": "ut",
+            "gstinPrefix": "04",
+            "addressCode": "CH"
+          },
+          {
+            "code": "05",
+            "name": "Uttarakhand",
+            "kind": "state",
+            "gstinPrefix": "05",
+            "addressCode": "UT"
+          },
+          {
+            "code": "06",
+            "name": "Haryana",
+            "kind": "state",
+            "gstinPrefix": "06",
+            "addressCode": "HR"
+          },
+          {
+            "code": "07",
+            "name": "Delhi",
+            "kind": "ut",
+            "gstinPrefix": "07",
+            "addressCode": "DL"
+          },
+          {
+            "code": "08",
+            "name": "Rajasthan",
+            "kind": "state",
+            "gstinPrefix": "08",
+            "addressCode": "RJ"
+          },
+          {
+            "code": "09",
+            "name": "Uttar Pradesh",
+            "kind": "state",
+            "gstinPrefix": "09",
+            "addressCode": "UP"
+          },
+          {
+            "code": "10",
+            "name": "Bihar",
+            "kind": "state",
+            "gstinPrefix": "10",
+            "addressCode": "BR"
+          },
+          {
+            "code": "11",
+            "name": "Sikkim",
+            "kind": "state",
+            "gstinPrefix": "11",
+            "addressCode": "SK"
+          },
+          {
+            "code": "12",
+            "name": "Arunachal Pradesh",
+            "kind": "state",
+            "gstinPrefix": "12",
+            "addressCode": "AR"
+          },
+          {
+            "code": "13",
+            "name": "Nagaland",
+            "kind": "state",
+            "gstinPrefix": "13",
+            "addressCode": "NL"
+          },
+          {
+            "code": "14",
+            "name": "Manipur",
+            "kind": "state",
+            "gstinPrefix": "14",
+            "addressCode": "MN"
+          },
+          {
+            "code": "15",
+            "name": "Mizoram",
+            "kind": "state",
+            "gstinPrefix": "15",
+            "addressCode": "MZ"
+          },
+          {
+            "code": "16",
+            "name": "Tripura",
+            "kind": "state",
+            "gstinPrefix": "16",
+            "addressCode": "TR"
+          },
+          {
+            "code": "17",
+            "name": "Meghalaya",
+            "kind": "state",
+            "gstinPrefix": "17",
+            "addressCode": "ML"
+          },
+          {
+            "code": "18",
+            "name": "Assam",
+            "kind": "state",
+            "gstinPrefix": "18",
+            "addressCode": "AS"
+          },
+          {
+            "code": "19",
+            "name": "West Bengal",
+            "kind": "state",
+            "gstinPrefix": "19",
+            "addressCode": "WB"
+          },
+          {
+            "code": "20",
+            "name": "Jharkhand",
+            "kind": "state",
+            "gstinPrefix": "20",
+            "addressCode": "JH"
+          },
+          {
+            "code": "21",
+            "name": "Odisha",
+            "kind": "state",
+            "gstinPrefix": "21",
+            "addressCode": "OR"
+          },
+          {
+            "code": "22",
+            "name": "Chhattisgarh",
+            "kind": "state",
+            "gstinPrefix": "22",
+            "addressCode": "CT"
+          },
+          {
+            "code": "23",
+            "name": "Madhya Pradesh",
+            "kind": "state",
+            "gstinPrefix": "23",
+            "addressCode": "MP"
+          },
+          {
+            "code": "24",
+            "name": "Gujarat",
+            "kind": "state",
+            "gstinPrefix": "24",
+            "addressCode": "GJ"
+          },
+          {
+            "code": "25",
+            "name": "Daman and Diu",
+            "kind": "ut",
+            "gstinPrefix": "25",
+            "legacyOf": "26"
+          },
+          {
+            "code": "26",
+            "name": "Dadra and Nagar Haveli and Daman and Diu",
+            "kind": "ut",
+            "gstinPrefix": "26",
+            "addressCode": "DH"
+          },
+          {
+            "code": "27",
+            "name": "Maharashtra",
+            "kind": "state",
+            "gstinPrefix": "27",
+            "addressCode": "MH"
+          },
+          {
+            "code": "29",
+            "name": "Karnataka",
+            "kind": "state",
+            "gstinPrefix": "29",
+            "addressCode": "KA"
+          },
+          {
+            "code": "30",
+            "name": "Goa",
+            "kind": "state",
+            "gstinPrefix": "30",
+            "addressCode": "GA"
+          },
+          {
+            "code": "31",
+            "name": "Lakshadweep",
+            "kind": "ut",
+            "gstinPrefix": "31",
+            "addressCode": "LD"
+          },
+          {
+            "code": "32",
+            "name": "Kerala",
+            "kind": "state",
+            "gstinPrefix": "32",
+            "addressCode": "KL"
+          },
+          {
+            "code": "33",
+            "name": "Tamil Nadu",
+            "kind": "state",
+            "gstinPrefix": "33",
+            "addressCode": "TN"
+          },
+          {
+            "code": "34",
+            "name": "Puducherry",
+            "kind": "ut",
+            "gstinPrefix": "34",
+            "addressCode": "PY"
+          },
+          {
+            "code": "35",
+            "name": "Andaman and Nicobar Islands",
+            "kind": "ut",
+            "gstinPrefix": "35",
+            "addressCode": "AN"
+          },
+          {
+            "code": "36",
+            "name": "Telangana",
+            "kind": "state",
+            "gstinPrefix": "36",
+            "addressCode": "TG"
+          },
+          {
+            "code": "37",
+            "name": "Andhra Pradesh",
+            "kind": "state",
+            "gstinPrefix": "37",
+            "addressCode": "AP"
+          },
+          {
+            "code": "38",
+            "name": "Ladakh",
+            "kind": "ut",
+            "gstinPrefix": "38",
+            "addressCode": "LA"
+          },
+          {
+            "code": "96",
+            "name": "Foreign Country",
+            "kind": "foreign"
+          },
+          {
+            "code": "97",
+            "name": "Other Territory",
+            "kind": "other_territory",
+            "gstinPrefix": "97"
+          }
+        ]
+      },
+      "validFrom": "2026-04-01",
+      "validTo": null,
+      "citation": {
+        "act": "Integrated Goods and Services Tax Act, 2017",
+        "section": "s.2(26), s.10, s.12 (place of supply by state code)",
+        "notification": null,
+        "date": null,
+        "sourceId": "GSTN-CODES"
+      },
+      "confidence": "likely",
+      "supersedes": [],
+      "requires": [],
+      "notes": "The 36 codes in use, 97 (Other Territory), 96 (Foreign Country) and 25 (Daman and Diu) kept as a legacy code of 26 since 26 January 2020: the list in force since R3-14, unchanged."
+    },
+    {
+      "rowKey": "27-L01",
+      "family": "levy",
+      "key": "levies",
+      "dimensions": {},
+      "value": {
+        "levies": [
+          {
+            "code": "GST",
+            "name": "Goods and Services Tax",
+            "invoiceLabel": "GST",
+            "computation": "ad_valorem",
+            "base": "taxable_value",
+            "appliesTo": "both",
+            "ledgerKey": "gst_output",
+            "returnColumn": "gst"
+          }
+        ]
+      },
+      "validFrom": "2026-04-01",
+      "validTo": null,
+      "citation": {
+        "act": "Central Goods and Services Tax Act, 2017",
+        "section": "s.9",
+        "notification": null,
+        "date": null,
+        "sourceId": "CGST-ACT"
+      },
+      "confidence": "likely",
+      "supersedes": [],
+      "requires": [],
+      "notes": "GST as the only levy in force. Compensation cess ended on 1 February 2026 and is not carried: the register keeps no row before its seeded list, and no document is priced again."
+    },
+    {
+      "rowKey": "27-W01",
+      "family": "withholding_head",
+      "key": "heads",
+      "dimensions": {},
+      "value": {
+        "codes": ["ECOM_TDS", "GST_TCS"]
+      },
+      "validFrom": "2026-04-01",
+      "validTo": null,
+      "citation": {
+        "act": "Income-tax Act, 1961",
+        "section": "s.194-O; CGST Act 2017 s.52",
+        "notification": null,
+        "date": null,
+        "sourceId": "ITA1961"
+      },
+      "confidence": "likely",
+      "supersedes": [],
+      "requires": [],
+      "notes": "The two heads in force since R3-17, in statements' order."
+    },
+    {
+      "rowKey": "27-W02",
+      "family": "withholding_head",
+      "key": "ECOM_TDS",
+      "dimensions": {},
+      "value": {
+        "regime": "INCOME_TAX",
+        "act": "Income-tax Act, 2025",
+        "label": "TDS on e-commerce payouts",
+        "returnForm": "TDS_140"
+      },
+      "validFrom": "2026-04-01",
+      "validTo": null,
+      "citation": {
+        "act": "Income-tax Act, 2025",
+        "section": "s.393(1), Table, Sl. 8(v) (ex s.194-O); Form 140 (ex Form 26Q)",
+        "notification": null,
+        "date": null,
+        "sourceId": "ITA2025"
+      },
+      "confidence": "likely",
+      "supersedes": [],
+      "requires": [],
+      "notes": "As shipped since TC-02 (migration 0159): the Income-tax Act 2025 and its quarterly statement, Form 140, for the CA to confirm. Its rates, ceiling and section label stay tax.tds.ecommerce.* for one release (R3-17)."
+    },
+    {
+      "rowKey": "27-W03",
+      "family": "withholding_head",
+      "key": "GST_TCS",
+      "dimensions": {},
+      "value": {
+        "regime": "GST",
+        "act": "Central Goods and Services Tax Act, 2017",
+        "section": "52",
+        "label": "GST TCS by the e-commerce operator",
+        "returnForm": "GSTR_8"
+      },
+      "validFrom": "2026-04-01",
+      "validTo": null,
+      "citation": {
+        "act": "Central Goods and Services Tax Act, 2017",
+        "section": "s.52(1)",
+        "notification": null,
+        "date": null,
+        "sourceId": "CGST-ACT"
+      },
+      "confidence": "likely",
+      "supersedes": [],
+      "requires": [],
+      "notes": "As in force today. Its rate stays tax.gst_tcs.rate_bps for one release (R3-17)."
+    },
+    {
+      "rowKey": "27-E01",
+      "family": "einvoice",
+      "key": "applicable_from",
+      "dimensions": {},
+      "value": {
+        "from": "none"
+      },
+      "validFrom": "2026-04-01",
+      "validTo": null,
+      "citation": {
+        "act": "Central Goods and Services Tax Rules, 2017",
+        "section": "r.48(4)",
+        "notification": "Notification 13/2020-Central Tax, as amended",
+        "date": null,
+        "sourceId": "CGST-RULES"
+      },
+      "confidence": "likely",
+      "supersedes": [],
+      "requires": [],
+      "notes": "E-invoicing applies to no registration until the owner and the CA give the aggregate turnover and each registration's date (D39): then a row per state (dimensions.state) dates it."
+    },
+    {
+      "rowKey": "27-E02",
+      "family": "einvoice",
+      "key": "document_kinds",
+      "dimensions": {},
+      "value": {
+        "kinds": [
+          "commission",
+          "platform_fee",
+          "service_9_5",
+          "subscription",
+          "credit_note",
+          "debit_note"
+        ]
+      },
+      "validFrom": "2026-04-01",
+      "validTo": null,
+      "citation": {
+        "act": "Central Goods and Services Tax Rules, 2017",
+        "section": "r.48(4)",
+        "notification": null,
+        "date": null,
+        "sourceId": "CGST-RULES"
+      },
+      "confidence": "likely",
+      "supersedes": [],
+      "requires": [],
+      "notes": "The platform's own invoice kinds, to a recipient with a GSTIN; debit notes since FG-05 (Rule 53, CA to confirm)."
+    },
+    {
+      "rowKey": "27-E03",
+      "family": "einvoice",
+      "key": "schema_version",
+      "dimensions": {},
+      "value": {
+        "version": "1.1"
+      },
+      "validFrom": "2026-04-01",
+      "validTo": null,
+      "citation": {
+        "act": null,
+        "section": null,
+        "notification": "GSTN e-invoice schema INV-01 version 1.1 (Notification 60/2020-Central Tax)",
+        "date": null,
+        "sourceId": "INV01"
+      },
+      "confidence": "verified",
+      "supersedes": [],
+      "requires": [],
+      "notes": "The IRP schema Payments builds."
+    }
+  ],
+  "references": [],
+  "goldenCases": [
+    {
+      "caseId": "G27-01",
+      "kind": "levyLine",
+      "taxDate": "2027-03-15",
+      "inputs": {
+        "hsn": "94036000",
+        "quantity": 2,
+        "unitPaise": "100000",
+        "gstRateBps": 1800
+      },
+      "expect": {
+        "gstRateBps": 1800,
+        "taxablePaise": "200000",
+        "cgstPaise": "18000",
+        "sgstPaise": "18000",
+        "igstPaise": "0",
+        "levies": {},
+        "levyPaise": "0",
+        "totalPaise": "236000"
+      },
+      "requires": [],
+      "notes": "A goods line bears GST alone: no levy besides GST is in force"
+    },
+    {
+      "caseId": "G27-02",
+      "kind": "withholding",
+      "taxDate": "2027-03-15",
+      "inputs": {
+        "taxablePaise": "1000000",
+        "supplyGstPaise": "180000"
+      },
+      "expect": {
+        "withholdings": {
+          "ECOM_TDS": "1000",
+          "GST_TCS": "5000"
+        },
+        "exempt": {}
+      },
+      "requires": [],
+      "notes": "A registered seller: 0.1% TDS and 0.5% TCS on the taxable value"
+    },
+    {
+      "caseId": "G27-03",
+      "kind": "einvoicePayload",
+      "taxDate": "2027-03-15",
+      "inputs": {
+        "state": "29",
+        "document": {
+          "number": "CM/26-27/000001",
+          "issuedAt": "2027-03-15T10:00:00+05:30",
+          "seller": {
+            "gstin": "29AAACB1234C1Z5",
+            "legalName": "Brand Platform Private Limited",
+            "addr1": "Floor 3, 100 Residency Road",
+            "location": "Bengaluru",
+            "pincode": "560025",
+            "stateCode": "29"
+          },
+          "buyer": {
+            "gstin": "29AABCS5678D1Z2",
+            "legalName": "Sharma Interiors LLP",
+            "addr1": "12, 80 Feet Road, Indiranagar",
+            "location": "Bengaluru",
+            "pincode": "560038",
+            "stateCode": "29"
+          },
+          "placeOfSupply": "29",
+          "items": [
+            {
+              "description": "Commission on marketplace sales",
+              "hsn": "998599",
+              "isService": true,
+              "quantity": null,
+              "unit": null,
+              "taxablePaise": "100000",
+              "gstRateBps": 1800,
+              "cgstPaise": "9000",
+              "sgstPaise": "9000"
+            }
+          ],
+          "totalPaise": "118000"
+        }
+      },
+      "expect": {
+        "TranDtls": {
+          "TaxSch": "GST",
+          "SupTyp": "B2B",
+          "RegRev": "N",
+          "EcmGstin": null,
+          "IgstOnIntra": "N"
+        },
+        "DocDtls": {
+          "Typ": "INV",
+          "No": "CM/26-27/000001",
+          "Dt": "15/03/2027"
+        },
+        "ItemList": [
+          {
+            "SlNo": "1",
+            "PrdDesc": "Commission on marketplace sales",
+            "IsServc": "Y",
+            "HsnCd": "998599",
+            "UnitPrice": 1000,
+            "TotAmt": 1000,
+            "Discount": 0,
+            "AssAmt": 1000,
+            "GstRt": 18,
+            "IgstAmt": 0,
+            "CgstAmt": 90,
+            "SgstAmt": 90,
+            "CesRt": 0,
+            "CesAmt": 0,
+            "CesNonAdvlAmt": 0,
+            "StateCesRt": 0,
+            "StateCesAmt": 0,
+            "StateCesNonAdvlAmt": 0,
+            "OthChrg": 0,
+            "TotItemVal": 1180
+          }
+        ],
+        "ValDtls": {
+          "AssVal": 1000,
+          "CgstVal": 90,
+          "SgstVal": 90,
+          "IgstVal": 0,
+          "CesVal": 0,
+          "StCesVal": 0,
+          "Discount": 0,
+          "OthChrg": 0,
+          "RndOffAmt": 0,
+          "TotInvVal": 1180
+        },
+        "applicableFrom": "none",
+        "documentKinds": [
+          "commission",
+          "platform_fee",
+          "service_9_5",
+          "subscription",
+          "credit_note",
+          "debit_note"
+        ]
+      },
+      "requires": [],
+      "notes": "A commission invoice under INV-01 v1.1; e-invoicing applies nowhere yet"
+    },
+    {
+      "caseId": "G27-04",
+      "kind": "gstState",
+      "taxDate": "2027-03-15",
+      "inputs": {
+        "code": "26"
+      },
+      "expect": {
+        "name": "Dadra and Nagar Haveli and Daman and Diu",
+        "inUse": true,
+        "retired": false
+      },
+      "requires": [],
+      "notes": "The merged union territory"
+    },
+    {
+      "caseId": "G27-05",
+      "kind": "gstState",
+      "taxDate": "2027-03-15",
+      "inputs": {
+        "code": "25"
+      },
+      "expect": {
+        "retired": true
+      },
+      "requires": [],
+      "notes": "Daman and Diu, kept for older records only"
+    }
+  ]
+}

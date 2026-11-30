@@ -1,0 +1,20 @@
+{
+  "name": "@platform/authz",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Principals, permission registry and deny-by-default Fastify plugin",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@platform/contracts": "workspace:^",
+    "@platform/kernel": "workspace:^",
+    "fastify": "^5.12.5",
+    "jose": "^6.2.12"
+  }
+}

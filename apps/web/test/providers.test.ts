@@ -1,0 +1,99 @@
+// The development stand-ins for the e-sign provider's and the aggregator's pages (project-home.md
+// §6): they post the same signed webhooks the real providers would, and only return to our own
+// customer area or to a Pro project page.
+import { createHmac } from 'node:crypto';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+const settings = vi.hoisted(() => ({
+  current: {
+    APP_ENV: 'development',
+    CORE_API_URL: 'http://core.test',
+    PAYMENTS_URL: 'http://payments.test' as string | undefined,
+    MOCK_ESIGN_WEBHOOK_SECRET: 'e'.repeat(32) as string | undefined,
+    MOCK_PAYMENTS_WEBHOOK_SECRET: 'p'.repeat(32) as string | undefined,
+  },
+}));
+vi.mock('../src/lib/config', () => ({ env: () => settings.current }));
+
+const providers = await import('../src/lib/mock-providers');
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  settings.current = {
+    ...settings.current,
+    PAYMENTS_URL: 'http://payments.test',
+    MOCK_ESIGN_WEBHOOK_SECRET: 'e'.repeat(32),
+    MOCK_PAYMENTS_WEBHOOK_SECRET: 'p'.repeat(32),
+  };
+});
+
+function recordFetch(ok = true) {
+  const calls: { url: string; init: RequestInit }[] = [];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: URL, init: RequestInit) => {
+      calls.push({ url: url.toString(), init });
+      return new Response('{}', { status: ok ? 200 : 500 });
+    }),
+  );
+  return calls;
+}
+
+describe('the mock e-sign page', () => {
+  it('posts a signed outcome to core-api', async () => {
+    const calls = recordFetch();
+    expect(providers.mockSigningEnabled()).toBe(true);
+    expect(await providers.postSignature('env_pct_1', 'customer', 'signed')).toBe(true);
+    const [call] = calls;
+    expect(call?.url).toBe('http://core.test/v1/webhooks/esign/mock');
+    const body = String(call?.init.body);
+    const signature = (call?.init.headers as Record<string, string>)['x-mock-signature'];
+    expect(signature).toBe(createHmac('sha256', 'e'.repeat(32)).update(body).digest('hex'));
+    expect(JSON.parse(body).items[0]).toMatchObject({
+      envelopeRef: 'env_pct_1',
+      outcome: 'signed',
+    });
+  });
+
+  it('does nothing without its secret', async () => {
+    settings.current = { ...settings.current, MOCK_ESIGN_WEBHOOK_SECRET: undefined };
+    expect(providers.mockSigningEnabled()).toBe(false);
+    expect(await providers.postSignature('env_pct_1', 'vendor', 'declined')).toBe(false);
+  });
+});
+
+describe('the mock aggregator page', () => {
+  it('posts a signed capture to Payments', async () => {
+    const calls = recordFetch(false);
+    expect(providers.mockPaymentsEnabled()).toBe(true);
+    expect(await providers.postCapture('order_mock_1', '106200')).toBe(false);
+    const [call] = calls;
+    expect(call?.url).toBe('http://payments.test/v1/webhooks/mock');
+    const headers = call?.init.headers as Record<string, string>;
+    const expected = createHmac('sha256', 'p'.repeat(32))
+      .update(`${headers['x-mock-timestamp']}.${String(call?.init.body)}`)
+      .digest('hex');
+    expect(headers['x-mock-signature']).toBe(expected);
+  });
+
+  it('does nothing without Payments or its secret', async () => {
+    settings.current = { ...settings.current, PAYMENTS_URL: undefined };
+    expect(providers.mockPaymentsEnabled()).toBe(false);
+    expect(await providers.postCapture('order_mock_1', '1')).toBe(false);
+  });
+});
+
+describe('where a signer goes back to', () => {
+  it('returns a vendor only to a Pro project page on Pro’s own domain', () => {
+    const project = 'http://localhost:3001/projects/prj_01HZZZZZZZZZZZZZZZZZZZZZZZ';
+    expect(providers.vendorReturn(project)).toBe(project);
+    expect(providers.vendorReturn(`${project}?x=1`)).toBeNull();
+    expect(
+      providers.vendorReturn('https://evil.example/projects/prj_01HZZZZZZZZZZZZZZZZZZZZZZZ'),
+    ).toBeNull();
+    expect(providers.vendorReturn('http://localhost:3001/money')).toBeNull();
+    expect(providers.vendorReturn('not a url')).toBeNull();
+    expect(providers.vendorReturn(undefined)).toBeNull();
+    expect(providers.returnPath('/account/projects/prj_1')).toBe('/account/projects/prj_1');
+  });
+});

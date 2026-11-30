@@ -1,0 +1,17 @@
+{
+  "name": "@brand/config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Brand names, legal entity, senders and domains as validated config",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

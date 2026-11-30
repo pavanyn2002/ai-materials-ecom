@@ -1,0 +1,42 @@
+{
+  "name": "@svc/comms",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Communications service (R0-07, docs/design/communications.md)",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --coverage",
+    "openapi:export": "tsx scripts/export-openapi.ts",
+    "db:generate": "node ../../scripts/db-generate.mjs",
+    "db:migrate": "tsx src/migrate.ts",
+    "start": "tsx src/server.ts",
+    "start:local": "node ../../scripts/with-env.mjs comms tsx src/server.ts",
+    "dev": "node ../../scripts/with-env.mjs comms tsx watch src/server.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-secrets-manager": "^3.1150.0",
+    "@aws-sdk/client-sesv2": "^3.1150.0",
+    "@aws-sdk/client-sqs": "^3.1150.0",
+    "@brand/config": "workspace:^",
+    "@platform/authz": "workspace:^",
+    "@platform/contracts": "workspace:^",
+    "@platform/db-kit": "workspace:^",
+    "@platform/http": "workspace:^",
+    "@platform/kernel": "workspace:^",
+    "@platform/outbox": "workspace:^",
+    "@platform/telemetry": "workspace:^",
+    "@platform/templating": "workspace:^",
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1",
+    "web-push": "3.6.7",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@platform/testing": "workspace:^",
+    "@types/pg": "^8.23.1",
+    "@types/web-push": "3.6.4",
+    "aws-sdk-client-mock": "^4.1.0",
+    "drizzle-kit": "^0.31.11"
+  }
+}

@@ -1,0 +1,2 @@
+ALTER TABLE "materials_orders" ADD COLUMN "eway_bill_valid_until" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "materials_orders" ADD COLUMN "eway_bill_generated" boolean DEFAULT false NOT NULL;

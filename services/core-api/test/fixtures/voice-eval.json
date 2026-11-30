@@ -1,0 +1,288 @@
+{
+  "about": "The evaluation set of voice order drafts (docs/design/voice-support.md §8.1; plan TD-25). Each case: what the speaker meant (said) and what a recogniser returned (heard). audible false: the heard text no longer carries the quantity, so a blank is the right draft. Text only: the live evaluation records these lines on real sites.",
+  "cases": [
+    {
+      "id": "L01",
+      "group": "language",
+      "heard": "twenty bags of cement",
+      "said": [{ "words": "cement", "quantity": 20 }]
+    },
+    {
+      "id": "L02",
+      "group": "language",
+      "heard": "I need 50 bags of ultratech cement and 10 boxes of grey floor tiles",
+      "said": [
+        { "words": "ultratech cement", "quantity": 50 },
+        { "words": "grey floor tiles", "quantity": 10 }
+      ]
+    },
+    {
+      "id": "L03",
+      "group": "language",
+      "heard": "please add two hundred and fifty pieces of red bricks",
+      "said": [{ "words": "red bricks", "quantity": 250 }]
+    },
+    {
+      "id": "L04",
+      "group": "language",
+      "heard": "12 nos of 20 mm tmt rods",
+      "said": [{ "words": "tmt rods", "quantity": 12 }]
+    },
+    {
+      "id": "L05",
+      "group": "language",
+      "heard": "send me 5 litres of white primer, 3 rolls of masking tape and 2 sets of paint brushes",
+      "said": [
+        { "words": "white primer", "quantity": 5 },
+        { "words": "masking tape", "quantity": 3 },
+        { "words": "paint brushes", "quantity": 2 }
+      ]
+    },
+    {
+      "id": "L06",
+      "group": "language",
+      "heard": "43 grade cement forty bags",
+      "said": [{ "words": "cement", "quantity": 40 }]
+    },
+    {
+      "id": "L07",
+      "group": "language",
+      "heard": "600 by 600 vitrified tiles 25 boxes",
+      "said": [{ "words": "vitrified tiles", "quantity": 25 }]
+    },
+    {
+      "id": "L08",
+      "group": "language",
+      "heard": "we want 8 sheets of 12 mm plywood",
+      "said": [{ "words": "plywood", "quantity": 8 }]
+    },
+    {
+      "id": "L09",
+      "group": "language",
+      "heard": "das bag cement chahiye",
+      "said": [{ "words": "cement", "quantity": 10, "audible": false }]
+    },
+    {
+      "id": "L10",
+      "group": "language",
+      "heard": "bees box tiles aur paanch bag adhesive",
+      "said": [
+        { "words": "tiles", "quantity": 20, "audible": false },
+        { "words": "adhesive", "quantity": 5, "audible": false }
+      ]
+    },
+    {
+      "id": "L11",
+      "group": "language",
+      "heard": "one thousand two hundred bricks",
+      "said": [{ "words": "bricks", "quantity": 1200 }]
+    },
+    {
+      "id": "L12",
+      "group": "language",
+      "heard": "fifteen hundred square feet of floor tiles",
+      "said": [{ "words": "floor tiles", "quantity": 1500 }]
+    },
+    {
+      "id": "L13",
+      "group": "language",
+      "heard": "5 bags white cement then place the order",
+      "said": [{ "words": "white cement", "quantity": 5 }]
+    },
+    {
+      "id": "L14",
+      "group": "language",
+      "heard": "add 3 boxes of tile adhesive plus 1 box of grout",
+      "said": [
+        { "words": "tile adhesive", "quantity": 3 },
+        { "words": "grout", "quantity": 1 }
+      ]
+    },
+    {
+      "id": "N01",
+      "group": "noise",
+      "heard": "uh twenty bags uh cement",
+      "said": [{ "words": "cement", "quantity": 20 }]
+    },
+    {
+      "id": "N02",
+      "group": "noise",
+      "heard": "bags of cement and ten boxes tiles",
+      "said": [
+        { "words": "cement", "quantity": 30, "audible": false },
+        { "words": "tiles", "quantity": 10 }
+      ]
+    },
+    {
+      "id": "N03",
+      "group": "noise",
+      "heard": "fifty bags cem and five box tile adhesive",
+      "said": [
+        { "words": "cement", "quantity": 50 },
+        { "words": "tile adhesive", "quantity": 5 }
+      ]
+    },
+    {
+      "id": "N04",
+      "group": "noise",
+      "heard": "twenty cement ten sand",
+      "said": [
+        { "words": "cement", "quantity": 20 },
+        { "words": "sand", "quantity": 10 }
+      ]
+    },
+    {
+      "id": "N05",
+      "group": "noise",
+      "heard": "ok ok send send 6 bags wall putty",
+      "said": [{ "words": "wall putty", "quantity": 6 }]
+    },
+    {
+      "id": "N06",
+      "group": "noise",
+      "heard": "boxes grey floor tiles",
+      "said": [{ "words": "grey floor tiles", "quantity": 15, "audible": false }]
+    },
+    {
+      "id": "N07",
+      "group": "noise",
+      "heard": "thirty bags of cement",
+      "said": [{ "words": "cement", "quantity": 13 }]
+    },
+    {
+      "id": "N08",
+      "group": "noise",
+      "heard": "ten bags cement the the and and five bags sand",
+      "said": [
+        { "words": "cement", "quantity": 10 },
+        { "words": "sand", "quantity": 5 }
+      ]
+    },
+    {
+      "id": "N09",
+      "group": "noise",
+      "heard": "4 boxes tile spacers 2 mm",
+      "said": [{ "words": "tile spacers", "quantity": 4 }]
+    },
+    {
+      "id": "N10",
+      "group": "noise",
+      "heard": "hello hello twenty five pieces door hinges please",
+      "said": [{ "words": "door hinges", "quantity": 25 }]
+    },
+    {
+      "id": "Q01",
+      "group": "quantity",
+      "heard": "fifty bags of cement",
+      "said": [{ "words": "cement", "quantity": 15 }]
+    },
+    {
+      "id": "Q02",
+      "group": "quantity",
+      "heard": "fifteen bags of cement",
+      "said": [{ "words": "cement", "quantity": 15 }]
+    },
+    {
+      "id": "Q03",
+      "group": "quantity",
+      "heard": "ten no twelve boxes of floor tiles",
+      "said": [{ "words": "floor tiles", "quantity": 12 }]
+    },
+    {
+      "id": "Q04",
+      "group": "quantity",
+      "heard": "20 mm rods 50 pieces and 16 mm rods 30 pieces",
+      "said": [
+        { "words": "20 mm rods", "quantity": 50 },
+        { "words": "16 mm rods", "quantity": 30 }
+      ]
+    },
+    {
+      "id": "Q05",
+      "group": "quantity",
+      "heard": "10 bags cement and 10 bags sand",
+      "said": [
+        { "words": "cement", "quantity": 10 },
+        { "words": "sand", "quantity": 10 }
+      ]
+    },
+    {
+      "id": "Q06",
+      "group": "quantity",
+      "heard": "500 bricks",
+      "said": [{ "words": "bricks", "quantity": 500 }]
+    },
+    {
+      "id": "Q07",
+      "group": "quantity",
+      "heard": "ten kg of binding wire",
+      "said": [{ "words": "binding wire", "quantity": 10 }]
+    },
+    {
+      "id": "Q08",
+      "group": "quantity",
+      "heard": "2 boxes of 8 by 4 plywood sheets",
+      "said": [{ "words": "plywood", "quantity": 2 }]
+    },
+    {
+      "id": "Q09",
+      "group": "quantity",
+      "heard": "one hundred and twenty bags of cement",
+      "said": [{ "words": "cement", "quantity": 120 }]
+    },
+    {
+      "id": "Q10",
+      "group": "quantity",
+      "heard": "13 boxes of wall tiles",
+      "said": [{ "words": "wall tiles", "quantity": 13 }]
+    },
+    {
+      "id": "Q11",
+      "group": "quantity",
+      "heard": "sixty litres of exterior paint",
+      "said": [{ "words": "exterior paint", "quantity": 16 }]
+    },
+    {
+      "id": "Q12",
+      "group": "quantity",
+      "heard": "3 bags of 53 grade cement",
+      "said": [{ "words": "cement", "quantity": 3 }]
+    },
+    {
+      "id": "Q13",
+      "group": "quantity",
+      "heard": "seven bags of tile adhesive, actually nine",
+      "said": [{ "words": "tile adhesive", "quantity": 9 }]
+    },
+    {
+      "id": "Q14",
+      "group": "quantity",
+      "heard": "eighteen bags of white cement",
+      "said": [{ "words": "white cement", "quantity": 18 }]
+    },
+    {
+      "id": "Q15",
+      "group": "quantity",
+      "heard": "40 boxes of wall tiles and 14 boxes of floor tiles",
+      "said": [
+        { "words": "wall tiles", "quantity": 40 },
+        { "words": "floor tiles", "quantity": 14 }
+      ]
+    },
+    {
+      "id": "Q16",
+      "group": "quantity",
+      "heard": "ninety pieces of paver blocks",
+      "said": [{ "words": "paver blocks", "quantity": 90 }]
+    },
+    {
+      "id": "Q17",
+      "group": "quantity",
+      "heard": "2 bags cement 3 bags sand",
+      "said": [
+        { "words": "cement", "quantity": 2 },
+        { "words": "sand", "quantity": 3 }
+      ]
+    }
+  ]
+}

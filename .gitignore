@@ -1,0 +1,39 @@
+node_modules/
+dist/
+.next/
+.turbo/
+coverage/
+*.tsbuildinfo
+*.log
+
+# environment
+.env
+.env.*
+!.env.example
+
+# terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.plan
+infra/terraform/envs/*/backend.hcl
+infra/terraform/envs/*/terraform.tfvars
+
+# editors and local tooling
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.claude/*.lock
+.claude/settings.local.json
+.local/
+test-results/
+playwright-report/
+gate-logs/
+
+# graphify knowledge graph (local only, rebuilt by `graphify update .`)
+graphify-out/
+
+# Payload regenerates these types in dev; nothing imports them
+apps/cms/src/payload-types.ts

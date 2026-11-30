@@ -1,0 +1,1 @@
+ALTER TABLE "catalogue_proposals" ADD CONSTRAINT "catalogue_proposals_photos_ck" CHECK (cardinality("catalogue_proposals"."photo_ids") <= 8);

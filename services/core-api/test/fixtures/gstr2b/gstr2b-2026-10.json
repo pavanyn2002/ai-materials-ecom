@@ -1,0 +1,154 @@
+{
+  "chksum": "synthetic-fixture-not-from-the-portal",
+  "data": {
+    "gstin": "29AAFCN1234D1Z5",
+    "rtnprd": "102026",
+    "version": "1.0",
+    "gendt": "14-11-2026",
+    "itcsumm": {
+      "itcavl": {
+        "nonrevsup": {
+          "b2b": { "igst": 0, "cgst": 6220, "sgst": 6220, "cess": 0 }
+        }
+      }
+    },
+    "docdata": {
+      "b2b": [
+        {
+          "ctin": "29AAACZ1111A1ZZ",
+          "trdnm": "Zenith Cement Traders",
+          "supprd": "102026",
+          "supfildt": "11-11-2026",
+          "inv": [
+            {
+              "inum": "zct/0042",
+              "typ": "R",
+              "dt": "12-10-2026",
+              "val": 48640,
+              "pos": "29",
+              "rev": "N",
+              "itcavl": "Y",
+              "rsn": "",
+              "txval": 38000,
+              "igst": 0,
+              "cgst": 5320,
+              "sgst": 5320,
+              "cess": 0
+            },
+            {
+              "inum": "ZCT/0051",
+              "typ": "R",
+              "dt": "20-10-2026",
+              "val": "11,800.00",
+              "pos": "29",
+              "rev": "N",
+              "itcavl": "Y",
+              "items": [
+                {
+                  "num": 1,
+                  "rt": 18,
+                  "txval": 6000,
+                  "igst": 0,
+                  "cgst": 540,
+                  "sgst": 540,
+                  "cess": 0
+                },
+                {
+                  "num": 2,
+                  "rt": 18,
+                  "txval": 4000,
+                  "igst": 0,
+                  "cgst": 360,
+                  "sgst": 360,
+                  "cess": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ctin": "29AABCZ3333C1ZI",
+          "trdnm": "Zeal Steel Stockists",
+          "supprd": "102026",
+          "supfildt": "10-11-2026",
+          "inv": [
+            {
+              "inum": "ZS-777",
+              "typ": "R",
+              "dt": "05-10-2026",
+              "val": 2360,
+              "pos": "29",
+              "rev": "N",
+              "itcavl": "N",
+              "rsn": "P",
+              "txval": 2000,
+              "igst": 0,
+              "cgst": 180,
+              "sgst": 180,
+              "cess": 0
+            }
+          ]
+        },
+        {
+          "ctin": "29AAACZ1111A1ZX",
+          "trdnm": "A mistyped supplier",
+          "inv": [
+            { "inum": "BAD-1", "dt": "05-10-2026", "val": 118, "txval": 100, "cgst": 9, "sgst": 9 }
+          ]
+        }
+      ],
+      "b2ba": [
+        {
+          "ctin": "27AAACZ2222B1ZV",
+          "trdnm": "Zircon Tiles LLP",
+          "supprd": "102026",
+          "supfildt": "11-11-2026",
+          "inv": [
+            {
+              "oinum": "ZT/9",
+              "oidt": "28-09-2026",
+              "inum": "ZT/9A",
+              "typ": "R",
+              "dt": "28-09-2026",
+              "val": 59000,
+              "pos": "29",
+              "rev": "N",
+              "itcavl": "Y",
+              "txval": 50000,
+              "igst": 9000,
+              "cgst": 0,
+              "sgst": 0,
+              "cess": 0
+            }
+          ]
+        }
+      ],
+      "cdnr": [
+        {
+          "ctin": "29AAACZ1111A1ZZ",
+          "trdnm": "Zenith Cement Traders",
+          "supprd": "102026",
+          "supfildt": "11-11-2026",
+          "nt": [
+            {
+              "ntnum": "ZCN/3",
+              "typ": "C",
+              "suptyp": "R",
+              "dt": "25-10-2026",
+              "val": 1180,
+              "pos": "29",
+              "rev": "N",
+              "itcavl": "Y",
+              "txval": 1000,
+              "igst": 0,
+              "cgst": 90,
+              "sgst": 90,
+              "cess": 0
+            }
+          ]
+        }
+      ],
+      "impg": [{ "refdt": "01-10-2026", "portcode": "INMAA1", "boenum": "1234567" }]
+    }
+  }
+}

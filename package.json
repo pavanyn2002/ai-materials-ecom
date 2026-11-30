@@ -1,0 +1,92 @@
+{
+  "name": "brand-platform",
+  "version": "0.0.0",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE.md",
+  "type": "module",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "lint": "eslint . && prettier --check .",
+    "lint:fix": "eslint . --fix && prettier --write .",
+    "format": "prettier --write .",
+    "typecheck": "turbo run typecheck && tsc -p scripts",
+    "test": "turbo run test",
+    "build": "turbo run build",
+    "contracts:generate": "node scripts/contracts.mjs generate",
+    "contracts:check": "node scripts/contracts.mjs check",
+    "authz:coverage": "node scripts/authz-coverage.mjs",
+    "tokens:build": "pnpm --filter @brand/tokens build",
+    "dev": "turbo run dev --concurrency=20",
+    "db:reset": "tsx scripts/db-reset.ts",
+    "db:migrate": "node scripts/db-migrate.mjs",
+    "smoke": "tsx scripts/smoke.ts",
+    "guide:collect": "tsx scripts/guide-collect.ts",
+    "screens:report": "tsx scripts/screens-report.ts",
+    "kpis:load": "tsx scripts/kpis-load.ts",
+    "kpis:metabase": "tsx scripts/kpis-metabase.ts",
+    "kpis:check": "tsx scripts/kpis-check.ts",
+    "load:setup": "tsx scripts/load-setup.ts",
+    "rehearse:wave1": "tsx scripts/rehearsal-wave1.ts",
+    "rehearse:wave2": "tsx scripts/rehearsal-wave2.ts",
+    "seed:demo": "pnpm --filter @svc/core-api seed:demo:local",
+    "config:diff": "tsx services/core-api/scripts/config-packages.ts diff",
+    "config:promote": "tsx services/core-api/scripts/config-packages.ts promote",
+    "config:refresh": "tsx services/core-api/scripts/config-packages.ts refresh",
+    "load:run": "k6 run scripts/load/wave1.js",
+    "load:r2": "k6 run scripts/load/r2.js",
+    "load:r3": "k6 run scripts/load/r3.js",
+    "load:product": "k6 run scripts/load/product.js",
+    "load:wave2": "k6 run scripts/load/wave2.js",
+    "prepare": "git config core.hooksPath .githooks || true"
+  },
+  "devDependencies": {
+    "@aws-sdk/client-athena": "^3.1150.0",
+    "@aws-sdk/client-s3": "^3.1150.0",
+    "@aws-sdk/client-secrets-manager": "^3.1150.0",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22",
+    "@types/pg": "^8.23.1",
+    "@vitest/coverage-v8": "5.0.4",
+    "esbuild": "0.28.2",
+    "eslint": "^10.12.0",
+    "eslint-import-resolver-typescript": "^4.4.5",
+    "eslint-plugin-boundaries": "^7.2.0",
+    "globals": "^17.13.0",
+    "pg": "^8.23.1",
+    "prettier": "^3.9.10",
+    "prettier-plugin-tailwindcss": "0.8.1",
+    "tsx": "^4.23.15",
+    "turbo": "^2.11.7",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.71.2",
+    "vitest": "^5.0.4"
+  },
+  "pnpm": {
+    "neverBuiltDependencies": [
+      "ssh2",
+      "cpu-features"
+    ],
+    "overrides": {
+      "next>postcss": "^8.5.23",
+      "handlebars": "^4.7.10",
+      "sharp": "0.35.5",
+      "undici@>=7.0.0 <7.29.1": "^7.29.1",
+      "dompurify@<3.4.16": "^3.4.16"
+    },
+    "packageExtensions": {
+      "aws-sdk-client-mock@4": {
+        "dependencies": {
+          "@smithy/types": "^4.19.0"
+        }
+      }
+    },
+    "auditConfig": {
+      "ignoreGhsas": [
+        "GHSA-vfj7-8cjw-p6xm"
+      ]
+    }
+  }
+}

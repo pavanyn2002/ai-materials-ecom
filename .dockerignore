@@ -1,0 +1,19 @@
+# Build context for the Dockerfile (R0-12): sources only.
+**/node_modules
+**/.next
+**/.turbo
+**/dist
+**/coverage
+**/test-results
+**/playwright-report
+**/*.tsbuildinfo
+.git
+.github
+.githooks
+.local
+.env
+.env.*
+graphify-out
+infra
+docs
+.claude

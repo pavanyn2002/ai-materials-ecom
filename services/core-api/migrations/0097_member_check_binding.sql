@@ -1,0 +1,1 @@
+ALTER TABLE "background_checks" ADD COLUMN "subject_bound_at" timestamp with time zone;

@@ -1,0 +1,21 @@
+# Production (R0-12): manual only, and the `prod` environment requires an approving
+# reviewer before the job starts. Unused in R0: prod is written but not applied (R0-11).
+name: Deploy production
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Image tag (commit SHA) that is already running in staging.
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  production:
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: prod
+      tag: ${{ github.event.inputs.tag }}

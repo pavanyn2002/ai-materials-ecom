@@ -1,0 +1,66 @@
+// A cancelled project's contract and its termination statement (milestones.md §3b, TP-07).
+// Hindi and Kannada: machine drafts for the owner's translator to review (REVIEW_STATUS).
+import { defineCatalogue } from '../catalogue';
+
+export const projectsTermination = defineCatalogue('projectsTermination', {
+  en: {
+    title: 'Termination statement',
+    ended: 'Your contract (version {version}) ended on {date}, when the project was cancelled.',
+    byCustomer: 'You cancelled it.',
+    byUs: 'We cancelled it.',
+    provisional:
+      'Some money is still on its way back to you, so these figures may change. They are final once every refund has reached you.',
+    final: 'Every payment has settled. These figures are final.',
+    readAt: 'From our payment records, {date}. This statement moves no money.',
+    tableLabel: 'Money by milestone',
+    milestone: 'Milestone',
+    paidIn: 'Paid in',
+    released: 'Paid to the contractor',
+    refunded: 'Refunded to you',
+    refundPending: 'Refund on its way',
+    held: 'Still held',
+    total: 'Total',
+    pdf: 'Download the statement (PDF)',
+    pdfLater: 'You can download it as a PDF once it is final.',
+  },
+  hi: {
+    title: 'समाप्ति विवरण',
+    ended: 'आपका अनुबंध (संस्करण {version}) {date} को समाप्त हुआ, जब प्रोजेक्ट रद्द किया गया।',
+    byCustomer: 'आपने इसे रद्द किया।',
+    byUs: 'हमने इसे रद्द किया।',
+    provisional:
+      'कुछ पैसा अभी आपको लौट रहा है, इसलिए ये आँकड़े बदल सकते हैं। हर रिफ़ंड आप तक पहुँचते ही ये अंतिम होंगे।',
+    final: 'हर भुगतान का निपटारा हो गया है। ये आँकड़े अंतिम हैं।',
+    readAt: 'हमारे भुगतान रिकॉर्ड से, {date}। यह विवरण कोई पैसा नहीं भेजता।',
+    tableLabel: 'माइलस्टोन के अनुसार पैसा',
+    milestone: 'माइलस्टोन',
+    paidIn: 'जमा किया गया',
+    released: 'ठेकेदार को दिया गया',
+    refunded: 'आपको लौटाया गया',
+    refundPending: 'रिफ़ंड रास्ते में',
+    held: 'अभी रोका गया',
+    total: 'कुल',
+    pdf: 'विवरण डाउनलोड करें (PDF)',
+    pdfLater: 'अंतिम होने पर आप इसे PDF के रूप में डाउनलोड कर सकते हैं।',
+  },
+  kn: {
+    title: 'ಮುಕ್ತಾಯ ವಿವರಣೆ',
+    ended: 'ನಿಮ್ಮ ಒಪ್ಪಂದ (ಆವೃತ್ತಿ {version}) {date} ರಂದು, ಪ್ರಾಜೆಕ್ಟ್ ರದ್ದಾದಾಗ ಕೊನೆಗೊಂಡಿತು.',
+    byCustomer: 'ನೀವು ಇದನ್ನು ರದ್ದುಗೊಳಿಸಿದಿರಿ.',
+    byUs: 'ನಾವು ಇದನ್ನು ರದ್ದುಗೊಳಿಸಿದೆವು.',
+    provisional:
+      'ಸ್ವಲ್ಪ ಹಣ ಇನ್ನೂ ನಿಮಗೆ ಹಿಂತಿರುಗುತ್ತಿದೆ, ಆದ್ದರಿಂದ ಈ ಅಂಕಿಗಳು ಬದಲಾಗಬಹುದು. ಪ್ರತಿ ಮರುಪಾವತಿ ನಿಮ್ಮನ್ನು ತಲುಪಿದಾಗ ಇವು ಅಂತಿಮವಾಗುತ್ತವೆ.',
+    final: 'ಪ್ರತಿ ಪಾವತಿಯೂ ಇತ್ಯರ್ಥವಾಗಿದೆ. ಈ ಅಂಕಿಗಳು ಅಂತಿಮ.',
+    readAt: 'ನಮ್ಮ ಪಾವತಿ ದಾಖಲೆಗಳಿಂದ, {date}. ಈ ವಿವರಣೆ ಯಾವುದೇ ಹಣವನ್ನು ಸರಿಸುವುದಿಲ್ಲ.',
+    tableLabel: 'ಮೈಲ್‌ಸ್ಟೋನ್‌ವಾರು ಹಣ',
+    milestone: 'ಮೈಲ್‌ಸ್ಟೋನ್',
+    paidIn: 'ಪಾವತಿಸಿದ್ದು',
+    released: 'ಗುತ್ತಿಗೆದಾರರಿಗೆ ನೀಡಿದ್ದು',
+    refunded: 'ನಿಮಗೆ ಮರುಪಾವತಿಸಿದ್ದು',
+    refundPending: 'ಮರುಪಾವತಿ ದಾರಿಯಲ್ಲಿದೆ',
+    held: 'ಇನ್ನೂ ಹಿಡಿದಿಟ್ಟಿದ್ದು',
+    total: 'ಒಟ್ಟು',
+    pdf: 'ವಿವರಣೆಯನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ (PDF)',
+    pdfLater: 'ಅಂತಿಮವಾದ ನಂತರ ನೀವು ಇದನ್ನು PDF ಆಗಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಬಹುದು.',
+  },
+});

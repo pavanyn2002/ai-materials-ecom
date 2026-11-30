@@ -1,0 +1,23 @@
+{
+  "interactiveLogin": false,
+  "httpServer": "NettyWrapper",
+  "tokenCallbacks": [
+    {
+      "issuerId": "default",
+      "tokenExpiry": 3600,
+      "requestMappings": [
+        {
+          "requestParam": "client_id",
+          "match": "*",
+          "claims": {
+            "sub": "local-admin",
+            "email": "admin@brand.example",
+            "email_verified": true,
+            "name": "Asha Admin",
+            "amr": ["pwd", "mfa"]
+          }
+        }
+      ]
+    }
+  ]
+}

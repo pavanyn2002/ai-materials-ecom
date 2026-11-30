@@ -1,0 +1,44 @@
+# Secret scanning (R0-15): the default gitleaks rules, plus what is safe to ignore here.
+# CI scans every push (R0-12); the pre-commit hook scans staged changes.
+title = "brand-platform"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Test fixtures and generated files that look like secrets but are not"
+paths = [
+  '''pnpm-lock\.yaml''',
+  '''packages/contracts/openapi/.*\.json''',
+  '''packages/contracts/src/clients/.*''',
+  '''graphify-out/.*''',
+]
+# Fake keys and secrets that tests use on purpose (each is obviously not real).
+regexes = [
+  '''mock-webhook-secret-for-tests''',
+  '''razorpay-webhook-secret-test''',
+  '''contract-test-secret-0000''',
+  '''offline-export-only-secret''',
+  '''-secret-0123456789''',
+  '''^KEY_[A-Z]$''',
+  # an idempotency key (a UUID) in Seller Hub's restock test (TD-22)
+  '''0b5f8a52-3c1e-4f0a-9d2b-7e6c5a4b3c2d''',
+  # base64 of "not a key", from a config test
+  '''bm90IGEga2V5''',
+  # idempotency and submit keys (UUIDs) in tests: Ops packages and snags, web bookings, Pro
+  # plan, core-api toolkit, payments subscriptions
+  '''0b6f7c1e-3f0a-4a5e-9a51-2f1f8c2d9b10''',
+  '''6f1c2b8a-3d4e-4f5a-8b6c-7d8e9f0a1b2c''',
+  '''7d1c2b3a-4e5f-4a6b-8c7d-9e0f1a2b3c4d''',
+  '''6b0c9f8e-3c1a-4d2b-9e7f-1a2b3c4d5e6f''',
+  '''0d7f3c2a-5b6e-4f1a-8c9d-2e3f4a5b6c7d''',
+  '''9b2f3c4e-1a2b-4c3d-8e9f-0a1b2c3d4e5f''',
+  # setting and template names (`commerce.gstr2b.enabled`), not values
+  '''^commerce\.[a-z0-9_.]+$''',
+  # made-up secrets that test the secret detector and the config-package checks
+  '''^AKIAABCDEFGHIJKLMNOP$''',
+  '''eyJhbGciOiJIUzI1NiJ9\.eyJzdWIiOiIxMjM0NTY3ODkwIn0\.c2lnbmF0dXJl''',
+  '''^abcdef123456$''',
+  # the web-push documentation's example public key, in the PWA test
+  '''BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U''',
+]

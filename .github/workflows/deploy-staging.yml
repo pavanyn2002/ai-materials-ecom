@@ -1,0 +1,26 @@
+# Staging follows main (R0-12): every green CI run on main deploys the images it pushed. A manual
+# run redeploys any tag CI has pushed, e.g. to go back to an earlier release.
+name: Deploy staging
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Image tag (commit SHA) to deploy.
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  staging:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: staging
+      tag: ${{ github.event.inputs.tag || github.event.workflow_run.head_sha }}

@@ -1,0 +1,2 @@
+ALTER TABLE "project_style_tags" DROP CONSTRAINT "project_style_tags_ck";--> statement-breakpoint
+ALTER TABLE "project_style_tags" ADD CONSTRAINT "project_style_tags_ck" CHECK (cardinality("project_style_tags"."styles") between 0 and 3);

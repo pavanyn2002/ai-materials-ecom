@@ -1,0 +1,41 @@
+{
+  "name": "@svc/payments",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Payments and Ledger service (R0-06, docs/design/payments-ledger.md)",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --coverage",
+    "openapi:export": "tsx scripts/export-openapi.ts",
+    "db:generate": "node ../../scripts/db-generate.mjs",
+    "db:migrate": "tsx src/migrate.ts",
+    "start": "tsx src/server.ts",
+    "start:local": "node ../../scripts/with-env.mjs payments tsx src/server.ts",
+    "dev": "node ../../scripts/with-env.mjs payments tsx watch src/server.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-secrets-manager": "^3.1150.0",
+    "@aws-sdk/client-sqs": "^3.1150.0",
+    "@brand/config": "workspace:^",
+    "@platform/authz": "workspace:^",
+    "@platform/contracts": "workspace:^",
+    "@platform/db-kit": "workspace:^",
+    "@platform/http": "workspace:^",
+    "@platform/kernel": "workspace:^",
+    "@platform/outbox": "workspace:^",
+    "@platform/telemetry": "workspace:^",
+    "@platform/templating": "workspace:^",
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1",
+    "qrcode": "1.5.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@platform/testing": "workspace:^",
+    "@types/pg": "^8.23.1",
+    "@types/qrcode": "1.5.6",
+    "drizzle-kit": "^0.31.11",
+    "fast-check": "^4.10.2"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "@platform/attribution",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Where a visitor came from: first and last campaign touch, no personal data (R1-44)",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "fast-check": "^4.10.2"
+  }
+}

@@ -1,0 +1,66 @@
+// Signing in with a one-time code: the contact first, then the code.
+// Hindi and Kannada: machine drafts for the owner's translator to review (REVIEW_STATUS).
+import { defineCatalogue } from '../catalogue';
+
+export const accountSignIn = defineCatalogue('accountSignIn', {
+  en: {
+    metaTitle: 'Sign in',
+    enterCode: 'Enter your code',
+    followProject: 'Follow your project',
+    codeSentTo: 'We sent a 6-digit code to {to}.',
+    codeSentYou: 'We sent a 6-digit code to you.',
+    code: 'Code',
+    signIn: 'Sign in',
+    useAnother: 'Use another email or number',
+    lede: 'Your project, its money and its updates, in one place. We send you a code; no password to remember.',
+    sendBy: 'Send the code by',
+    email: 'Email',
+    sms: 'SMS',
+    contact: 'Email address or mobile number',
+    sendCode: 'Send code',
+    adult: 'I am 18 or over',
+    adultHint: '{product} is for adults. You confirm this when you create an account.',
+    agree:
+      'By continuing you agree to our <terms>terms of use</terms> and confirm you have read our <privacy>privacy notice</privacy>.',
+  },
+  hi: {
+    metaTitle: 'साइन इन',
+    enterCode: 'अपना कोड डालें',
+    followProject: 'अपने प्रोजेक्ट पर नज़र रखें',
+    codeSentTo: 'हमने {to} पर 6 अंकों का कोड भेजा है।',
+    codeSentYou: 'हमने आपको 6 अंकों का कोड भेजा है।',
+    code: 'कोड',
+    signIn: 'साइन इन करें',
+    useAnother: 'कोई और ईमेल या नंबर इस्तेमाल करें',
+    lede: 'आपका प्रोजेक्ट, उसका पैसा और उसकी हर खबर, एक ही जगह। हम आपको एक कोड भेजते हैं; कोई पासवर्ड याद नहीं रखना।',
+    sendBy: 'कोड किससे भेजें',
+    email: 'ईमेल',
+    sms: 'SMS',
+    contact: 'ईमेल पता या मोबाइल नंबर',
+    sendCode: 'कोड भेजें',
+    adult: 'मेरी उम्र 18 वर्ष या उससे अधिक है',
+    adultHint: '{product} केवल वयस्कों के लिए है। खाता बनाते समय आप इसकी पुष्टि करते हैं।',
+    agree:
+      'आगे बढ़कर आप हमारी <terms>उपयोग की शर्तों</terms> से सहमत होते हैं और पुष्टि करते हैं कि आपने हमारी <privacy>निजता सूचना</privacy> पढ़ ली है।',
+  },
+  kn: {
+    metaTitle: 'ಸೈನ್ ಇನ್',
+    enterCode: 'ನಿಮ್ಮ ಕೋಡ್ ನಮೂದಿಸಿ',
+    followProject: 'ನಿಮ್ಮ ಪ್ರಾಜೆಕ್ಟ್ ಅನ್ನು ಗಮನಿಸಿ',
+    codeSentTo: 'ನಾವು {to} ಗೆ 6 ಅಂಕಿಗಳ ಕೋಡ್ ಕಳುಹಿಸಿದ್ದೇವೆ.',
+    codeSentYou: 'ನಾವು ನಿಮಗೆ 6 ಅಂಕಿಗಳ ಕೋಡ್ ಕಳುಹಿಸಿದ್ದೇವೆ.',
+    code: 'ಕೋಡ್',
+    signIn: 'ಸೈನ್ ಇನ್ ಮಾಡಿ',
+    useAnother: 'ಬೇರೆ ಇಮೇಲ್ ಅಥವಾ ಸಂಖ್ಯೆ ಬಳಸಿ',
+    lede: 'ನಿಮ್ಮ ಪ್ರಾಜೆಕ್ಟ್, ಅದರ ಹಣ ಮತ್ತು ಅದರ ಅಪ್‌ಡೇಟ್‌ಗಳು, ಒಂದೇ ಕಡೆ. ನಾವು ನಿಮಗೆ ಕೋಡ್ ಕಳುಹಿಸುತ್ತೇವೆ; ಯಾವುದೇ ಪಾಸ್‌ವರ್ಡ್ ನೆನಪಿಡಬೇಕಿಲ್ಲ.',
+    sendBy: 'ಕೋಡ್ ಕಳುಹಿಸುವ ವಿಧಾನ',
+    email: 'ಇಮೇಲ್',
+    sms: 'SMS',
+    contact: 'ಇಮೇಲ್ ವಿಳಾಸ ಅಥವಾ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ',
+    sendCode: 'ಕೋಡ್ ಕಳುಹಿಸಿ',
+    adult: 'ನನಗೆ 18 ವರ್ಷ ಅಥವಾ ಅದಕ್ಕಿಂತ ಹೆಚ್ಚು ವಯಸ್ಸಾಗಿದೆ',
+    adultHint: '{product} ವಯಸ್ಕರಿಗೆ ಮಾತ್ರ. ಖಾತೆ ತೆರೆಯುವಾಗ ನೀವು ಇದನ್ನು ದೃಢಪಡಿಸುತ್ತೀರಿ.',
+    agree:
+      'ಮುಂದುವರಿಯುವ ಮೂಲಕ ನೀವು ನಮ್ಮ <terms>ಬಳಕೆಯ ನಿಯಮಗಳಿಗೆ</terms> ಒಪ್ಪುತ್ತೀರಿ ಮತ್ತು ನಮ್ಮ <privacy>ಗೌಪ್ಯತಾ ಸೂಚನೆಯನ್ನು</privacy> ಓದಿದ್ದೀರಿ ಎಂದು ದೃಢಪಡಿಸುತ್ತೀರಿ.',
+  },
+});

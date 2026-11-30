@@ -1,0 +1,32 @@
+{
+  "name": "@svc/search",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Product search: the OpenSearch index, its indexer from catalogue events, the query API and search by photo (R1-06, R2-12, docs/design/search.md, visual-search.md)",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --coverage",
+    "openapi:export": "tsx scripts/export-openapi.ts",
+    "start": "tsx src/server.ts",
+    "start:local": "node ../../scripts/with-env.mjs search tsx src/server.ts",
+    "dev": "node ../../scripts/with-env.mjs search tsx watch src/server.ts",
+    "rebuild": "node ../../scripts/with-env.mjs search tsx src/rebuild.ts",
+    "bench": "tsx scripts/bench.ts",
+    "bench:photo": "tsx scripts/photo-bench.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-sqs": "^3.1150.0",
+    "@platform/ai": "workspace:^",
+    "@platform/authz": "workspace:^",
+    "@platform/contracts": "workspace:^",
+    "@platform/http": "workspace:^",
+    "@platform/kernel": "workspace:^",
+    "@platform/outbox": "workspace:^",
+    "@platform/telemetry": "workspace:^",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@platform/testing": "workspace:^"
+  }
+}

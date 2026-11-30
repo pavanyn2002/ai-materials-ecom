@@ -1,0 +1,92 @@
+/*
+ * @brand/site-ui's own CSS (ADR-0025 D4, D6; TB-02): the keyframes of overlays, popovers, toasts,
+ * skeletons and the drawer. The apps import it in their `components` layer. Motion only animates
+ * transform and opacity, and only under `prefers-reduced-motion: no-preference`; under `reduce`
+ * every state change is instant. No surface is see-through: TB-02 removed the frosted glass, so
+ * nothing here blurs what lies behind it.
+ */
+
+/*
+ * Focus is never hidden under the console's sticky header (WCAG 2.4.11, TF-UI-50): a control that
+ * Shift+Tab or an anchor scrolls into view stops 4.5rem down, clear of the 4rem header. The
+ * customer site and Pro set their own padding for their fixed chrome (globals.css, pro-base.css).
+ */
+html:has(.ds-chrome-console) {
+  scroll-padding-top: 4.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ds-overlay[data-entering] {
+    animation: ds-fade-in var(--ds-motion-normal) var(--ds-ease-out);
+  }
+
+  .ds-overlay[data-exiting] {
+    animation: ds-fade-in var(--ds-motion-fast) ease-in reverse;
+  }
+
+  .ds-modal[data-entering] {
+    animation: ds-rise-in var(--ds-motion-normal) var(--ds-ease-out);
+  }
+
+  .ds-pop[data-entering] {
+    animation: ds-pop-in var(--ds-motion-fast) var(--ds-ease-out);
+  }
+
+  .ds-pop[data-exiting] {
+    animation: ds-fade-in var(--ds-motion-fast) ease-in reverse;
+  }
+
+  .ds-toast {
+    animation: ds-rise-in var(--ds-motion-normal) var(--ds-ease-out);
+  }
+
+  .ds-skeleton {
+    animation: ds-pulse 1.6s ease-in-out infinite;
+  }
+
+  .ds-drawer[data-entering] {
+    animation: ds-slide-in var(--ds-motion-normal) var(--ds-ease-out);
+  }
+
+  .ds-drawer[data-exiting] {
+    animation: ds-slide-in var(--ds-motion-fast) ease-in reverse;
+  }
+}
+
+@keyframes ds-slide-in {
+  from {
+    opacity: 0;
+    translate: var(--ds-drawer-from, -1rem) 0;
+  }
+}
+
+/* The drawer comes in from the start edge, the right in a right-to-left page. */
+[dir='rtl'] .ds-drawer {
+  --ds-drawer-from: 1rem;
+}
+
+@keyframes ds-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ds-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.98);
+  }
+}
+
+@keyframes ds-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@keyframes ds-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}

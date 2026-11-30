@@ -1,0 +1,43 @@
+{
+  "about": "What Tally's XML import accepts for vouchers (Tally Prime and ERP 9, Gateway of Tally > Import > Transactions, or an HTTP POST to its port): docs/design/seller-api.md §6.1. Written from Tally's documented import format; the owner's accountant confirms it against a test company (Q12).",
+  "root": "ENVELOPE",
+  "header": { "path": ["HEADER", "TALLYREQUEST"], "value": "Import Data" },
+  "reportName": {
+    "path": ["BODY", "IMPORTDATA", "REQUESTDESC", "REPORTNAME"],
+    "value": "Vouchers"
+  },
+  "company": ["BODY", "IMPORTDATA", "REQUESTDESC", "STATICVARIABLES", "SVCURRENTCOMPANY"],
+  "messages": ["BODY", "IMPORTDATA", "REQUESTDATA", "TALLYMESSAGE"],
+  "voucherTypes": ["Sales", "Credit Note", "Journal", "Receipt"],
+  "voucherActions": ["Create"],
+  "voucherRequired": [
+    "DATE",
+    "VOUCHERTYPENAME",
+    "VOUCHERNUMBER",
+    "PARTYLEDGERNAME",
+    "ALLLEDGERENTRIES.LIST"
+  ],
+  "entryRequired": ["LEDGERNAME", "ISDEEMEDPOSITIVE", "AMOUNT"],
+  "datePattern": "^(19|20)[0-9]{2}(0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])$",
+  "amountPattern": "^-?[0-9]{1,13}[.][0-9]{2}$",
+  "deemedPositive": { "Yes": "negative", "No": "positive" },
+  "maxNameLength": 100,
+  "gstLedgers": ["Output CGST", "Output SGST", "Output IGST", "Input GST on Marketplace Fees"],
+  "ledgers": [
+    "Marketplace Settlement",
+    "Sales - Marketplace",
+    "Sales - Counter",
+    "Output CGST",
+    "Output SGST",
+    "Output IGST",
+    "Cash",
+    "UPI Collections",
+    "Card Collections",
+    "Counter Credit Customers",
+    "Marketplace Commission",
+    "Input GST on Marketplace Fees",
+    "TDS Receivable (e-commerce)",
+    "TCS Receivable (GST)",
+    "Bank"
+  ]
+}

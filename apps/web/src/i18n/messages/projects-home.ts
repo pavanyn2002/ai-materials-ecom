@@ -1,0 +1,66 @@
+// The project home (account/projects/[id]): the head, the cancelled and lender notes, the side links.
+// Hindi and Kannada: machine drafts for the owner's translator to review (REVIEW_STATUS).
+import { defineCatalogue } from '../catalogue';
+
+export const projectsHome = defineCatalogue('projectsHome', {
+  en: {
+    metaTitle: 'Your project',
+    yourProjects: 'Your projects',
+    withVendor: ' · with {name}',
+    help: 'Get help with this',
+    cancelledReason: 'This project was cancelled: {reason}',
+    cancelled: 'This project was cancelled.',
+    lenderPaying:
+      'Your lender is paying {milestone}; it shows as paid once their transfer arrives. <link>See your loan</link>',
+    detailsLabel: 'Project details',
+    materialsTitle: 'Materials',
+    materialsLink: 'Your materials list and orders',
+    payingTitle: 'Paying for it',
+    loanLink: 'Pay with a loan',
+    teamTitle: 'Your project team',
+    teamManager: 'Project manager',
+    teamSupervisor: 'Site supervisor',
+    teamSince: 'since {date}',
+    teamContact: 'Reach them through the messages on this page.',
+  },
+  hi: {
+    metaTitle: 'आपका प्रोजेक्ट',
+    yourProjects: 'आपके प्रोजेक्ट',
+    withVendor: ' · {name} के साथ',
+    help: 'इसमें मदद पाएँ',
+    cancelledReason: 'यह प्रोजेक्ट रद्द कर दिया गया: {reason}',
+    cancelled: 'यह प्रोजेक्ट रद्द कर दिया गया।',
+    lenderPaying:
+      'आपका ऋणदाता {milestone} का भुगतान कर रहा है; उनका ट्रांसफ़र आते ही यह भुगतान हुआ दिखेगा। <link>अपना लोन देखें</link>',
+    detailsLabel: 'प्रोजेक्ट का विवरण',
+    materialsTitle: 'सामग्री',
+    materialsLink: 'आपकी सामग्री की सूची और ऑर्डर',
+    payingTitle: 'इसका भुगतान',
+    loanLink: 'लोन से भुगतान करें',
+    teamTitle: 'आपकी प्रोजेक्ट टीम',
+    teamManager: 'प्रोजेक्ट मैनेजर',
+    teamSupervisor: 'साइट सुपरवाइज़र',
+    teamSince: '{date} से',
+    teamContact: 'इस पेज के संदेशों से उनसे संपर्क करें।',
+  },
+  kn: {
+    metaTitle: 'ನಿಮ್ಮ ಪ್ರಾಜೆಕ್ಟ್',
+    yourProjects: 'ನಿಮ್ಮ ಪ್ರಾಜೆಕ್ಟ್‌ಗಳು',
+    withVendor: ' · {name} ಅವರೊಂದಿಗೆ',
+    help: 'ಇದಕ್ಕೆ ಸಹಾಯ ಪಡೆಯಿರಿ',
+    cancelledReason: 'ಈ ಪ್ರಾಜೆಕ್ಟ್ ರದ್ದಾಗಿದೆ: {reason}',
+    cancelled: 'ಈ ಪ್ರಾಜೆಕ್ಟ್ ರದ್ದಾಗಿದೆ.',
+    lenderPaying:
+      'ನಿಮ್ಮ ಸಾಲದಾತರು {milestone} ಪಾವತಿಸುತ್ತಿದ್ದಾರೆ; ಅವರ ವರ್ಗಾವಣೆ ಬಂದ ತಕ್ಷಣ ಇದು ಪಾವತಿಯಾಗಿದೆ ಎಂದು ಕಾಣಿಸುತ್ತದೆ. <link>ನಿಮ್ಮ ಸಾಲವನ್ನು ನೋಡಿ</link>',
+    detailsLabel: 'ಪ್ರಾಜೆಕ್ಟ್ ವಿವರಗಳು',
+    materialsTitle: 'ಸಾಮಗ್ರಿಗಳು',
+    materialsLink: 'ನಿಮ್ಮ ಸಾಮಗ್ರಿಗಳ ಪಟ್ಟಿ ಮತ್ತು ಆರ್ಡರ್‌ಗಳು',
+    payingTitle: 'ಇದಕ್ಕೆ ಪಾವತಿ',
+    loanLink: 'ಸಾಲದಿಂದ ಪಾವತಿಸಿ',
+    teamTitle: 'ನಿಮ್ಮ ಪ್ರಾಜೆಕ್ಟ್ ತಂಡ',
+    teamManager: 'ಪ್ರಾಜೆಕ್ಟ್ ಮ್ಯಾನೇಜರ್',
+    teamSupervisor: 'ಸೈಟ್ ಮೇಲ್ವಿಚಾರಕರು',
+    teamSince: '{date} ರಿಂದ',
+    teamContact: 'ಈ ಪುಟದ ಸಂದೇಶಗಳ ಮೂಲಕ ಅವರನ್ನು ಸಂಪರ್ಕಿಸಿ.',
+  },
+});

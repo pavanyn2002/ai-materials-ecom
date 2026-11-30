@@ -1,0 +1,26 @@
+/*
+ * The app's only stylesheet (ADR-0025 D1): Tailwind CSS 4 on our tokens, and the legacy CSS in
+ * its own cascade layer until each screen is rebuilt. The layer order is fixed here, so whatever
+ * order the bundler emits rules in, utilities beat legacy rules and legacy rules beat Tailwind's
+ * reset. The tokens are unlayered: they are custom properties only, and the runtime brand colours
+ * (`:root:root` in the root layout) override them.
+ */
+@layer theme, base, legacy, components, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import '@brand/tokens/tokens.css';
+@import '@brand/tokens/tailwind.css';
+
+/* @brand/site-ui's keyframes (ADR-0025 D1; no glass since TB-02). */
+@import '@brand/site-ui/styles.css' layer(components);
+
+/* Legacy CSS: the browser's defaults back outside `[data-ds]`, then @brand/ui and the app's own. */
+@import '@brand/ui/legacy-base.css' layer(legacy);
+@import '@brand/ui/styles.css' layer(legacy);
+@import './seller.css' layer(legacy);
+
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+/* The app's own files are found from its folder; @brand/site-ui's components are named here. */
+@source '../../../../packages/site-ui/src';

@@ -1,0 +1,39 @@
+{
+  "name": "@brand/ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared component library with designed states",
+  "exports": {
+    ".": "./src/index.ts",
+    "./i18n": "./src/i18n/index.tsx",
+    "./styles.css": "./src/styles.css",
+    "./legacy-base.css": "./src/legacy-base.css"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --coverage",
+    "build": "storybook build -c storybook --quiet -o dist/storybook",
+    "storybook": "storybook dev -c storybook -p 6006 --no-open"
+  },
+  "dependencies": {
+    "@platform/contracts": "workspace:^"
+  },
+  "devDependencies": {
+    "@brand/tokens": "workspace:^",
+    "@storybook/react-vite": "^10.6.2",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "jsdom": "^30.1.2",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "storybook": "^10.6.2",
+    "vite": "^8.3.4"
+  },
+  "peerDependencies": {
+    "react": "^19",
+    "react-dom": "^19"
+  }
+}

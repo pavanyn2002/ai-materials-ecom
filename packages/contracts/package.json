@@ -1,0 +1,36 @@
+{
+  "name": "@platform/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Zod schemas, OpenAPI documents, generated clients and event schemas",
+  "exports": {
+    ".": "./src/index.ts",
+    "./cities": "./src/cities.ts",
+    "./content": "./src/content.ts",
+    "./data-rights": "./src/data-rights.ts",
+    "./einvoice-payload": "./src/einvoice-payload.ts",
+    "./gst-states": "./src/gst-states.ts",
+    "./i18n-manifest": "./src/i18n-manifest.ts",
+    "./installations": "./src/installations.ts",
+    "./locales": "./src/locales.ts",
+    "./message-format": "./src/message-format.ts",
+    "./policies": "./src/policies.ts",
+    "./price-bands": "./src/price-bands.ts",
+    "./rooms": "./src/rooms.ts",
+    "./statuses": "./src/statuses.ts",
+    "./clients/*": "./src/clients/*/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "generate": "tsx scripts/generate-clients.ts"
+  },
+  "dependencies": {
+    "openapi-fetch": "^0.17.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.13.0"
+  }
+}

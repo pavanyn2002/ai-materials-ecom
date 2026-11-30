@@ -1,0 +1,190 @@
+/* Ops' screens. Component styles come from @brand/ui; the console's layout is @brand/site-ui's
+   ConsoleLayout (TF-UI-03). */
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+.ui-root {
+  font-family: var(--font-sans);
+}
+code {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+a {
+  color: var(--color-accent-hover);
+}
+.skip-link {
+  position: absolute;
+  top: -3rem;
+  left: var(--space-4);
+  z-index: 100;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-2);
+}
+.skip-link:focus {
+  top: var(--space-2);
+}
+/* Theme switch (R2-65, ops-dark-theme.md): three choices; the current one is raised and bold as
+   well as pressed, so it never shows by colour alone. */
+.theme-switch {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+.theme-switch button {
+  min-height: 1.625rem;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+/* The label's bold width is reserved, so pressing a button does not shift its neighbours. */
+.theme-switch button::after {
+  content: attr(data-label);
+  /* Empty alternative text: the label is not read twice. */
+  content: attr(data-label) / '';
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 600;
+}
+.theme-switch button:hover {
+  color: var(--color-text);
+}
+.theme-switch button[aria-pressed='true'] {
+  background: var(--color-surface);
+  box-shadow: var(--shadow-1);
+  color: var(--color-text);
+  font-weight: 600;
+}
+.theme-switch button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+.shell__main {
+  padding: var(--space-6) var(--space-8) var(--space-12);
+  min-width: 0;
+}
+/* Beside sign-in, a board of the work this console clears. */
+.signin__panel {
+  display: grid;
+  align-content: center;
+  width: min(28rem, 100%);
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-6);
+}
+.signin__panel h1 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.signin__panel p {
+  margin: 0 0 var(--space-6);
+  color: var(--color-text-muted);
+}
+.signin__panel .ui-button {
+  width: 100%;
+  color: var(--color-on-accent);
+  text-decoration: none;
+}
+/* Commerce screens (materials-orders.md §10): flashes, the order page, step forms, lists. */
+textarea.ui-control {
+  padding: var(--space-2) var(--space-3);
+  resize: vertical;
+}
+.ui-table tfoot th,
+.ui-table tfoot td {
+  border-top: 2px solid var(--color-border-strong);
+  font-variant-numeric: tabular-nums;
+}
+.ui-table tfoot th {
+  text-align: end;
+}
+/* Referrals (growth.md §3): a flagged referral waits for Ops, so its row stands out and comes
+   first. Its status cell says why in words; the colour only marks it. */
+.ui-table__row[data-flagged] > td {
+  background: var(--color-warning-bg);
+}
+.ui-table__row[data-flagged] > td:first-child {
+  box-shadow: inset 4px 0 0 var(--color-warning-border);
+}
+/* The mark: four tiles, the second clay (the public site's, ui-direction.md §4). */
+.tile-mark {
+  display: inline-grid;
+  grid-template-columns: repeat(2, 8px);
+  gap: 2px;
+}
+.tile-mark i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--color-primary-300);
+}
+.tile-mark i:nth-child(2) {
+  background: #c8693f;
+}
+.tile-mark i:nth-child(3) {
+  background: var(--color-primary-500);
+}
+.tile-mark i:nth-child(4) {
+  background: var(--color-primary-200);
+}
+/*
+ * Motion (ui-direction.md §6): fast and about state. The page arrives where you look, rows land
+ * in order (@brand/ui), and focus glows. Nothing loops
+ * in the console; the sign-in board plays once, showing the work being done.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .shell__main > * {
+    animation: ui-rise var(--motion-slow) var(--motion-ease-out) both;
+    --rise-from: 10px;
+  }
+  .shell__main > :nth-child(2) {
+    animation-delay: 70ms;
+  }
+  .shell__main > :nth-child(n + 3) {
+    animation-delay: 140ms;
+  }
+  .tile-mark i {
+    animation: ui-pop var(--motion-slow) var(--motion-ease-spring) both;
+  }
+  .tile-mark i:nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .tile-mark i:nth-child(3) {
+    animation-delay: 120ms;
+  }
+  .tile-mark i:nth-child(4) {
+    animation-delay: 180ms;
+  }
+  /* Sign-in: the panel rises; on the board, rows arrive and the first two are cleared. */
+  .signin__panel > * {
+    animation: ui-rise var(--motion-slower) var(--motion-ease-out) both;
+    animation-delay: calc(var(--n, 0) * 70ms + 120ms);
+  }
+  .signin__panel > :nth-child(2) {
+    --n: 1;
+  }
+  .signin__panel > :nth-child(3) {
+    --n: 2;
+  }
+  .signin__panel > :nth-child(n + 4) {
+    --n: 3;
+  }
+}

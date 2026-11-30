@@ -1,0 +1,126 @@
+// Place pages: the city chooser, a city, a locality, and a service set in a city or a locality.
+// City, locality and service names are data and stay as they come.
+// Hindi and Kannada: machine drafts for the owner's translator to review (REVIEW_STATUS).
+import { defineCatalogue } from '../catalogue';
+
+export const publicPlaces = defineCatalogue('publicPlaces', {
+  en: {
+    cities: 'Cities',
+    descriptionLive: 'Background-checked vendors and escrow-protected payments in {city}.',
+    descriptionPlanned:
+      'Background-checked vendors and escrow-protected payments, coming to {city}.',
+    homeImprovementIn: 'Home improvement in {place}',
+    ledeLive:
+      'Checked professionals in {city}, {state}. You pay into a hold, released as the work is done.',
+    ledePlanned: 'We are coming to {city}. Tell us about your home and we will call when we start.',
+    ledePaused:
+      'We are not taking new work in {city} for now. Leave your details and we will call.',
+    leadTitleHome: 'Tell us about your home in {place}.',
+    fixedPricesIn: 'Fixed prices in {city}',
+    areasWeCover: 'Areas we cover',
+    anotherCity: 'Another city?',
+    servicesIn: 'Services in {city}',
+    localityDescription:
+      'Renovation and repairs in {locality}, {city}, by background-checked vendors.',
+    serviceIn: '{service} in {place}',
+    serviceInLocality: '{service} in {locality}, {city}',
+    eyebrowServed: '{city} · we work here',
+    eyebrowSoon: '{city} · coming soon',
+    leadTitleService: 'Tell us about the {service} you need.',
+    leadTitleServiceIn: 'Tell us about the {service} you need in {locality}.',
+    nearYou: '{service} near you',
+    moreAbout: 'More about {service}',
+    whatCostsIn: 'What {service} costs in {city}',
+    chooseTitle: 'Choose your city',
+    chooseDescription:
+      'The cities where we work with checked professionals, and where we are coming next.',
+    yourCity: 'Your city',
+    yourCityIs: 'Your city: {city}',
+    choose: 'Choose {city}',
+    paused: 'Not taking new work for now',
+    comingSoon: 'Coming soon',
+    whereWeWork: 'Where we work',
+    chooseLede: 'Prices, delivery and the professionals you see follow the city you choose.',
+    unknownChoice: 'We could not find that city. Choose one below.',
+    registryDown: 'The list of cities is unavailable for a moment; try again shortly.',
+  },
+  hi: {
+    cities: 'शहर',
+    descriptionLive: '{city} में बैकग्राउंड-जाँचे वेंडर और एस्क्रो से सुरक्षित भुगतान।',
+    descriptionPlanned: 'बैकग्राउंड-जाँचे वेंडर और एस्क्रो से सुरक्षित भुगतान, जल्द ही {city} में।',
+    homeImprovementIn: '{place} में घर का सुधार',
+    ledePlanned: 'हम {city} आ रहे हैं। हमें अपने घर के बारे में बताइए, शुरू करते ही हम कॉल करेंगे।',
+    ledeLive:
+      '{city}, {state} में जाँचे-परखे प्रोफ़ेशनल। आप होल्ड में भुगतान करते हैं, जो काम होने के साथ जारी होता है।',
+    ledePaused: 'अभी हम {city} में नया काम नहीं ले रहे हैं। अपनी जानकारी छोड़ें, हम कॉल करेंगे।',
+    leadTitleHome: 'हमें {place} में अपने घर के बारे में बताइए।',
+    fixedPricesIn: '{city} में तय कीमतें',
+    areasWeCover: 'हम किन इलाकों में काम करते हैं',
+    anotherCity: 'कोई दूसरा शहर?',
+    servicesIn: '{city} में सेवाएँ',
+    localityDescription: '{locality}, {city} में बैकग्राउंड-जाँचे वेंडरों से रेनोवेशन और मरम्मत।',
+    serviceIn: '{place} में {service}',
+    serviceInLocality: '{locality}, {city} में {service}',
+    eyebrowServed: '{city} · हम यहाँ काम करते हैं',
+    eyebrowSoon: '{city} · जल्द आ रहे हैं',
+    leadTitleService: 'हमें बताइए आपको कैसा {service} चाहिए।',
+    leadTitleServiceIn: 'हमें बताइए आपको {locality} में कैसा {service} चाहिए।',
+    nearYou: 'आपके पास {service}',
+    moreAbout: '{service} के बारे में और जानें',
+    whatCostsIn: '{city} में {service} का कितना खर्च होता है',
+    chooseTitle: 'अपना शहर चुनें',
+    chooseDescription:
+      'वे शहर जहाँ हम जाँचे-परखे प्रोफ़ेशनलों के साथ काम करते हैं, और जहाँ हम आगे आ रहे हैं।',
+    yourCity: 'आपका शहर',
+    yourCityIs: 'आपका शहर: {city}',
+    choose: '{city} चुनें',
+    paused: 'अभी नया काम नहीं ले रहे',
+    comingSoon: 'जल्द आ रहे हैं',
+    whereWeWork: 'हम कहाँ काम करते हैं',
+    chooseLede: 'कीमतें, डिलीवरी और आपको दिखने वाले प्रोफ़ेशनल आपके चुने शहर के हिसाब से होते हैं।',
+    unknownChoice: 'हमें वह शहर नहीं मिला। नीचे से कोई एक चुनें।',
+    registryDown: 'शहरों की सूची अभी थोड़ी देर के लिए उपलब्ध नहीं है; कुछ देर में फिर कोशिश करें।',
+  },
+  kn: {
+    cities: 'ನಗರಗಳು',
+    descriptionLive: '{city} ನಲ್ಲಿ ಹಿನ್ನೆಲೆ ಪರಿಶೀಲಿಸಿದ ವೆಂಡರ್‌ಗಳು ಮತ್ತು ಎಸ್ಕ್ರೋ ರಕ್ಷಿತ ಪಾವತಿಗಳು.',
+    descriptionPlanned:
+      'ಹಿನ್ನೆಲೆ ಪರಿಶೀಲಿಸಿದ ವೆಂಡರ್‌ಗಳು ಮತ್ತು ಎಸ್ಕ್ರೋ ರಕ್ಷಿತ ಪಾವತಿಗಳು, ಶೀಘ್ರದಲ್ಲೇ {city} ಗೆ.',
+    homeImprovementIn: '{place} ನಲ್ಲಿ ಮನೆ ಸುಧಾರಣೆ',
+    ledeLive:
+      '{city}, {state} ನಲ್ಲಿ ಪರಿಶೀಲಿಸಿದ ಪ್ರೊಫೆಷನಲ್‌ಗಳು. ನೀವು ಹೋಲ್ಡ್‌ಗೆ ಪಾವತಿಸುತ್ತೀರಿ, ಕೆಲಸ ಆದಂತೆ ಅದು ಬಿಡುಗಡೆಯಾಗುತ್ತದೆ.',
+    ledePlanned:
+      'ನಾವು {city} ಗೆ ಬರುತ್ತಿದ್ದೇವೆ. ನಿಮ್ಮ ಮನೆಯ ಬಗ್ಗೆ ತಿಳಿಸಿ, ನಾವು ಆರಂಭಿಸಿದಾಗ ಕರೆ ಮಾಡುತ್ತೇವೆ.',
+    ledePaused:
+      'ಸದ್ಯಕ್ಕೆ ನಾವು {city} ನಲ್ಲಿ ಹೊಸ ಕೆಲಸ ತೆಗೆದುಕೊಳ್ಳುತ್ತಿಲ್ಲ. ನಿಮ್ಮ ವಿವರಗಳನ್ನು ಬಿಡಿ, ನಾವು ಕರೆ ಮಾಡುತ್ತೇವೆ.',
+    leadTitleHome: '{place} ನಲ್ಲಿರುವ ನಿಮ್ಮ ಮನೆಯ ಬಗ್ಗೆ ನಮಗೆ ತಿಳಿಸಿ.',
+    fixedPricesIn: '{city} ನಲ್ಲಿ ನಿಗದಿತ ಬೆಲೆಗಳು',
+    areasWeCover: 'ನಾವು ಸೇವೆ ನೀಡುವ ಪ್ರದೇಶಗಳು',
+    anotherCity: 'ಬೇರೆ ನಗರವೇ?',
+    servicesIn: '{city} ನಲ್ಲಿ ಸೇವೆಗಳು',
+    localityDescription:
+      '{locality}, {city} ನಲ್ಲಿ ಹಿನ್ನೆಲೆ ಪರಿಶೀಲಿಸಿದ ವೆಂಡರ್‌ಗಳಿಂದ ನವೀಕರಣ ಮತ್ತು ರಿಪೇರಿ.',
+    serviceIn: '{place} ನಲ್ಲಿ {service}',
+    serviceInLocality: '{locality}, {city} ನಲ್ಲಿ {service}',
+    eyebrowServed: '{city} · ನಾವು ಇಲ್ಲಿ ಕೆಲಸ ಮಾಡುತ್ತೇವೆ',
+    eyebrowSoon: '{city} · ಶೀಘ್ರದಲ್ಲೇ ಬರುತ್ತಿದ್ದೇವೆ',
+    leadTitleService: 'ನಿಮಗೆ ಬೇಕಾದ {service} ಬಗ್ಗೆ ನಮಗೆ ತಿಳಿಸಿ.',
+    leadTitleServiceIn: '{locality} ನಲ್ಲಿ ನಿಮಗೆ ಬೇಕಾದ {service} ಬಗ್ಗೆ ನಮಗೆ ತಿಳಿಸಿ.',
+    nearYou: 'ನಿಮ್ಮ ಹತ್ತಿರ {service}',
+    moreAbout: '{service} ಬಗ್ಗೆ ಇನ್ನಷ್ಟು',
+    whatCostsIn: '{city} ನಲ್ಲಿ {service} ಗೆ ಎಷ್ಟು ಖರ್ಚಾಗುತ್ತದೆ',
+    chooseTitle: 'ನಿಮ್ಮ ನಗರವನ್ನು ಆಯ್ಕೆಮಾಡಿ',
+    chooseDescription:
+      'ನಾವು ಪರಿಶೀಲಿಸಿದ ಪ್ರೊಫೆಷನಲ್‌ಗಳೊಂದಿಗೆ ಕೆಲಸ ಮಾಡುವ ನಗರಗಳು, ಮತ್ತು ಮುಂದೆ ನಾವು ಬರುತ್ತಿರುವ ನಗರಗಳು.',
+    yourCity: 'ನಿಮ್ಮ ನಗರ',
+    yourCityIs: 'ನಿಮ್ಮ ನಗರ: {city}',
+    choose: '{city} ಆಯ್ಕೆಮಾಡಿ',
+    paused: 'ಸದ್ಯಕ್ಕೆ ಹೊಸ ಕೆಲಸ ತೆಗೆದುಕೊಳ್ಳುತ್ತಿಲ್ಲ',
+    comingSoon: 'ಶೀಘ್ರದಲ್ಲೇ ಬರುತ್ತಿದ್ದೇವೆ',
+    whereWeWork: 'ನಾವು ಎಲ್ಲಿ ಕೆಲಸ ಮಾಡುತ್ತೇವೆ',
+    chooseLede:
+      'ಬೆಲೆಗಳು, ಡೆಲಿವರಿ ಮತ್ತು ನಿಮಗೆ ಕಾಣುವ ಪ್ರೊಫೆಷನಲ್‌ಗಳು ನೀವು ಆಯ್ಕೆಮಾಡುವ ನಗರವನ್ನು ಅವಲಂಬಿಸಿರುತ್ತವೆ.',
+    unknownChoice: 'ಆ ನಗರ ನಮಗೆ ಸಿಗಲಿಲ್ಲ. ಕೆಳಗಿನವುಗಳಲ್ಲಿ ಒಂದನ್ನು ಆಯ್ಕೆಮಾಡಿ.',
+    registryDown: 'ನಗರಗಳ ಪಟ್ಟಿ ಸ್ವಲ್ಪ ಸಮಯ ಲಭ್ಯವಿಲ್ಲ; ಸ್ವಲ್ಪ ಹೊತ್ತಿನಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+  },
+});

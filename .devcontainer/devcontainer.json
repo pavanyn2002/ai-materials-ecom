@@ -1,0 +1,34 @@
+// A Codespace (or any dev container) that can run the whole batch gate: Node 22 with pnpm, Docker
+// inside the container for the local stack and the integration tests' Postgres (Testcontainers),
+// and Playwright's Chromium. `bash scripts/gate.sh` runs the gate (CONTRIBUTING.md, "The gate in a
+// Codespace").
+{
+  "name": "real-estate-platform",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:1-22-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    // `gh codespace ssh` runs the gate from a terminal elsewhere.
+    "ghcr.io/devcontainers/features/sshd:1": {}
+  },
+  // 4 cores and 16 GB: the default stack (OpenSearch and Metabase are opt-in Compose profiles),
+  // the services, five Next apps and Playwright, with the gate's tests run two packages at a time.
+  "hostRequirements": {
+    "cpus": 4,
+    "memory": "16gb",
+    "storage": "32gb"
+  },
+  "postCreateCommand": "pnpm install --frozen-lockfile && pnpm --filter @app/ops exec playwright install --with-deps chromium",
+  "forwardPorts": [3000, 3002, 3003, 3004],
+  "portsAttributes": {
+    "3000": { "label": "web" },
+    "3002": { "label": "seller" },
+    "3003": { "label": "ops" },
+    "3004": { "label": "cms" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode", "ms-playwright.playwright"]
+    }
+  }
+}

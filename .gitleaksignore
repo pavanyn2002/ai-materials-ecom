@@ -1,0 +1,4 @@
+# Findings gitleaks reports that are not secrets, by fingerprint (commit:file:rule:line). CI scans
+# the whole history, so a false positive in an old commit stays until it is listed here.
+# An idempotency-key UUID in a test (R1-11 slice B); the line has changed since.
+c934e9b291054a45c738eb3adb7f57e51c2c69e2:services/core-api/test/commerce-orders.test.ts:generic-api-key:227

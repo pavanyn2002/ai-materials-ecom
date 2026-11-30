@@ -1,0 +1,23 @@
+{
+  "name": "@platform/ai",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AI gateway: providers, prompts with output schemas, redaction, quotas and the call log; image embeddings for visual search",
+  "exports": {
+    ".": "./src/index.ts",
+    "./image-embeddings": "./src/image-embeddings/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@anthropic-ai/bedrock-sdk": "^0.35.0",
+    "@anthropic-ai/sdk": "^0.135.0",
+    "@aws-sdk/client-bedrock-runtime": "^3.1152.0",
+    "@platform/kernel": "workspace:^",
+    "sharp": "0.35.5",
+    "zod": "^4.6.7"
+  }
+}

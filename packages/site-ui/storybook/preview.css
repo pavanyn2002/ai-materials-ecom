@@ -1,0 +1,18 @@
+/* The apps' stylesheet order (ADR-0025 D1), without their legacy CSS. */
+@layer theme, base, components, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import '@brand/tokens/fonts.css';
+@import '@brand/tokens/tokens.css';
+@import '@brand/tokens/tailwind.css';
+@import '../src/styles.css' layer(components);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+@source '../src';
+
+body {
+  background: var(--ds-page);
+  color: var(--ds-ink);
+  font-family: var(--font-sans);
+}

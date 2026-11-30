@@ -1,0 +1,1 @@
+ALTER TABLE "service_clients" ADD CONSTRAINT "service_clients_name_unique" UNIQUE("name");

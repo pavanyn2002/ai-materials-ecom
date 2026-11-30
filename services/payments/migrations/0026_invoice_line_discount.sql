@@ -1,0 +1,2 @@
+ALTER TABLE "invoice_lines" ADD COLUMN "discount_paise" bigint DEFAULT 0 NOT NULL;--> statement-breakpoint
+ALTER TABLE "invoice_lines" ADD CONSTRAINT "invoice_lines_discount_ck" CHECK (discount_paise >= 0);

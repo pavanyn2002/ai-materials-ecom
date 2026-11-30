@@ -1,0 +1,22 @@
+{
+  "name": "@brand/tokens",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Design tokens generated from brand seed values",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens.css": "./src/generated/tokens.css",
+    "./tailwind.css": "./src/generated/tailwind.css",
+    "./tokens.json": "./src/generated/tokens.json",
+    "./fonts.css": "./fonts/fonts.css"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "tsx scripts/build.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@brand/config": "workspace:^"
+  }
+}

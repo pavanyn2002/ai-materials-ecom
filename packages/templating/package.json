@@ -1,0 +1,21 @@
+{
+  "name": "@platform/templating",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Restricted Handlebars rendering and JSON Schema validation of template variables",
+  "exports": {
+    ".": "./src/index.ts",
+    "./documents": "./src/documents/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@platform/kernel": "workspace:^",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "handlebars": "^4.7.10"
+  }
+}

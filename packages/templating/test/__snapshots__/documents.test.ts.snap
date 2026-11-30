@@ -1,0 +1,45 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Rule 46 fields and debit notes (gst-documents.md §2, FG-05) > prints the shipped debit note as before (snapshot) 1`] = `
+"<!doctype html><html><head><meta charset="utf-8"><title>SAMPLE/2627/0004</title>
+<style>body{font:12px/1.5 system-ui,sans-serif;color:#222}h1{font-size:18px;margin:0 0 4px}
+table{width:100%;border-collapse:collapse;margin-top:16px}td,th{border:1px solid #ccc;padding:6px;text-align:left}
+.n{text-align:right}.muted{color:#666}</style></head><body>
+<h1>Debit note</h1>
+<p><strong class="statutory-party" style="font-size:12px !important;font-weight:700 !important">Sample Steel LLP</strong><br>4 Sample Road, Bengaluru, KA 560001<br>GSTIN 29ABCDE1234F1Z5</p>
+<p class="muted">Issued on the supplier’s behalf by <strong class="statutory-party" style="font-size:12px !important;font-weight:700 !important">Sample Platform Private Limited</strong>, GSTIN 29AAACS1234A1Z1</p>
+<p>Debit note <strong>SAMPLE/2627/0004</strong> · Date 2026-10-28 · Place of supply 29</p>
+<p>Against invoice <strong>SAMPLE/2627/0000</strong> dated 2026-10-20</p>
+<p>Billed to usr_SAMPLE</p>
+<table><thead><tr><th>Item</th><th>HSN</th><th class="n">Quantity</th><th class="n">Taxable value</th><th class="n">GST rate</th><th class="n">GST</th></tr></thead><tbody><tr><td>TMT bar 12 mm</td><td>7214</td><td class="n">0 KGS</td><td class="n">₹500.00</td><td class="n">18%</td><td class="n">₹90.00</td></tr></tbody></table>
+<table><thead><tr><th>Description</th><th>HSN</th><th class="n">Amount</th></tr></thead><tbody>
+<tr><td>Debit note against SAMPLE/2627/0000: steel price revised</td><td>7214</td><td class="n">₹500.00</td></tr>
+<tr><td colspan="2">CGST</td><td class="n">₹45.00</td></tr><tr><td colspan="2">SGST</td><td class="n">₹45.00</td></tr>
+<tr><th colspan="2">Total</th><th class="n">₹590.00</th></tr>
+</tbody></table>
+<p>Whether tax is payable on reverse charge: <strong>No</strong></p>
+<p class="signature">For <strong class="statutory-party" style="font-size:12px !important;font-weight:700 !important">Sample Steel LLP</strong><br><br>Authorised signatory</p>
+<p class="muted">Ref hld_SAMPLE4</p>
+</body></html>"
+`;
+
+exports[`Rule 46 fields and debit notes (gst-documents.md §2, FG-05) > prints the shipped debit note as before (snapshot) 2`] = `
+"<!doctype html><html><head><meta charset="utf-8"><title>SAMPLE/2627/0002</title>
+<style>body{font:12px/1.5 system-ui,sans-serif;color:#222}h1{font-size:18px;margin:0 0 4px}
+table{width:100%;border-collapse:collapse;margin-top:16px}td,th{border:1px solid #ccc;padding:6px;text-align:left}
+.n{text-align:right}.muted{color:#666}</style></head><body>
+<h1>Tax invoice</h1>
+<p><strong class="statutory-party" style="font-size:12px !important;font-weight:700 !important">Sample Platform Private Limited</strong><br>3 Sample Avenue, Bengaluru, KA 560002<br>GSTIN 29AAACS1234A1Z1<br>PAN AAACS1234A · CIN U00000KA2026PTC000000</p>
+<p>Invoice <strong>SAMPLE/2627/0002</strong> · Date 2026-10-27 · Place of supply 27</p>
+<p>Billed to org_SAMPLE · GSTIN 27AAAPZ1234C1Z9</p>
+
+<table><thead><tr><th>Description</th><th>SAC</th><th class="n">Amount</th></tr></thead><tbody>
+<tr><td>Commission on project milestone</td><td>998599</td><td class="n">₹5,000.00</td></tr>
+<tr><td colspan="2">IGST</td><td class="n">₹900.00</td></tr>
+<tr><th colspan="2">Total</th><th class="n">₹5,900.00</th></tr>
+</tbody></table>
+<p>Whether tax is payable on reverse charge: <strong>No</strong></p>
+<p class="signature">For <strong class="statutory-party" style="font-size:12px !important;font-weight:700 !important">Sample Platform Private Limited</strong><br><br>Authorised signatory</p>
+<p class="muted">Ref hld_SAMPLE2</p>
+</body></html>"
+`;

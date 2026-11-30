@@ -1,0 +1,11 @@
+{
+  "_comment": "TF-UI-50: the screens the gallery shows, each with the capture name the e2e suites write (apps/<app>/test-results/screens/<app>--<name>--<width>.png, @brand/site-ui/e2e captureScreen) and the spec that takes it. scripts/screens-report.ts gathers the captures into one page.",
+  "screens": [
+    {
+      "app": "ops",
+      "name": "home",
+      "route": "/",
+      "spec": "apps/ops/e2e/keyboard.spec.ts"
+    }
+  ]
+}

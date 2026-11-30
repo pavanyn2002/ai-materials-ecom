@@ -1,0 +1,23 @@
+{
+  "name": "@platform/db-kit",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Drizzle setup, per-service schema and role helpers, migrations, test DB",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@platform/kernel": "workspace:^",
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@platform/testing": "workspace:^",
+    "@types/pg": "^8.23.1"
+  }
+}

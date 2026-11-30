@@ -1,0 +1,9 @@
+Goods and Services Tax - GSTR 2B,,,,,,,,,,,,,,,,,,,,
+"Taxable inward supplies received from registered persons",,,,,,,,,,,,,,,,,,,,
+GSTIN of supplier,Trade/Legal name,Invoice Details,,,,Place of supply,Supply Attract Reverse Charge,Taxable Value (₹),Tax Amount,,,,GSTR-1/IFF/GSTR-5 Period,GSTR-1/IFF/GSTR-5 Filing Date,ITC Availability,Reason,Applicable % of Tax Rate,Source,IRN,IRN Date
+,,Invoice number,Invoice type,Invoice Date,Invoice Value(₹),,,,Integrated Tax(₹),Central Tax(₹),State/UT Tax(₹),Cess(₹),,,,,,,,
+29AAACZ1111A1ZZ,Zenith Cement Traders,ZCT-42,Regular,12/10/2026,"48,640.00",29-Karnataka,No,"38,000.00",0.00,"5,320.00","5,320.00",0.00,Oct-26,11/11/2026,Yes,,,,,
+29AAACZ1111A1ZZ,Zenith Cement Traders,ZCT/0051,Regular,20/10/2026,"11,800.00",29-Karnataka,No,"10,000.00",0.00,900.00,900.00,0.00,Oct-26,11/11/2026,Yes,,,,,
+29AABCZ3333C1ZI,"Zeal Steel, Stockists",ZS-777,Regular,05/10/2026,"2,360.00",29-Karnataka,No,"2,000.00",0.00,180.00,180.00,0.00,Oct-26,10/11/2026,No,P,,,,
+,,,,,,,,,,,,,,,,,,,,
+Total,,,,,"62,800.00",,,"50,000.00",0.00,"6,400.00","6,400.00",0.00,,,,,,,,

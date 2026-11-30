@@ -1,0 +1,2379 @@
+[
+  {
+    "app": "web",
+    "flow": "after-the-job",
+    "steps": [
+      {
+        "app": "web",
+        "flow": "after-the-job",
+        "step": 1,
+        "title": "Find your warranties in one place",
+        "caption": "Every product delivered with a warranty is added to your wallet on the day it arrives, with the date its cover ends. Nothing to register or keep on paper.",
+        "route": "/account/warranties",
+        "file": "01-find-your-warranties-in-one-place.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "after-the-job",
+        "step": 2,
+        "title": "Read what the warranty covers",
+        "caption": "A warranty’s page shows its terms, the order it came from and your documents.",
+        "route": "/account/warranties/:id",
+        "file": "02-read-what-the-warranty-covers.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "after-the-job",
+        "step": 3,
+        "title": "Make a claim",
+        "caption": "Something wrong while it is covered? Say what is wrong and add photos. The claim goes to the seller, who must answer by a set date.",
+        "route": "/account/warranties/:id",
+        "file": "03-make-a-claim.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "after-the-job",
+        "step": 4,
+        "title": "Follow your claim",
+        "caption": "The claim has its own page showing who is handling it and by when they must answer. Each step they take is added here as it happens.",
+        "route": "/account/service-requests/:id",
+        "file": "04-follow-your-claim.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "after-the-job",
+        "step": 5,
+        "title": "Get it replaced",
+        "caption": "When the seller accepts, the faulty goods are collected and a replacement delivered. The claim then shows as resolved.",
+        "route": "/account/service-requests/:id",
+        "file": "05-get-it-replaced.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "after-the-job",
+        "step": 6,
+        "title": "Choose a maintenance plan",
+        "caption": "A maintenance plan covers regular visits for a year at a fixed price. Choose your home to see the plans offered there, each visit’s share and the year’s total.",
+        "route": "/account/amc/new",
+        "file": "06-choose-a-maintenance-plan.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "after-the-job",
+        "step": 7,
+        "title": "Your plan is active",
+        "caption": "You pay once for the year. Each visit’s share is held and paid to the professional only when you approve that visit; unused visits are refunded if you cancel.",
+        "route": "/account/amc/:id",
+        "file": "07-your-plan-is-active.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "after-the-job",
+        "step": 8,
+        "title": "Book a visit",
+        "caption": "When a visit is due, choose a time that suits you from the professionals’ free slots.",
+        "route": "/account/jobs/:id",
+        "file": "08-book-a-visit.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "after-the-job",
+        "step": 9,
+        "title": "Approve the visit",
+        "caption": "After the visit, check the professional’s photos of the work and approve it. Only then is that visit’s share paid.",
+        "route": "/account/jobs/:id",
+        "file": "09-approve-the-visit.jpg",
+        "width": 412,
+        "height": 839
+      }
+    ]
+  },
+  {
+    "app": "web",
+    "flow": "buy-materials",
+    "steps": [
+      {
+        "app": "web",
+        "flow": "buy-materials",
+        "step": 1,
+        "title": "Open the materials shop",
+        "caption": "The shop sells tiles, adhesives, fittings and other building materials from checked sellers, with prices that include tax. Browse by category or search.",
+        "route": "/products",
+        "file": "01-open-the-materials-shop.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "buy-materials",
+        "step": 2,
+        "title": "Search for what you need",
+        "caption": "Type what you are looking for. The search forgives small spelling mistakes and shows each product with its price.",
+        "route": "/search",
+        "file": "02-search-for-what-you-need.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "buy-materials",
+        "step": 3,
+        "title": "Read the product page",
+        "caption": "A product page shows the price, who sells it, when it can reach you and the product’s details. Choose how many boxes you need.",
+        "route": "/products/:id",
+        "file": "03-read-the-product-page.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "buy-materials",
+        "step": 4,
+        "title": "Check your cart",
+        "caption": "Your cart groups the items by seller, as each seller delivers their own part. You can shop without signing in; you sign in only to check out.",
+        "route": "/cart",
+        "file": "04-check-your-cart.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "buy-materials",
+        "step": 5,
+        "title": "Say where to deliver",
+        "caption": "Give the site’s address, who will take the goods and their mobile number. Mention the floor and the lift so the delivery team comes prepared.",
+        "route": "/account/checkout",
+        "file": "05-say-where-to-deliver.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "buy-materials",
+        "step": 6,
+        "title": "Review delivery and pay once",
+        "caption": "Each seller’s part shows its delivery charge and the day it should arrive. Pay once for everything.",
+        "route": "/account/checkout",
+        "file": "06-review-delivery-and-pay-once.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "buy-materials",
+        "step": 7,
+        "title": "Your order is placed",
+        "caption": "The order page confirms your payment and shows each seller’s part with its own progress. On a phone, scroll each part’s list of items sideways to see their prices.",
+        "route": "/account/orders/:id",
+        "file": "07-your-order-is-placed.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "buy-materials",
+        "step": 8,
+        "title": "Follow the delivery",
+        "caption": "Each seller’s part is tracked to your door, with its tracking number. Once delivered, its tax invoice is ready to download from the order. Scroll the list of items sideways to see their prices.",
+        "route": "/account/orders/:id",
+        "file": "08-follow-the-delivery.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "buy-materials",
+        "step": 9,
+        "title": "Confirm what arrived",
+        "caption": "Confirm when everything has arrived in good condition. If something is broken or missing, report it or ask to return it from the same order instead.",
+        "route": "/account/orders/:id",
+        "file": "09-confirm-what-arrived.jpg",
+        "width": 412,
+        "height": 839
+      }
+    ]
+  },
+  {
+    "app": "web",
+    "flow": "buy-on-trade-credit",
+    "steps": [
+      {
+        "app": "web",
+        "flow": "buy-on-trade-credit",
+        "step": 1,
+        "title": "Apply for trade credit",
+        "caption": "A verified business can ask the platform’s lending partner, a regulated lender, for a credit line. Say how much you need and agree to share your details with the lender.",
+        "route": "/account/trade/credit",
+        "file": "01-apply-for-trade-credit.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "buy-on-trade-credit",
+        "step": 2,
+        "title": "Read the key facts",
+        "caption": "The lender’s decision comes with a key facts statement: the limit, the interest-free period, the charges and when payments fall due. Read it before you accept.",
+        "route": "/account/trade/credit",
+        "file": "02-read-the-key-facts.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "buy-on-trade-credit",
+        "step": 3,
+        "title": "Your credit line is ready",
+        "caption": "The credit page shows your limit and how much is left to use.",
+        "route": "/account/trade/credit",
+        "file": "03-your-credit-line-is-ready.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "buy-on-trade-credit",
+        "step": 4,
+        "title": "Buy for your business",
+        "caption": "In the cart, choose to buy for your business. The order is then billed to the business with its GSTIN, so you can claim the tax back.",
+        "route": "/cart",
+        "file": "04-buy-for-your-business.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "buy-on-trade-credit",
+        "step": 5,
+        "title": "Pay with your credit line",
+        "caption": "At checkout, choose trade credit as the way to pay. Nothing is charged to you now: the lender pays the order, and you repay the lender on its terms.",
+        "route": "/account/checkout",
+        "file": "05-pay-with-your-credit-line.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "buy-on-trade-credit",
+        "step": 6,
+        "title": "The lender pays the order",
+        "caption": "The order waits briefly while the lender sends the money. It then goes ahead like any paid order.",
+        "route": "/account/orders/:id",
+        "file": "06-the-lender-pays-the-order.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "buy-on-trade-credit",
+        "step": 7,
+        "title": "See what you owe",
+        "caption": "The credit page lists each order the lender paid and what the business owes the lender, so repayments are never a surprise.",
+        "route": "/account/trade/credit",
+        "file": "07-see-what-you-owe.jpg",
+        "width": 412,
+        "height": 839
+      }
+    ]
+  },
+  {
+    "app": "web",
+    "flow": "discover-the-platform",
+    "steps": [
+      {
+        "app": "web",
+        "flow": "discover-the-platform",
+        "step": 1,
+        "title": "Start on the home page",
+        "caption": "The home page shows what the platform does: find a checked professional, shop for materials and keep your money safe until each stage is done. Search for a service or pick one of the main paths.",
+        "route": "/",
+        "file": "01-start-on-the-home-page.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "discover-the-platform",
+        "step": 2,
+        "title": "Browse the services",
+        "caption": "Every kind of work the platform takes on, grouped by trade. Open a service to read how the work is done and what it costs.",
+        "route": "/services",
+        "file": "02-browse-the-services.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "discover-the-platform",
+        "step": 3,
+        "title": "Choose your city",
+        "caption": "Pick the city you live in, so prices, professionals and delivery are the ones that apply to you. Cities coming soon are listed too.",
+        "route": "/cities",
+        "file": "03-choose-your-city.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "discover-the-platform",
+        "step": 4,
+        "title": "Ask for a call back",
+        "caption": "On your city’s page, leave your name, number and the work you need. The form confirms it is received, and someone calls you back within 15 minutes.",
+        "route": "/bengaluru",
+        "file": "04-ask-for-a-call-back.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "discover-the-platform",
+        "step": 5,
+        "title": "Read about a service in your city",
+        "caption": "A service page explains the work, answers common questions and shows fixed prices where there are some. The call-back form below already has the service chosen.",
+        "route": "/bengaluru/floor-tiling",
+        "file": "05-read-about-a-service-in-your-city.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "discover-the-platform",
+        "step": 6,
+        "title": "See what the work costs",
+        "caption": "Choose a job to see its fixed price in your city, tax included. Open “What the price is made of” to see the labour, materials and tax behind it.",
+        "route": "/estimate",
+        "file": "06-see-what-the-work-costs.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "discover-the-platform",
+        "step": 7,
+        "title": "Work out monthly payments",
+        "caption": "Enter an amount to see the monthly payment plans banks offer for it, so you know what a bigger job would cost each month.",
+        "route": "/calculator",
+        "file": "07-work-out-monthly-payments.jpg",
+        "width": 412,
+        "height": 839
+      }
+    ]
+  },
+  {
+    "app": "web",
+    "flow": "find-your-style",
+    "steps": [
+      {
+        "app": "web",
+        "flow": "find-your-style",
+        "step": 1,
+        "title": "Take the style quiz",
+        "caption": "Not sure what you like? The quiz shows you photos of rooms one at a time. Like the ones you would live in and pass on the rest.",
+        "route": "/style",
+        "file": "01-take-the-style-quiz.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "find-your-style",
+        "step": 2,
+        "title": "Read your style",
+        "caption": "The quiz names your style from the rooms you liked. The platform then shows you products and collections in that style first, and a design request starts with it filled in.",
+        "route": "/style",
+        "file": "02-read-your-style.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "find-your-style",
+        "step": 3,
+        "title": "Keep or change your style",
+        "caption": "Your style is kept in your account. Take the quiz again whenever your taste changes, or delete it.",
+        "route": "/account/style",
+        "file": "03-keep-or-change-your-style.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "find-your-style",
+        "step": 4,
+        "title": "See a tile in a room",
+        "caption": "On a tile’s page, press “See it in a room” to lay it on the floor of a sample room at its real size, so you can judge how it will look.",
+        "route": "/products/:id",
+        "file": "04-see-a-tile-in-a-room.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "find-your-style",
+        "step": 5,
+        "title": "Try another size",
+        "caption": "Switch to another size of the same tile and the room is redrawn at once: smaller tiles, more joints.",
+        "route": "/products/:id",
+        "file": "05-try-another-size.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "find-your-style",
+        "step": 6,
+        "title": "Keep it on a board",
+        "caption": "Save what you like to a board, with the size you chose. Boards collect ideas room by room, and you can put a board’s items in your cart later.",
+        "route": "/account/boards/:id",
+        "file": "06-keep-it-on-a-board.jpg",
+        "width": 412,
+        "height": 839
+      }
+    ]
+  },
+  {
+    "app": "web",
+    "flow": "help-and-privacy",
+    "steps": [
+      {
+        "app": "web",
+        "flow": "help-and-privacy",
+        "step": 1,
+        "title": "Find help and the Grievance Officer",
+        "caption": "The support page explains how to get help, names the Grievance Officer and says how quickly complaints are acknowledged and resolved.",
+        "route": "/support",
+        "file": "01-find-help-and-the-grievance-officer.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "help-and-privacy",
+        "step": 2,
+        "title": "Raise a request or a grievance",
+        "caption": "Signed in, open a support request. Choose a formal grievance for a complaint you want on record, give it a title and describe what happened.",
+        "route": "/account/support/new",
+        "file": "02-raise-a-request-or-a-grievance.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "help-and-privacy",
+        "step": 3,
+        "title": "See it acknowledged",
+        "caption": "Your request is acknowledged as soon as it arrives, with the date by which it must be resolved.",
+        "route": "/account/support/:id",
+        "file": "03-see-it-acknowledged.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "help-and-privacy",
+        "step": 4,
+        "title": "Read the answer and rate the help",
+        "caption": "Replies and the resolution appear on the request. Rate the help once it is resolved; writing again reopens the request.",
+        "route": "/account/support/:id",
+        "file": "04-read-the-answer-and-rate-the-help.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "help-and-privacy",
+        "step": 5,
+        "title": "Open your privacy page",
+        "caption": "The privacy page is where you download everything the platform holds about you or ask for your account to be erased.",
+        "route": "/account/privacy",
+        "file": "05-open-your-privacy-page.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "help-and-privacy",
+        "step": 6,
+        "title": "Confirm it is you",
+        "caption": "Before your data is gathered or your account erased, the platform sends you a code. Enter it to confirm the request is yours.",
+        "route": "/account/privacy/confirm",
+        "file": "06-confirm-it-is-you.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "help-and-privacy",
+        "step": 7,
+        "title": "Download your data",
+        "caption": "Your data is gathered from every part of the platform into one file. Download it when it is ready.",
+        "route": "/account/privacy",
+        "file": "07-download-your-data.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "help-and-privacy",
+        "step": 8,
+        "title": "Ask to erase your account",
+        "caption": "An erasure waits for a cooling-off period, shown here, in case you change your mind. After it, your account and data are erased part by part.",
+        "route": "/account/privacy",
+        "file": "08-ask-to-erase-your-account.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "help-and-privacy",
+        "step": 9,
+        "title": "Change your mind",
+        "caption": "Until the date shown, one tap on “Keep my account” calls the erasure off and nothing is lost.",
+        "route": "/account/privacy",
+        "file": "09-change-your-mind.jpg",
+        "width": 412,
+        "height": 839
+      }
+    ]
+  },
+  {
+    "app": "web",
+    "flow": "procure-for-a-site",
+    "steps": [
+      {
+        "app": "web",
+        "flow": "procure-for-a-site",
+        "step": 1,
+        "title": "Upload a bill of quantities",
+        "caption": "Bring your contractor’s bill of quantities: upload the Excel sheet or paste its rows, with the header row. The platform reads each row: item, size, quantity, unit and room.",
+        "route": "/account/boqs/new",
+        "file": "01-upload-a-bill-of-quantities.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "procure-for-a-site",
+        "step": 2,
+        "title": "Check each row’s match",
+        "caption": "Each row is matched to a product the platform sells. Rows with no match stay on the list, marked, so nothing is quietly dropped. Change a match or leave a row out before you buy.",
+        "route": "/account/boqs/:id",
+        "file": "02-check-each-row-s-match.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "procure-for-a-site",
+        "step": 3,
+        "title": "Put the matched rows in the cart",
+        "caption": "The matched rows go into your cart at the quantities in your bill. You can still change any quantity before checking out.",
+        "route": "/cart",
+        "file": "03-put-the-matched-rows-in-the-cart.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "procure-for-a-site",
+        "step": 4,
+        "title": "Ask sellers for a bulk quote",
+        "caption": "Buying in bulk? Say what you need, how much and by when. Sellers who stock it send you their best price.",
+        "route": "/account/rfqs/new",
+        "file": "04-ask-sellers-for-a-bulk-quote.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "procure-for-a-site",
+        "step": 5,
+        "title": "Compare the bids",
+        "caption": "Each seller’s bid shows its price per unit, the total and when it can deliver, side by side.",
+        "route": "/account/rfqs/:id",
+        "file": "05-compare-the-bids.jpg",
+        "width": 1280,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "procure-for-a-site",
+        "step": 6,
+        "title": "Choose a bid and order it",
+        "caption": "Pick the bid you want for each item; a bid the seller has withdrawn can no longer be chosen. Say who will take the goods, then order. On a phone, scroll the bids table sideways to see each bid’s total and delivery date.",
+        "route": "/account/rfqs/:id",
+        "file": "06-choose-a-bid-and-order-it.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "procure-for-a-site",
+        "step": 7,
+        "title": "Follow the bulk order",
+        "caption": "The order is placed at the bid’s price and tracked to your site like any other order.",
+        "route": "/account/orders/:id",
+        "file": "07-follow-the-bulk-order.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "procure-for-a-site",
+        "step": 8,
+        "title": "See the request closed",
+        "caption": "The bulk quote request now shows as ordered, which bid you chose and a link to its order. On a phone, scroll the bids table sideways to see the totals.",
+        "route": "/account/rfqs/:id",
+        "file": "08-see-the-request-closed.jpg",
+        "width": 412,
+        "height": 839
+      }
+    ]
+  },
+  {
+    "app": "web",
+    "flow": "sign-in-and-account",
+    "steps": [
+      {
+        "app": "web",
+        "flow": "sign-in-and-account",
+        "step": 1,
+        "title": "Sign in or create an account",
+        "caption": "Enter your email address or mobile number. There is no password: the platform sends you a one-time code, and a new account is made the first time you sign in.",
+        "route": "/account/sign-in",
+        "file": "01-sign-in-or-create-an-account.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "sign-in-and-account",
+        "step": 2,
+        "title": "Enter the code you were sent",
+        "caption": "Type the 6-digit code from your email or text message. A new account also confirms that you are 18 or over.",
+        "route": "/account/sign-in",
+        "file": "02-enter-the-code-you-were-sent.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "sign-in-and-account",
+        "step": 3,
+        "title": "Land on your projects",
+        "caption": "Signing in brings you to your projects. From here you start a new project, and the menu leads to your orders, boards, payments and settings.",
+        "route": "/account/projects",
+        "file": "03-land-on-your-projects.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "sign-in-and-account",
+        "step": 4,
+        "title": "Check your phone and email",
+        "caption": "The security page shows the phone and email on your account, partly hidden. Use it to add another one or change the one you have.",
+        "route": "/account/security",
+        "file": "04-check-your-phone-and-email.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "sign-in-and-account",
+        "step": 5,
+        "title": "Confirm it is you",
+        "caption": "Before anything changes, the platform sends a code to the contact you already have. Enter it to show it is really you.",
+        "route": "/account/security",
+        "file": "05-confirm-it-is-you.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "sign-in-and-account",
+        "step": 6,
+        "title": "Enter the new email",
+        "caption": "Type the new email address or phone number and ask for a code to be sent to it.",
+        "route": "/account/security",
+        "file": "06-enter-the-new-email.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "sign-in-and-account",
+        "step": 7,
+        "title": "See the new email added",
+        "caption": "With the second code entered, the new email is on your account. You can sign in with either one from now on.",
+        "route": "/account/security",
+        "file": "07-see-the-new-email-added.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "sign-in-and-account",
+        "step": 8,
+        "title": "Choose how you hear from the platform",
+        "caption": "Turn on notifications on this phone to hear at once about quotes, payments and visits, and choose below which messages you want and where.",
+        "route": "/account/notifications",
+        "file": "08-choose-how-you-hear-from-the-platform.jpg",
+        "width": 412,
+        "height": 839
+      }
+    ]
+  },
+  {
+    "app": "web",
+    "flow": "trade-account-and-client-boards",
+    "steps": [
+      {
+        "app": "web",
+        "flow": "trade-account-and-client-boards",
+        "step": 1,
+        "title": "Apply for a trade account",
+        "caption": "Designers, architects and contractors can buy for their business at trade prices. Give the business’s legal name, PAN, GSTIN and address.",
+        "route": "/account/trade",
+        "file": "01-apply-for-a-trade-account.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "trade-account-and-client-boards",
+        "step": 2,
+        "title": "Wait for the check",
+        "caption": "The platform checks the business’s PAN and GSTIN. You can keep shopping meanwhile; trade prices apply once it is verified.",
+        "route": "/account/trade",
+        "file": "02-wait-for-the-check.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "trade-account-and-client-boards",
+        "step": 3,
+        "title": "Your business is verified",
+        "caption": "Once verified, the business has a trade tier, which sets its discount on materials.",
+        "route": "/account/trade",
+        "file": "03-your-business-is-verified.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "trade-account-and-client-boards",
+        "step": 4,
+        "title": "Price a board for your client",
+        "caption": "Collect the things you propose on a board, with quantities and notes, then add your margin: your client sees only their price, never your trade price. On a phone, scroll the price table sideways to see your client’s price beside your trade price.",
+        "route": "/account/boards/:id",
+        "file": "04-price-a-board-for-your-client.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "trade-account-and-client-boards",
+        "step": 5,
+        "title": "Share it with your client",
+        "caption": "Send the board to your client’s phone or email. The link is shown once, so you can also pass it on yourself.",
+        "route": "/account/boards/:id",
+        "file": "05-share-it-with-your-client.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "trade-account-and-client-boards",
+        "step": 6,
+        "title": "Your client opens the board",
+        "caption": "Your client sees each item with their price and your notes, on their own phone, without needing an account to look.",
+        "route": "/b/:id",
+        "file": "06-your-client-opens-the-board.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "trade-account-and-client-boards",
+        "step": 7,
+        "title": "Your client approves or rejects each item",
+        "caption": "Once signed in with the phone or email the board was sent to, your client approves or rejects each item, with a comment if they like.",
+        "route": "/b/:id",
+        "file": "07-your-client-approves-or-rejects-each-item.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "trade-account-and-client-boards",
+        "step": 8,
+        "title": "See your client’s answers",
+        "caption": "Back on your board, the price table shows your client’s answer to each item, their comments and the price they saw. On a phone the table scrolls sideways; here it is scrolled across to the answers.",
+        "route": "/account/boards/:id",
+        "file": "08-see-your-client-s-answers.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "trade-account-and-client-boards",
+        "step": 9,
+        "title": "Buy the approved items at trade prices",
+        "caption": "One tap puts the approved items in your cart, priced for your business at its trade discount.",
+        "route": "/cart",
+        "file": "09-buy-the-approved-items-at-trade-prices.jpg",
+        "width": 412,
+        "height": 839
+      }
+    ]
+  },
+  {
+    "app": "web",
+    "flow": "work-with-a-designer",
+    "steps": [
+      {
+        "app": "web",
+        "flow": "work-with-a-designer",
+        "step": 1,
+        "title": "Open design and drawings",
+        "caption": "This is where you work with an architect or interior designer: your briefs, their proposals and every drawing they send, in one place.",
+        "route": "/account/design",
+        "file": "01-open-design-and-drawings.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "work-with-a-designer",
+        "step": 2,
+        "title": "Send a brief to an architect",
+        "caption": "Read a checked architect’s profile, then describe what you want designed: the plot, the floors and the rooms. The brief goes straight to them.",
+        "route": "/account/design/designers/:id",
+        "file": "02-send-a-brief-to-an-architect.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "work-with-a-designer",
+        "step": 3,
+        "title": "Read the fee proposal",
+        "caption": "The architect replies with the drawings they will make and their fees. Accept the proposal to start the work.",
+        "route": "/account/design/:id",
+        "file": "03-read-the-fee-proposal.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "work-with-a-designer",
+        "step": 4,
+        "title": "Review the drawing",
+        "caption": "Each version of a drawing arrives here with its files. Open them, ask for changes, or approve the version when it is right.",
+        "route": "/account/design/:id",
+        "file": "04-review-the-drawing.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "work-with-a-designer",
+        "step": 5,
+        "title": "See the quantities from the drawing",
+        "caption": "An approved drawing comes with the quantities of material it needs, worked out by the architect.",
+        "route": "/account/design/:id",
+        "file": "05-see-the-quantities-from-the-drawing.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "work-with-a-designer",
+        "step": 6,
+        "title": "Hand the design to your project",
+        "caption": "Hand the approved drawing to your project. Its quantities become a bill of quantities you can check and buy from.",
+        "route": "/account/design/:id",
+        "file": "06-hand-the-design-to-your-project.jpg",
+        "width": 412,
+        "height": 839
+      },
+      {
+        "app": "web",
+        "flow": "work-with-a-designer",
+        "step": 7,
+        "title": "Check the bill of quantities",
+        "caption": "The bill of quantities lists each material and how much is needed, matched to products on the platform where it can be. Review it, then put it in your cart.",
+        "route": "/account/boqs/:id",
+        "file": "07-check-the-bill-of-quantities.jpg",
+        "width": 412,
+        "height": 839
+      }
+    ]
+  },
+  {
+    "app": "seller",
+    "flow": "seller-credit-and-finance",
+    "steps": [
+      {
+        "app": "seller",
+        "flow": "seller-credit-and-finance",
+        "step": 1,
+        "title": "Offer credit to a business buyer",
+        "caption": "Offer credit to your verified business buyers, then open an account for one with a limit and the days they have to pay.",
+        "route": "/credit-accounts",
+        "file": "01-offer-credit-to-a-business-buyer.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-credit-and-finance",
+        "step": 2,
+        "title": "Record payments you receive",
+        "caption": "The account shows the limit, what is owed and the terms. Record each payment the buyer makes; a wrong entry can be reversed with a reason.",
+        "route": "/credit-accounts/:id",
+        "file": "02-record-payments-you-receive.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-credit-and-finance",
+        "step": 3,
+        "title": "Decide on an order above the limit",
+        "caption": "When a buyer asks to order more than their limit, the request waits here with their note. Approve it from here.",
+        "route": "/credit-accounts/:id",
+        "file": "03-decide-on-an-order-above-the-limit.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-credit-and-finance",
+        "step": 4,
+        "title": "Find invoices you can discount",
+        "caption": "Invoice discounting lists your delivered invoices that a lender can pay you early, while the buyer’s payment is still held.",
+        "route": "/invoice-discounting",
+        "file": "04-find-invoices-you-can-discount.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-credit-and-finance",
+        "step": 5,
+        "title": "Read what the lender is sent, and consent",
+        "caption": "Before anything is sent, the page lists exactly what the lender receives. Nothing goes until you tick the consent, and you can revoke it at any time.",
+        "route": "/invoice-discounting/ask/:id",
+        "file": "05-read-what-the-lender-is-sent-and-consent.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-credit-and-finance",
+        "step": 6,
+        "title": "Read the lender’s offer",
+        "caption": "The offer comes with its key fact statement: the advance, the charges, the annual rate and who to contact with a complaint. Read it before accepting.",
+        "route": "/invoice-discounting/:id",
+        "file": "06-read-the-lender-s-offer.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-credit-and-finance",
+        "step": 7,
+        "title": "See the advance paid",
+        "caption": "The lender pays the advance into your own account, and the page shows what to repay and by when.",
+        "route": "/invoice-discounting/:id",
+        "file": "07-see-the-advance-paid.jpg",
+        "width": 1440,
+        "height": 900
+      }
+    ]
+  },
+  {
+    "app": "seller",
+    "flow": "seller-get-set-up",
+    "steps": [
+      {
+        "app": "seller",
+        "flow": "seller-get-set-up",
+        "step": 1,
+        "title": "Sign in with your email or mobile",
+        "caption": "Type the email address or mobile number you work with and ask for a code. There is no password to remember.",
+        "route": "/sign-in",
+        "file": "01-sign-in-with-your-email-or-mobile.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-get-set-up",
+        "step": 2,
+        "title": "Name your business",
+        "caption": "After entering the code you received, give the name buyers will know you by.",
+        "route": "/setup",
+        "file": "02-name-your-business.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-get-set-up",
+        "step": 3,
+        "title": "Give your business details",
+        "caption": "Onboarding starts with your legal name, business type, PAN, GSTIN and registered address.",
+        "route": "/onboarding",
+        "file": "03-give-your-business-details.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-get-set-up",
+        "step": 4,
+        "title": "See your PAN and GSTIN checked",
+        "caption": "When you save, the PAN and GSTIN are checked at the source and the result is shown at once.",
+        "route": "/onboarding",
+        "file": "04-see-your-pan-and-gstin-checked.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-get-set-up",
+        "step": 5,
+        "title": "Add a pickup address",
+        "caption": "Add each warehouse or shop the carrier collects from, with a short code and the person who hands the goods over.",
+        "route": "/locations",
+        "file": "05-add-a-pickup-address.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-get-set-up",
+        "step": 6,
+        "title": "Ask to sell in a category",
+        "caption": "Choose the categories you sell in and say what you stock. Our team approves each one.",
+        "route": "/categories",
+        "file": "06-ask-to-sell-in-a-category.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-get-set-up",
+        "step": 7,
+        "title": "Send the application and accept the invoicing authority",
+        "caption": "Send the application for review. Accept the written authority for tax invoices to be issued in your name, and declare your turnover band.",
+        "route": "/onboarding",
+        "file": "07-send-the-application-and-accept-the-invoicing-authority.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-get-set-up",
+        "step": 8,
+        "title": "Open your payout account",
+        "caption": "Once our team approves you, add the bank account your payouts go to. The bank verifies it before the first payout.",
+        "route": "/onboarding",
+        "file": "08-open-your-payout-account.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-get-set-up",
+        "step": 9,
+        "title": "You are ready to sell",
+        "caption": "Where you stand sums it up: approved, an address that ships orders, your categories and an active payout account.",
+        "route": "/onboarding",
+        "file": "09-you-are-ready-to-sell.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-get-set-up",
+        "step": 10,
+        "title": "Propose a product from a photo",
+        "caption": "If the catalogue lacks a product, add a photo or brochure page and ask for its details. The AI suggestion is labelled; correct anything before you propose it.",
+        "route": "/listings/extract",
+        "file": "10-propose-a-product-from-a-photo.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-get-set-up",
+        "step": 11,
+        "title": "Track your proposals",
+        "caption": "Your proposals are listed with where they stand. Our catalogue team adds accepted ones, and you can then list them.",
+        "route": "/listings/proposals",
+        "file": "11-track-your-proposals.jpg",
+        "width": 1440,
+        "height": 900
+      }
+    ]
+  },
+  {
+    "app": "seller",
+    "flow": "seller-hire-out-machines",
+    "steps": [
+      {
+        "app": "seller",
+        "flow": "seller-hire-out-machines",
+        "step": 1,
+        "title": "Open machines for hire",
+        "caption": "If you hire out machines, this is where you list them and manage each hire, from the request to the return.",
+        "route": "/rentals",
+        "file": "01-open-machines-for-hire.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-hire-out-machines",
+        "step": 2,
+        "title": "Add a machine",
+        "caption": "Choose the kind of machine, the name renters see, your rates and any deposit. Say whether an operator comes with it and how it is handed over.",
+        "route": "/rentals/new",
+        "file": "02-add-a-machine.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-hire-out-machines",
+        "step": 3,
+        "title": "List it for hire",
+        "caption": "A machine is saved as a draft first. List it once the details are right, and renters can find and ask for it.",
+        "route": "/rentals/machines/:id",
+        "file": "03-list-it-for-hire.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-hire-out-machines",
+        "step": 4,
+        "title": "Read a hire request",
+        "caption": "A request shows the dates the renter wants and their note about the job.",
+        "route": "/rentals/bookings/:id",
+        "file": "04-read-a-hire-request.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-hire-out-machines",
+        "step": 5,
+        "title": "Confirm it and hand it over",
+        "caption": "Confirm the booking. When the renter collects the machine, add photos of it as it goes out and record the handover.",
+        "route": "/rentals/bookings/:id",
+        "file": "05-confirm-it-and-hand-it-over.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-hire-out-machines",
+        "step": 6,
+        "title": "Record the return",
+        "caption": "When it comes back, note the hour meter, add photos of its condition and record the return, with a claim if anything is damaged.",
+        "route": "/rentals/bookings/:id",
+        "file": "06-record-the-return.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-hire-out-machines",
+        "step": 7,
+        "title": "The hire is settled",
+        "caption": "With no claim the hire is settled, and its record keeps both sets of photos.",
+        "route": "/rentals/bookings/:id",
+        "file": "07-the-hire-is-settled.jpg",
+        "width": 1440,
+        "height": 900
+      }
+    ]
+  },
+  {
+    "app": "seller",
+    "flow": "seller-list-and-promote",
+    "steps": [
+      {
+        "app": "seller",
+        "flow": "seller-list-and-promote",
+        "step": 1,
+        "title": "Download your category’s template",
+        "caption": "Bulk upload lists many products at once. Download the template for a category: one row per product, with your SKU, price, stock and pickup address code.",
+        "route": "/listings/upload",
+        "file": "01-download-your-category-s-template.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-list-and-promote",
+        "step": 2,
+        "title": "Upload the filled-in template and check it",
+        "caption": "Upload the file and check it first: each row shows the catalogue product it matched and what would happen. Nothing is listed yet.",
+        "route": "/listings/upload",
+        "file": "02-upload-the-filled-in-template-and-check-it.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-list-and-promote",
+        "step": 3,
+        "title": "Apply it",
+        "caption": "Apply the checked file and the rows become offers on sale, with their price and stock.",
+        "route": "/listings/upload",
+        "file": "03-apply-it.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-list-and-promote",
+        "step": 4,
+        "title": "See your offers",
+        "caption": "Offers lists everything you sell with its price, stock and dispatch time, and counts what is running low or due a recount. Open an offer to see its listing quality and what to fix.",
+        "route": "/offers",
+        "file": "04-see-your-offers.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-list-and-promote",
+        "step": 5,
+        "title": "Keep stock right by hand",
+        "caption": "On any offer, confirm the count in one tap or record units received, sold or damaged with a reason. Every change is kept as a stock movement.",
+        "route": "/offers/:id",
+        "file": "05-keep-stock-right-by-hand.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-list-and-promote",
+        "step": 6,
+        "title": "Write a promotion",
+        "caption": "Name the discount buyers see, choose the percentage off, the offers it covers, its last day and a budget.",
+        "route": "/promotions",
+        "file": "06-write-a-promotion.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-list-and-promote",
+        "step": 7,
+        "title": "Start it",
+        "caption": "A saved promotion is a draft until you start it. Running, it comes off your line in the buyer’s cart before GST, until its budget or last day.",
+        "route": "/promotions",
+        "file": "07-start-it.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-list-and-promote",
+        "step": 8,
+        "title": "Write a sponsored campaign",
+        "caption": "Choose the offers to show, the search words to bid on, what you pay per click and a daily budget.",
+        "route": "/ads",
+        "file": "08-write-a-sponsored-campaign.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-list-and-promote",
+        "step": 9,
+        "title": "Send it for review",
+        "caption": "Our team reviews each campaign. Once approved, your offers show in search labelled as sponsored, and you see clicks and spend each day.",
+        "route": "/ads",
+        "file": "09-send-it-for-review.jpg",
+        "width": 1440,
+        "height": 900
+      }
+    ]
+  },
+  {
+    "app": "seller",
+    "flow": "seller-sell",
+    "steps": [
+      {
+        "app": "seller",
+        "flow": "seller-sell",
+        "step": 1,
+        "title": "See new orders",
+        "caption": "Orders lists what buyers have paid for. The ones to accept come first, and the menu counts them.",
+        "route": "/orders",
+        "file": "01-see-new-orders.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-sell",
+        "step": 2,
+        "title": "Open the order",
+        "caption": "The order shows what to pack and where it goes. Accept it to book the carrier’s pickup from your address.",
+        "route": "/seller-orders/:id",
+        "file": "02-open-the-order.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-sell",
+        "step": 3,
+        "title": "Hand the goods to the carrier",
+        "caption": "Print the packing slip from the order. When the driver comes, ask for their pickup code and enter it here, so the goods go only to the right carrier.",
+        "route": "/seller-orders/:id",
+        "file": "03-hand-the-goods-to-the-carrier.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-sell",
+        "step": 4,
+        "title": "Follow it to delivery",
+        "caption": "The order tracks the shipment to the buyer’s door. Once delivered, the tax invoice is issued in your name and the order shows when your payout is expected.",
+        "route": "/seller-orders/:id",
+        "file": "04-follow-it-to-delivery.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-sell",
+        "step": 5,
+        "title": "Read your payout",
+        "caption": "After the return window the payout is released, with every figure shown: the goods with GST, commission, TCS and what reaches your bank. Payouts and GST reports gather each month for your accountant.",
+        "route": "/seller-orders/:id",
+        "file": "05-read-your-payout.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-sell",
+        "step": 6,
+        "title": "Set up the shop counter",
+        "caption": "Sell to walk-in customers from the same stock. Register each counter tablet; it draws its own bill numbers, so it can keep billing with no signal.",
+        "route": "/pos/setup",
+        "file": "06-set-up-the-shop-counter.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-sell",
+        "step": 7,
+        "title": "Bill a customer at the counter",
+        "caption": "Scan a barcode or search, set the quantity and save the bill. Bills made with no signal wait on the tablet and sync once it is back.",
+        "route": "/pos",
+        "file": "07-bill-a-customer-at-the-counter.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-sell",
+        "step": 8,
+        "title": "Close the day",
+        "caption": "The day-end lists the day’s bills in number order, with no gaps, and what was taken.",
+        "route": "/pos/day-end",
+        "file": "08-close-the-day.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "seller",
+        "flow": "seller-sell",
+        "step": 9,
+        "title": "Connect your own software",
+        "caption": "Make an API key for your billing or stock software and choose what it may do. The key is shown once; copy it into your software, which can then read your offers and set stock.",
+        "route": "/integrations/api-keys",
+        "file": "09-connect-your-own-software.jpg",
+        "width": 1440,
+        "height": 900
+      }
+    ]
+  },
+  {
+    "app": "ops",
+    "flow": "brand-look-and-languages",
+    "steps": [
+      {
+        "app": "ops",
+        "flow": "brand-look-and-languages",
+        "step": 1,
+        "title": "Rename the product",
+        "caption": "The product’s name, and the names of the professionals’ and sellers’ apps, are settings. Type the new name and save; no release is needed.",
+        "route": "/settings/brand-names",
+        "file": "01-rename-the-product.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "brand-look-and-languages",
+        "step": 2,
+        "title": "Choose the brand colour",
+        "caption": "Pick the primary colour with the colour picker. Every app builds its colours from it and keeps text readable against it.",
+        "route": "/settings/brand-colours",
+        "file": "02-choose-the-brand-colour.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "brand-look-and-languages",
+        "step": 3,
+        "title": "Every app follows within a minute",
+        "caption": "Within a minute the website and the professionals’ and sellers’ apps show the new name and colour, and this console shows the new name. The console keeps its own fixed colours, so staff screens look the same for every brand.",
+        "route": "/admin/staff",
+        "file": "03-every-app-follows-within-a-minute.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "brand-look-and-languages",
+        "step": 4,
+        "title": "Work in the light or dark theme",
+        "caption": "The switch in the top bar keeps System, Light or Dark for this browser. System follows the device’s own setting.",
+        "route": "/admin/staff",
+        "file": "04-work-in-the-light-or-dark-theme.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "brand-look-and-languages",
+        "step": 5,
+        "title": "Add a language",
+        "caption": "Choose a language to add. It starts as a draft that customers cannot see, and a second admin confirms the change.",
+        "route": "/settings/languages",
+        "file": "05-add-a-language.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "brand-look-and-languages",
+        "step": 6,
+        "title": "Import the translations",
+        "caption": "Export the spreadsheet of every phrase with its English beside it, have it translated, then check the file. The check shows how much is covered and any phrase that would break.",
+        "route": "/settings/languages/ta",
+        "file": "06-import-the-translations.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "brand-look-and-languages",
+        "step": 7,
+        "title": "Record the translator’s review",
+        "caption": "Name who reviewed the translation. The review is a new revision, and someone other than you activates it.",
+        "route": "/settings/languages/ta",
+        "file": "07-record-the-translator-s-review.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "brand-look-and-languages",
+        "step": 8,
+        "title": "Make the language live",
+        "caption": "When the translation is ready, ask for the language to go live; a second admin confirms it and customers can choose it.",
+        "route": "/settings/languages/ta",
+        "file": "08-make-the-language-live.jpg",
+        "width": 1440,
+        "height": 900
+      }
+    ]
+  },
+  {
+    "app": "ops",
+    "flow": "growth",
+    "steps": [
+      {
+        "app": "ops",
+        "flow": "growth",
+        "step": 1,
+        "title": "Work the lead inbox",
+        "caption": "Every enquiry from the website, the phone and walk-ins lands here. Views show all open leads, your own, those overdue for a first response and follow-ups due.",
+        "route": "/crm",
+        "file": "01-work-the-lead-inbox.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "growth",
+        "step": 2,
+        "title": "Log a walk-in and get a summary",
+        "caption": "Log a visitor with their phone number; each number has one open lead. Ask for a summary and a suggested next step, marked as a draft for you to check.",
+        "route": "/crm/:id",
+        "file": "02-log-a-walk-in-and-get-a-summary.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "growth",
+        "step": 3,
+        "title": "Qualify the lead and plan the follow-up",
+        "caption": "Record the budget, timeline, property and services, move the lead through its stages and set the next follow-up. Every step is kept on the timeline.",
+        "route": "/crm/:id",
+        "file": "03-qualify-the-lead-and-plan-the-follow-up.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "growth",
+        "step": 4,
+        "title": "Read the pipeline",
+        "caption": "The pipeline counts leads at each stage. Open a stage to see its leads in the inbox.",
+        "route": "/crm/pipeline",
+        "file": "04-read-the-pipeline.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "growth",
+        "step": 5,
+        "title": "Make a coupon",
+        "caption": "Name the promotion, give the coupon code, the discount and its cap, the dates it runs and the budget it may spend. It saves as a draft.",
+        "route": "/admin/promotions/new",
+        "file": "05-make-a-coupon.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "growth",
+        "step": 6,
+        "title": "Activate it",
+        "caption": "Once active, customers can use the coupon and its terms are fixed. You can still pause it or change what is allowed while it runs.",
+        "route": "/admin/promotions/:id",
+        "file": "06-activate-it.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "growth",
+        "step": 7,
+        "title": "Set the referral rewards",
+        "caption": "Change what a customer and the friend they refer each receive. Each save makes a new version, numbered at the top right (until the first save the platform’s defaults apply), and the page says what the programme now gives.",
+        "route": "/admin/referrals/programme",
+        "file": "07-set-the-referral-rewards.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "growth",
+        "step": 8,
+        "title": "Build an automation without code",
+        "caption": "Choose the event a rule starts on, the conditions it checks and the actions it takes: here, a lead nobody has answered in time goes to the next agent and gets a follow-up.",
+        "route": "/settings/automations/new",
+        "file": "08-build-an-automation-without-code.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "growth",
+        "step": 9,
+        "title": "Dry-run it first",
+        "caption": "The dry run replays the last seven days and says what the rule would have done, without doing anything. On a new platform no lead has waited too long yet, so it says the rule would not have run.",
+        "route": "/settings/automations/new",
+        "file": "09-dry-run-it-first.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "growth",
+        "step": 10,
+        "title": "Save it for a second admin",
+        "caption": "A rule that changes records waits for a second admin. Its page says in plain words what it will do.",
+        "route": "/settings/automations/crm.idle_leads_176",
+        "file": "10-save-it-for-a-second-admin.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "growth",
+        "step": 11,
+        "title": "A second admin activates it",
+        "caption": "The second admin activates the rule in their own session. From then on its run log shows each time it acted.",
+        "route": "/settings/automations/crm.idle_leads_176",
+        "file": "11-a-second-admin-activates-it.jpg",
+        "width": 1440,
+        "height": 900
+      }
+    ]
+  },
+  {
+    "app": "ops",
+    "flow": "marketplace",
+    "steps": [
+      {
+        "app": "ops",
+        "flow": "marketplace",
+        "step": 1,
+        "title": "Open a product and its sellers’ offers",
+        "caption": "Search finds a product by its exact SKU. Its page shows the product as customers see it and, at the foot, every seller’s offer of it with price and stock; scroll the offers table sideways to reach the take-down button.",
+        "route": "/catalogue/products/:id",
+        "file": "01-open-a-product-and-its-sellers-offers.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "marketplace",
+        "step": 2,
+        "title": "Take down an offer that breaks the rules",
+        "caption": "Give the reason and take the offer down; customers stop seeing it at once. Restore it when the seller has fixed it.",
+        "route": "/catalogue/products/:id",
+        "file": "02-take-down-an-offer-that-breaks-the-rules.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "marketplace",
+        "step": 3,
+        "title": "Make a collection by rule",
+        "caption": "A smart collection fills itself: choose a category, brands and how many to show, and the storefront lists the matching products that are in stock. Tick the category pages it should appear on.",
+        "route": "/catalogue/collections/new",
+        "file": "03-make-a-collection-by-rule.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "marketplace",
+        "step": 4,
+        "title": "Publish the collection",
+        "caption": "A collection is saved as a draft. Publish it and it shows on the category pages you chose.",
+        "route": "/catalogue/collections/:id",
+        "file": "04-publish-the-collection.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "marketplace",
+        "step": 5,
+        "title": "See every collection",
+        "caption": "The collections list shows each collection and how it is filled: a fixed list of products, or a rule and how many it shows.",
+        "route": "/catalogue/collections",
+        "file": "05-see-every-collection.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "marketplace",
+        "step": 6,
+        "title": "Watch the orders board",
+        "caption": "The marketplace orders board groups orders that need attention, such as failed deliveries, with what the carrier reported.",
+        "route": "/marketplace",
+        "file": "06-watch-the-orders-board.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "marketplace",
+        "step": 7,
+        "title": "Pick up an exception nobody owns",
+        "caption": "Every order problem opens an exception. Filter the queue by owner and kind to find the ones waiting for someone.",
+        "route": "/marketplace/exceptions",
+        "file": "07-pick-up-an-exception-nobody-owns.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "marketplace",
+        "step": 8,
+        "title": "Take it and answer with the next step",
+        "caption": "Take the exception so everyone knows it is yours, then record the next step and a note of who you called and what was agreed.",
+        "route": "/marketplace/exceptions/:id",
+        "file": "08-take-it-and-answer-with-the-next-step.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "marketplace",
+        "step": 9,
+        "title": "Resolve it with the evidence",
+        "caption": "When the problem is fixed, say how it was resolved and what shows it. The exception closes with its full history.",
+        "route": "/marketplace/exceptions/:id",
+        "file": "09-resolve-it-with-the-evidence.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "marketplace",
+        "step": 10,
+        "title": "Keep notes on the order",
+        "caption": "The order’s page shows its lines, shipments, handovers and exceptions. Add a note whenever you speak to the customer or the seller.",
+        "route": "/marketplace/orders/:id",
+        "file": "10-keep-notes-on-the-order.jpg",
+        "width": 1440,
+        "height": 900
+      }
+    ]
+  },
+  {
+    "app": "ops",
+    "flow": "money",
+    "steps": [
+      {
+        "app": "ops",
+        "flow": "money",
+        "step": 1,
+        "title": "Watch the escrow accounts",
+        "caption": "Large projects’ money is held at the escrow bank, each in its own account, until each milestone is released. Each such project gets a row here with what was deposited, paid out and held, checked against the books. A new platform has none yet, as here.",
+        "route": "/finance/escrow",
+        "file": "01-watch-the-escrow-accounts.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "money",
+        "step": 2,
+        "title": "Import the bank statement",
+        "caption": "Import the bank’s statement for the day. It is matched against the books, and any difference is shown as a break to explain.",
+        "route": "/finance/escrow",
+        "file": "02-import-the-bank-statement.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "money",
+        "step": 3,
+        "title": "Explain a reconciliation break",
+        "caption": "When a payment and the books disagree, the break waits here, oldest first. Move with the j and k keys, write what happened and clear it; the explanation is audited.",
+        "route": "/queues/reconciliation",
+        "file": "03-explain-a-reconciliation-break.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "money",
+        "step": 4,
+        "title": "Propose a manual entry",
+        "caption": "A manual entry corrects the books by hand. Its debits and credits must add up to the same amount, or it is refused.",
+        "route": "/finance/entries",
+        "file": "04-propose-a-manual-entry.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "money",
+        "step": 5,
+        "title": "Another person approves it",
+        "caption": "The person who proposed an entry can never approve it. It waits here for a second member of Finance.",
+        "route": "/finance/approvals",
+        "file": "05-another-person-approves-it.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "money",
+        "step": 6,
+        "title": "Follow invoice discounting",
+        "caption": "Suppliers can ask a partner lender for an advance against a delivered invoice or a milestone. Each request lands here, to read by state and by what is offered; type a business’s ID to see the consents it gave too. No request has been made on this platform yet.",
+        "route": "/finance/invoice-discounting",
+        "file": "06-follow-invoice-discounting.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "money",
+        "step": 7,
+        "title": "Draw up a commission change",
+        "caption": "Commission and platform fees change by adding a new version. Say who it applies to and the rate, then preview it.",
+        "route": "/admin/pricing",
+        "file": "07-draw-up-a-commission-change.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "money",
+        "step": 8,
+        "title": "Preview what it would change",
+        "caption": "The preview shows which checkouts, quotes and releases the change would reach. Contracts already drawn up keep the price they were made with.",
+        "route": "/settings/previews/:id",
+        "file": "08-preview-what-it-would-change.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "money",
+        "step": 9,
+        "title": "Decide a credit the seller refused",
+        "caption": "When a buyer reports missing goods and the seller refuses the credit, Ops decide. Read both sides, write why, and authorise or decline it.",
+        "route": "/marketplace/orders/:id",
+        "file": "09-decide-a-credit-the-seller-refused.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "money",
+        "step": 10,
+        "title": "The credit is authorised",
+        "caption": "The buyer’s credit goes ahead and both sides can be told why. The order keeps a record of the decision.",
+        "route": "/marketplace/orders/:id",
+        "file": "10-the-credit-is-authorised.jpg",
+        "width": 1440,
+        "height": 900
+      }
+    ]
+  },
+  {
+    "app": "ops",
+    "flow": "platform-settings",
+    "steps": [
+      {
+        "app": "ops",
+        "flow": "platform-settings",
+        "step": 1,
+        "title": "Open the Settings console",
+        "caption": "Settings gathers everything the platform lets you change without code, grouped by area. Each setting says who decides it and when a change takes effect.",
+        "route": "/settings",
+        "file": "01-open-the-settings-console.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "platform-settings",
+        "step": 2,
+        "title": "Change a setting",
+        "caption": "Open a setting, enter the new value and an optional note. The form only accepts values the setting allows.",
+        "route": "/settings/storefront-samples",
+        "file": "02-change-a-setting.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "platform-settings",
+        "step": 3,
+        "title": "See every value it has had",
+        "caption": "A setting’s history lists every value, who set it, when it took effect and the note they left. Values are never overwritten.",
+        "route": "/settings/history/commerce.samples.max_per_order",
+        "file": "03-see-every-value-it-has-had.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "platform-settings",
+        "step": 4,
+        "title": "Open, pause and resume cities",
+        "caption": "Each city shows whether it is ready: its state’s GST registration, its service area and the packages priced there. Pause a city to stop new work there, and resume it later.",
+        "route": "/admin/cities",
+        "file": "04-open-pause-and-resume-cities.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "platform-settings",
+        "step": 5,
+        "title": "Edit the documents the platform prints",
+        "caption": "Quotes, invoices and other documents are printed from templates you can edit here, in each language the platform offers.",
+        "route": "/settings/documents",
+        "file": "05-edit-the-documents-the-platform-prints.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "platform-settings",
+        "step": 6,
+        "title": "Check a template before saving",
+        "caption": "Check a template to see that it passes every rule before it is used, and open a printed sample to see how it will look.",
+        "route": "/settings/documents/toolkit.quote",
+        "file": "06-check-a-template-before-saving.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "platform-settings",
+        "step": 7,
+        "title": "Move a configuration between platforms",
+        "caption": "Export the settings and fields in force as a file, and compare or import a file from another platform. Comparing first shows what would change, and stores nothing.",
+        "route": "/settings/packages",
+        "file": "07-move-a-configuration-between-platforms.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "platform-settings",
+        "step": 8,
+        "title": "Import a rule pack of tax values",
+        "caption": "When tax rates or limits change, Finance imports them as a rule pack. Each row shows the value, the date it applies from and the notification behind it.",
+        "route": "/settings/packs/:id",
+        "file": "08-import-a-rule-pack-of-tax-values.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "platform-settings",
+        "step": 9,
+        "title": "Accept or exclude each row, then review",
+        "caption": "Accept the rows that apply and exclude the rest. Worked examples in the pack must pass. Whoever reviewed a pack cannot activate it.",
+        "route": "/settings/packs/:id",
+        "file": "09-accept-or-exclude-each-row-then-review.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "platform-settings",
+        "step": 10,
+        "title": "A second person activates it",
+        "caption": "A second member of Finance activates the pack in their own session. Only the accepted rows take effect, each from its own date.",
+        "route": "/settings/packs/:id",
+        "file": "10-a-second-person-activates-it.jpg",
+        "width": 1440,
+        "height": 900
+      }
+    ]
+  },
+  {
+    "app": "ops",
+    "flow": "sign-in-and-overview",
+    "steps": [
+      {
+        "app": "ops",
+        "flow": "sign-in-and-overview",
+        "step": 1,
+        "title": "Sign in with your company account",
+        "caption": "Staff sign in with the account their company already gives them; the console keeps no passwords of its own.",
+        "route": "/login",
+        "file": "01-sign-in-with-your-company-account.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "sign-in-and-overview",
+        "step": 2,
+        "title": "Start from your first module",
+        "caption": "After signing in you land on the first module your roles allow. The menu on the left lists every module you can open.",
+        "route": "/queues/reconciliation",
+        "file": "02-start-from-your-first-module.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "sign-in-and-overview",
+        "step": 3,
+        "title": "Search for a business or a person",
+        "caption": "Press the slash key anywhere, or use the search box, to find a business by name or a person by email or phone number.",
+        "route": "/search",
+        "file": "03-search-for-a-business-or-a-person.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "sign-in-and-overview",
+        "step": 4,
+        "title": "Open a person’s account",
+        "caption": "A person’s page shows their status, their devices and their contacts, partly hidden. From here you can sign them out everywhere, or suspend and reactivate them.",
+        "route": "/people/:id",
+        "file": "04-open-a-person-s-account.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "sign-in-and-overview",
+        "step": 5,
+        "title": "Confirm before you act",
+        "caption": "Every action that affects a person asks first and says exactly what it will do.",
+        "route": "/people/:id",
+        "file": "05-confirm-before-you-act.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "sign-in-and-overview",
+        "step": 6,
+        "title": "Give staff their roles",
+        "caption": "Tick the roles each staff member needs and save. Roles decide which modules and actions each person sees.",
+        "route": "/admin/staff",
+        "file": "06-give-staff-their-roles.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "sign-in-and-overview",
+        "step": 7,
+        "title": "See what each role allows",
+        "caption": "The roles page lists every staff role and every business role with the permissions it carries.",
+        "route": "/admin/roles",
+        "file": "07-see-what-each-role-allows.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "sign-in-and-overview",
+        "step": 8,
+        "title": "Check the audit log",
+        "caption": "Every change is recorded with who made it and when. Filter by the kind of action to find one quickly.",
+        "route": "/audit",
+        "file": "08-check-the-audit-log.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "sign-in-and-overview",
+        "step": 9,
+        "title": "Watch the projects board",
+        "caption": "The projects board gathers what needs attention: issues raised, overdue milestones and releases, stalled invitations and late deliveries, oldest first. When nothing needs attention, as here, both lists say so.",
+        "route": "/projects",
+        "file": "09-watch-the-projects-board.jpg",
+        "width": 1440,
+        "height": 900
+      }
+    ]
+  },
+  {
+    "app": "ops",
+    "flow": "support-and-trust",
+    "steps": [
+      {
+        "app": "ops",
+        "flow": "support-and-trust",
+        "step": 1,
+        "title": "Work the support desk",
+        "caption": "Every ticket waits here with its reply and resolve deadlines. Views gather those due soon, breached, grievances, disputes and your own.",
+        "route": "/support",
+        "file": "01-work-the-support-desk.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "support-and-trust",
+        "step": 2,
+        "title": "Log a call as a ticket",
+        "caption": "When a customer calls, log what they said, the kind of request and how they reached you. The ticket’s deadlines start at once.",
+        "route": "/support/new",
+        "file": "02-log-a-call-as-a-ticket.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "support-and-trust",
+        "step": 3,
+        "title": "Get a summary and a next step",
+        "caption": "Ask for a summary of the ticket and a suggested next step. It is clearly marked as a draft for you to check.",
+        "route": "/support/:id",
+        "file": "03-get-a-summary-and-a-next-step.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "support-and-trust",
+        "step": 4,
+        "title": "Reply in your own words",
+        "caption": "A suggested reply fills the message box: edit it into your own words and send it. The ticket’s timeline then shows the reply as sent, marked as started from an AI draft.",
+        "route": "/support/:id",
+        "file": "04-reply-in-your-own-words.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "support-and-trust",
+        "step": 5,
+        "title": "Add notes and resolve",
+        "caption": "Internal notes stay with the team and are marked as such. To resolve a ticket, write the resolution; it is sent to the customer.",
+        "route": "/support/:id",
+        "file": "05-add-notes-and-resolve.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "support-and-trust",
+        "step": 6,
+        "title": "Moderate customer reviews",
+        "caption": "New reviews wait here before they are published; on a new platform none is waiting yet. The policy is on the page: a low or negative rating is never a reason to reject one.",
+        "route": "/queues/reviews",
+        "file": "06-moderate-customer-reviews.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "support-and-trust",
+        "step": 7,
+        "title": "Record a personal-data breach",
+        "caption": "If personal data may have been exposed, record what happened, when you became aware of it, and whose data and which kinds were involved.",
+        "route": "/breaches/new",
+        "file": "07-record-a-personal-data-breach.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "support-and-trust",
+        "step": 8,
+        "title": "Watch the notice deadlines",
+        "caption": "Recording the breach starts the clocks for each notice the law asks for: to the Data Protection Board and to each person affected.",
+        "route": "/breaches/:id",
+        "file": "08-watch-the-notice-deadlines.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "support-and-trust",
+        "step": 9,
+        "title": "Record each step and notice, then close",
+        "caption": "Record the containment, the people affected and each notice with its exact text. Close the breach when everything is done; the trail keeps it all.",
+        "route": "/breaches/:id",
+        "file": "09-record-each-step-and-notice-then-close.jpg",
+        "width": 1440,
+        "height": 900
+      }
+    ]
+  },
+  {
+    "app": "ops",
+    "flow": "verify-partners",
+    "steps": [
+      {
+        "app": "ops",
+        "flow": "verify-partners",
+        "step": 1,
+        "title": "Review new professionals and sellers",
+        "caption": "Every business that applies to work on the platform waits here in review. Switch the view between in review, verified, suspended, rejected and drafts, or search by name, GSTIN or PAN; here, the verified ones.",
+        "route": "/queues/network",
+        "file": "01-review-new-professionals-and-sellers.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "verify-partners",
+        "step": 2,
+        "title": "Check an application and decide",
+        "caption": "A business’s page shows its application and checks, with the PAN partly hidden, and beside them the decision: approve or reject one in review, or suspend a verified one, with a note for the record.",
+        "route": "/queues/network/:id",
+        "file": "02-check-an-application-and-decide.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "verify-partners",
+        "step": 3,
+        "title": "Run the practical checks for certification",
+        "caption": "Professionals who pass a course test and name one of their jobs wait here for their practical check; none is waiting on a new platform. Record the result, and a second team member confirms it.",
+        "route": "/queues/certification",
+        "file": "03-run-the-practical-checks-for-certification.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "verify-partners",
+        "step": 4,
+        "title": "Keep the register of takedown orders",
+        "caption": "Court orders and government notices asking for content to be removed are kept here, each with the deadline it must be met by. The register starts empty; record each order as it arrives.",
+        "route": "/takedowns",
+        "file": "04-keep-the-register-of-takedown-orders.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "verify-partners",
+        "step": 5,
+        "title": "Record an order as it arrived",
+        "caption": "Enter who sent the order, its reference, when it was received and what content it names. The deadline starts from the time it was received.",
+        "route": "/takedowns/new",
+        "file": "05-record-an-order-as-it-arrived.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "verify-partners",
+        "step": 6,
+        "title": "Act on each piece of content",
+        "caption": "The order lists every piece of content it names; scroll its table sideways to see it all. Remove each one with its button at the end of the row; the page records what was done and when.",
+        "route": "/takedowns/:id",
+        "file": "06-act-on-each-piece-of-content.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "ops",
+        "flow": "verify-partners",
+        "step": 7,
+        "title": "Reply and close the order",
+        "caption": "Record the reply exactly as it was sent. The order closes, and its trail keeps every step for an audit.",
+        "route": "/takedowns/:id",
+        "file": "07-reply-and-close-the-order.jpg",
+        "width": 1440,
+        "height": 900
+      }
+    ]
+  },
+  {
+    "app": "cms",
+    "flow": "publish-content",
+    "steps": [
+      {
+        "app": "cms",
+        "flow": "publish-content",
+        "step": 1,
+        "title": "Sign in to the content editor",
+        "caption": "Editors sign in with their staff account; there is no separate password. The menu lists everything you can edit: service pages, galleries, courses and more.",
+        "route": "/admin",
+        "file": "01-sign-in-to-the-content-editor.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "cms",
+        "flow": "publish-content",
+        "step": 2,
+        "title": "Write a service page",
+        "caption": "Give the page its title, its address on the website, the service it describes and a short summary.",
+        "route": "/admin/collections/service-pages/create",
+        "file": "02-write-a-service-page.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "cms",
+        "flow": "publish-content",
+        "step": 3,
+        "title": "Save it as a draft",
+        "caption": "A draft is saved but stays off the website until you publish it.",
+        "route": "/admin/collections/service-pages/3",
+        "file": "03-save-it-as-a-draft.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "cms",
+        "flow": "publish-content",
+        "step": 4,
+        "title": "Publish it",
+        "caption": "Publish and the page shows on the website straight away. Later edits show as soon as you publish them again.",
+        "route": "/admin/collections/service-pages/3",
+        "file": "04-publish-it.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "cms",
+        "flow": "publish-content",
+        "step": 5,
+        "title": "Prepare a course for professionals",
+        "caption": "A course has lessons and a short test. Mark exactly one right answer for each question.",
+        "route": "/admin/collections/courses/1",
+        "file": "05-prepare-a-course-for-professionals.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "cms",
+        "flow": "publish-content",
+        "step": 6,
+        "title": "Publish the course",
+        "caption": "Once published, professionals can read the course and take its test in their app. Passing leads to a practical check.",
+        "route": "/admin/collections/courses/1",
+        "file": "06-publish-the-course.jpg",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "app": "cms",
+        "flow": "publish-content",
+        "step": 7,
+        "title": "Galleries need the customer’s consent",
+        "caption": "A gallery of a finished project is published only if the customer agreed to show it. Without that consent the editor refuses, says why, and the gallery stays a draft.",
+        "route": "/admin/collections/galleries/1",
+        "file": "07-galleries-need-the-customer-s-consent.jpg",
+        "width": 1440,
+        "height": 900
+      }
+    ]
+  }
+]

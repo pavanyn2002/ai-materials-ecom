@@ -1,0 +1,44 @@
+-- Returns, pickup, replacements, credit notes and refund recovery (docs/design/returns.md;
+-- plan TD-11). Written by hand, as drizzle-kit would write it.
+--
+-- commerce_returns: several per order, one open at a time (the one-per-order index replaced);
+-- a `shortfall` kind (a credit of goods that never arrived, with no pickup) and the reason
+-- `not_delivered`; who authorised the pickup and as what; the supplier's answer and its deadline;
+-- Ops' decision; the supplier's inspection of goods come back (and whether it restocked the
+-- resaleable units) and when Ops decided an objection to it; the refund's attempt and its last
+-- failure. Its check rewritten.
+-- commerce_order_dispatches: when the returns sweep last looked at a closure for its credit.
+-- commerce_order_exceptions: two more kinds, `return_response` and `refund_failed`.
+--
+-- Settings commerce.returns.* are code defaults (returns-settings.ts).
+DROP INDEX "commerce_returns_order_uq";--> statement-breakpoint
+ALTER TABLE "commerce_returns" DROP CONSTRAINT "commerce_returns_ck";--> statement-breakpoint
+ALTER TABLE "commerce_returns" ADD COLUMN "authorised_at" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "commerce_returns" ADD COLUMN "authorised_as" text;--> statement-breakpoint
+ALTER TABLE "commerce_returns" ADD COLUMN "authorised_by" text;--> statement-breakpoint
+ALTER TABLE "commerce_returns" ADD COLUMN "respond_by" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "commerce_returns" ADD COLUMN "supplier_response" text;--> statement-breakpoint
+ALTER TABLE "commerce_returns" ADD COLUMN "supplier_responded_by" text;--> statement-breakpoint
+ALTER TABLE "commerce_returns" ADD COLUMN "supplier_responded_at" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "commerce_returns" ADD COLUMN "supplier_note" text;--> statement-breakpoint
+ALTER TABLE "commerce_returns" ADD COLUMN "ops_decision" text;--> statement-breakpoint
+ALTER TABLE "commerce_returns" ADD COLUMN "decided_by" text;--> statement-breakpoint
+ALTER TABLE "commerce_returns" ADD COLUMN "decided_at" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "commerce_returns" ADD COLUMN "decision_note" text;--> statement-breakpoint
+ALTER TABLE "commerce_returns" ADD COLUMN "inspect_by" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "commerce_returns" ADD COLUMN "inspection" jsonb;--> statement-breakpoint
+ALTER TABLE "commerce_returns" ADD COLUMN "inspected_by" text;--> statement-breakpoint
+ALTER TABLE "commerce_returns" ADD COLUMN "inspected_at" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "commerce_returns" ADD COLUMN "inspection_note" text;--> statement-breakpoint
+ALTER TABLE "commerce_returns" ADD COLUMN "objection" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+ALTER TABLE "commerce_returns" ADD COLUMN "objection_decided_at" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "commerce_returns" ADD COLUMN "restocked" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+ALTER TABLE "commerce_returns" ADD COLUMN "refund_attempt" integer DEFAULT 0 NOT NULL;--> statement-breakpoint
+ALTER TABLE "commerce_returns" ADD COLUMN "refund_failed_at" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "commerce_returns" ADD COLUMN "refund_failure_code" text;--> statement-breakpoint
+CREATE UNIQUE INDEX "commerce_returns_open_uq" ON "commerce_returns" USING btree ("order_id") WHERE "commerce_returns"."kind" in ('return', 'shortfall') and "commerce_returns"."status" not in ('settled', 'withdrawn');--> statement-breakpoint
+CREATE INDEX "commerce_returns_order_idx" ON "commerce_returns" USING btree ("order_id","created_at");--> statement-breakpoint
+ALTER TABLE "commerce_returns" ADD CONSTRAINT "commerce_returns_ck" CHECK ("commerce_returns"."kind" in ('return', 'warranty', 'shortfall') and ("commerce_returns"."kind" = 'warranty') = ("commerce_returns"."service_request_id" is not null) and ("commerce_returns"."kind" <> 'warranty' or "commerce_returns"."outcome" = 'replace') and ("commerce_returns"."kind" <> 'shortfall' or ("commerce_returns"."outcome" = 'refund' and "commerce_returns"."shipment_id" is null and "commerce_returns"."reason" = 'not_delivered')) and "commerce_returns"."status" in ('requested', 'picked_up', 'received', 'refunding', 'refunded', 'replacing', 'replaced', 'settled', 'withdrawn') and "commerce_returns"."reason" in ('damaged', 'defective', 'wrong_item', 'not_as_described', 'not_needed', 'not_delivered') and "commerce_returns"."outcome" in ('refund', 'replace') and ("commerce_returns"."kind" = 'shortfall' or cardinality("commerce_returns"."photo_ids") > 0) and jsonb_typeof("commerce_returns"."lines") = 'array' and jsonb_array_length("commerce_returns"."lines") > 0 and "commerce_returns"."refund_paise" > 0 and ("commerce_returns"."authorised_at" is null) = ("commerce_returns"."authorised_as" is null) and ("commerce_returns"."authorised_as" is null or "commerce_returns"."authorised_as" in ('policy', 'supplier', 'ops', 'silence')) and ("commerce_returns"."supplier_response" is null or "commerce_returns"."supplier_response" in ('accept', 'refuse')) and ("commerce_returns"."supplier_response" is null) = ("commerce_returns"."supplier_responded_at" is null) and ("commerce_returns"."ops_decision" is null or "commerce_returns"."ops_decision" in ('authorise', 'reject')) and ("commerce_returns"."ops_decision" is null) = ("commerce_returns"."decided_at" is null) and ("commerce_returns"."supplier_note" is null or char_length("commerce_returns"."supplier_note") <= 500) and ("commerce_returns"."decision_note" is null or char_length("commerce_returns"."decision_note") <= 500) and ("commerce_returns"."inspection_note" is null or char_length("commerce_returns"."inspection_note") <= 500) and ("commerce_returns"."inspection" is null) = ("commerce_returns"."inspected_at" is null) and "commerce_returns"."refund_attempt" >= 0 and ("commerce_returns"."status" not in ('received', 'refunding', 'refunded', 'replacing', 'replaced') or "commerce_returns"."received_at" is not null) and ("commerce_returns"."status" not in ('refunding', 'refunded') or ("commerce_returns"."outcome" = 'refund' and "commerce_returns"."refund_requested_at" is not null)) and ("commerce_returns"."status" <> 'refunded' or "commerce_returns"."refunded_at" is not null) and ("commerce_returns"."status" not in ('replacing', 'replaced') or "commerce_returns"."outcome" = 'replace') and ("commerce_returns"."status" <> 'replaced' or "commerce_returns"."replaced_at" is not null) and ("commerce_returns"."status" <> 'withdrawn' or "commerce_returns"."withdrawn_at" is not null) and ("commerce_returns"."status" <> 'settled' or ("commerce_returns"."settled_at" is not null and ("commerce_returns"."outcome" = 'replace' or "commerce_returns"."credit_note_id" is not null))));--> statement-breakpoint
+ALTER TABLE "commerce_order_dispatches" ADD COLUMN "credit_checked_at" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "commerce_order_exceptions" DROP CONSTRAINT "commerce_order_exceptions_ck";--> statement-breakpoint
+ALTER TABLE "commerce_order_exceptions" ADD CONSTRAINT "commerce_order_exceptions_ck" CHECK ("commerce_order_exceptions"."kind" in ('acceptance_due', 'late', 'delivery_failed', 'proof_pending', 'pickup_unconfirmed', 'returned_to_seller', 'damage', 'return_stuck', 'supplier_delay', 'supplier_cancelled', 'recipient_unavailable', 'shortage', 'quality_hold', 'return_response', 'refund_failed') and "commerce_order_exceptions"."source" in ('derived', 'reported') and "commerce_order_exceptions"."status" in ('open', 'resolved') and "commerce_order_exceptions"."occurrence" >= 1 and "commerce_order_exceptions"."escalation_level" between 0 and 2 and ("commerce_order_exceptions"."escalation_level" = 0) = ("commerce_order_exceptions"."escalated_at" is null) and ("commerce_order_exceptions"."escalation_level" = 0) = ("commerce_order_exceptions"."escalation_reason" is null) and ("commerce_order_exceptions"."owner_id" is null) = ("commerce_order_exceptions"."assigned_at" is null) and ("commerce_order_exceptions"."status" = 'resolved') = ("commerce_order_exceptions"."resolved_at" is not null) and ("commerce_order_exceptions"."status" = 'resolved') = ("commerce_order_exceptions"."resolution" is not null) and ("commerce_order_exceptions"."evidence" is null or char_length("commerce_order_exceptions"."evidence") between 1 and 1000) and ("commerce_order_exceptions"."note" is null or char_length("commerce_order_exceptions"."note") <= 500) and ("commerce_order_exceptions"."next_step_note" is null or char_length("commerce_order_exceptions"."next_step_note") between 1 and 500) and "commerce_order_exceptions"."resolve_by" >= "commerce_order_exceptions"."respond_by" and "commerce_order_exceptions"."version" >= 1);

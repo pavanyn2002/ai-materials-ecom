@@ -1,0 +1,23 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Weekly grouped dependency updates (R0-15). Security fixes open at once.",
+  "extends": ["config:recommended", ":semanticCommits", "group:monorepos"],
+  "timezone": "Asia/Kolkata",
+  "schedule": ["before 9am on monday"],
+  "prConcurrentLimit": 5,
+  "rangeStrategy": "bump",
+  "lockFileMaintenance": { "enabled": true, "schedule": ["before 9am on monday"] },
+  "vulnerabilityAlerts": { "enabled": true, "schedule": ["at any time"], "labels": ["security"] },
+  "packageRules": [
+    { "matchUpdateTypes": ["minor", "patch"], "groupName": "minor and patch updates" },
+    {
+      "matchPackageNames": ["next", "react", "react-dom", "@types/react", "@types/react-dom"],
+      "groupName": "react and next"
+    },
+    { "matchPackageNames": ["/^@aws-sdk//"], "groupName": "aws sdk" },
+    { "matchPackageNames": ["/storybook/"], "groupName": "storybook" },
+    { "matchManagers": ["terraform"], "groupName": "terraform providers" },
+    { "matchManagers": ["github-actions"], "groupName": "github actions", "pinDigests": true },
+    { "matchUpdateTypes": ["major"], "dependencyDashboardApproval": true }
+  ]
+}

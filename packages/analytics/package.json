@@ -1,0 +1,19 @@
+{
+  "name": "@platform/analytics",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Analytics event envelope and emitter",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@platform/contracts": "workspace:^",
+    "@platform/kernel": "workspace:^",
+    "zod": "^4.6.7"
+  }
+}

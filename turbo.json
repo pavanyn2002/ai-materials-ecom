@@ -1,0 +1,53 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "tasks": {
+    "typecheck": {
+      "dependsOn": ["^typecheck"],
+      "outputs": []
+    },
+    "test": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"]
+    },
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
+    },
+    "@app/cms#build": {
+      "dependsOn": ["^build"],
+      "outputs": [".next/**", "!.next/cache/**"],
+      "env": [
+        "DATABASE_URL",
+        "PAYLOAD_SECRET",
+        "CMS_URL",
+        "IDENTITY_URL",
+        "WEB_URL",
+        "WEB_REVALIDATE_SECRET"
+      ]
+    },
+    "@app/web#build": {
+      "dependsOn": ["^build"],
+      "outputs": [".next/**", "!.next/cache/**"],
+      "env": [
+        "WEB_URL",
+        "CMS_URL",
+        "CORE_API_URL",
+        "IDENTITY_URL",
+        "COMMS_URL",
+        "SEARCH_URL",
+        "WEB_REVALIDATE_SECRET"
+      ]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "build:local": {
+      "cache": false
+    },
+    "start:local": {
+      "cache": false,
+      "persistent": true
+    }
+  }
+}
