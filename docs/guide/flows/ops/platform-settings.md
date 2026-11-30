@@ -50,15 +50,15 @@ is **Coming soon** has a **Launch** button.
 
 ## 5. Edit the documents the platform prints
 
-![The Document templates page listing invoices, credit notes, quotes and statements](../../images/ops/platform-settings/05-edit-the-documents-the-platform-prints.jpg)
+![The Document templates page listing invoices, credit notes, statements and receipts](../../images/ops/platform-settings/05-edit-the-documents-the-platform-prints.jpg)
 
-Open **Document templates**. Invoices, credit notes, quotes, statements and receipts print from
+Open **Document templates**. Invoices, credit notes, the trade statement, delivery challans and receipts print from
 these templates, each in the languages the platform offers. **Rules** shows which ones are statutory
 and need a second person, and which one person can change.
 
 ## 6. Check a template before saving
 
-![A quote template open in the editor, with the message It passes every check activation runs](../../images/ops/platform-settings/06-check-a-template-before-saving.jpg)
+![A payment receipt template open in the editor, with the message It passes every check activation runs](../../images/ops/platform-settings/06-check-a-template-before-saving.jpg)
 
 Open a template to edit it. **What it may use** lists the values and optional blocks you can put in
 it. Click **Check it** to make sure it passes every rule before it is used; the check also prints

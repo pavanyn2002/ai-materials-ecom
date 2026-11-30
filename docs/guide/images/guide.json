@@ -57,50 +57,6 @@
         "file": "05-get-it-replaced.jpg",
         "width": 412,
         "height": 839
-      },
-      {
-        "app": "web",
-        "flow": "after-the-job",
-        "step": 6,
-        "title": "Choose a maintenance plan",
-        "caption": "A maintenance plan covers regular visits for a year at a fixed price. Choose your home to see the plans offered there, each visit’s share and the year’s total.",
-        "route": "/account/amc/new",
-        "file": "06-choose-a-maintenance-plan.jpg",
-        "width": 412,
-        "height": 839
-      },
-      {
-        "app": "web",
-        "flow": "after-the-job",
-        "step": 7,
-        "title": "Your plan is active",
-        "caption": "You pay once for the year. Each visit’s share is held and paid to the professional only when you approve that visit; unused visits are refunded if you cancel.",
-        "route": "/account/amc/:id",
-        "file": "07-your-plan-is-active.jpg",
-        "width": 412,
-        "height": 839
-      },
-      {
-        "app": "web",
-        "flow": "after-the-job",
-        "step": 8,
-        "title": "Book a visit",
-        "caption": "When a visit is due, choose a time that suits you from the professionals’ free slots.",
-        "route": "/account/jobs/:id",
-        "file": "08-book-a-visit.jpg",
-        "width": 412,
-        "height": 839
-      },
-      {
-        "app": "web",
-        "flow": "after-the-job",
-        "step": 9,
-        "title": "Approve the visit",
-        "caption": "After the visit, check the professional’s photos of the work and approve it. Only then is that visit’s share paid.",
-        "route": "/account/jobs/:id",
-        "file": "09-approve-the-visit.jpg",
-        "width": 412,
-        "height": 839
       }
     ]
   },
@@ -311,10 +267,10 @@
         "app": "web",
         "flow": "discover-the-platform",
         "step": 2,
-        "title": "Browse the services",
-        "caption": "Every kind of work the platform takes on, grouped by trade. Open a service to read how the work is done and what it costs.",
-        "route": "/services",
-        "file": "02-browse-the-services.jpg",
+        "title": "Choose your city",
+        "caption": "Pick the city you live in, so prices, professionals and delivery are the ones that apply to you. Cities coming soon are listed too.",
+        "route": "/cities",
+        "file": "02-choose-your-city.jpg",
         "width": 412,
         "height": 839
       },
@@ -322,54 +278,10 @@
         "app": "web",
         "flow": "discover-the-platform",
         "step": 3,
-        "title": "Choose your city",
-        "caption": "Pick the city you live in, so prices, professionals and delivery are the ones that apply to you. Cities coming soon are listed too.",
-        "route": "/cities",
-        "file": "03-choose-your-city.jpg",
-        "width": 412,
-        "height": 839
-      },
-      {
-        "app": "web",
-        "flow": "discover-the-platform",
-        "step": 4,
-        "title": "Ask for a call back",
-        "caption": "On your city’s page, leave your name, number and the work you need. The form confirms it is received, and someone calls you back within 15 minutes.",
-        "route": "/bengaluru",
-        "file": "04-ask-for-a-call-back.jpg",
-        "width": 412,
-        "height": 839
-      },
-      {
-        "app": "web",
-        "flow": "discover-the-platform",
-        "step": 5,
-        "title": "Read about a service in your city",
-        "caption": "A service page explains the work, answers common questions and shows fixed prices where there are some. The call-back form below already has the service chosen.",
-        "route": "/bengaluru/floor-tiling",
-        "file": "05-read-about-a-service-in-your-city.jpg",
-        "width": 412,
-        "height": 839
-      },
-      {
-        "app": "web",
-        "flow": "discover-the-platform",
-        "step": 6,
-        "title": "See what the work costs",
-        "caption": "Choose a job to see its fixed price in your city, tax included. Open “What the price is made of” to see the labour, materials and tax behind it.",
-        "route": "/estimate",
-        "file": "06-see-what-the-work-costs.jpg",
-        "width": 412,
-        "height": 839
-      },
-      {
-        "app": "web",
-        "flow": "discover-the-platform",
-        "step": 7,
         "title": "Work out monthly payments",
         "caption": "Enter an amount to see the monthly payment plans banks offer for it, so you know what a bigger job would cost each month.",
         "route": "/calculator",
-        "file": "07-work-out-monthly-payments.jpg",
+        "file": "03-work-out-monthly-payments.jpg",
         "width": 412,
         "height": 839
       }
@@ -678,7 +590,7 @@
         "step": 3,
         "title": "Land on your projects",
         "caption": "Signing in brings you to your projects. From here you start a new project, and the menu leads to your orders, boards, payments and settings.",
-        "route": "/account/projects",
+        "route": "/account/orders",
         "file": "03-land-on-your-projects.jpg",
         "width": 412,
         "height": 839
@@ -840,89 +752,6 @@
         "caption": "One tap puts the approved items in your cart, priced for your business at its trade discount.",
         "route": "/cart",
         "file": "09-buy-the-approved-items-at-trade-prices.jpg",
-        "width": 412,
-        "height": 839
-      }
-    ]
-  },
-  {
-    "app": "web",
-    "flow": "work-with-a-designer",
-    "steps": [
-      {
-        "app": "web",
-        "flow": "work-with-a-designer",
-        "step": 1,
-        "title": "Open design and drawings",
-        "caption": "This is where you work with an architect or interior designer: your briefs, their proposals and every drawing they send, in one place.",
-        "route": "/account/design",
-        "file": "01-open-design-and-drawings.jpg",
-        "width": 412,
-        "height": 839
-      },
-      {
-        "app": "web",
-        "flow": "work-with-a-designer",
-        "step": 2,
-        "title": "Send a brief to an architect",
-        "caption": "Read a checked architect’s profile, then describe what you want designed: the plot, the floors and the rooms. The brief goes straight to them.",
-        "route": "/account/design/designers/:id",
-        "file": "02-send-a-brief-to-an-architect.jpg",
-        "width": 412,
-        "height": 839
-      },
-      {
-        "app": "web",
-        "flow": "work-with-a-designer",
-        "step": 3,
-        "title": "Read the fee proposal",
-        "caption": "The architect replies with the drawings they will make and their fees. Accept the proposal to start the work.",
-        "route": "/account/design/:id",
-        "file": "03-read-the-fee-proposal.jpg",
-        "width": 412,
-        "height": 839
-      },
-      {
-        "app": "web",
-        "flow": "work-with-a-designer",
-        "step": 4,
-        "title": "Review the drawing",
-        "caption": "Each version of a drawing arrives here with its files. Open them, ask for changes, or approve the version when it is right.",
-        "route": "/account/design/:id",
-        "file": "04-review-the-drawing.jpg",
-        "width": 412,
-        "height": 839
-      },
-      {
-        "app": "web",
-        "flow": "work-with-a-designer",
-        "step": 5,
-        "title": "See the quantities from the drawing",
-        "caption": "An approved drawing comes with the quantities of material it needs, worked out by the architect.",
-        "route": "/account/design/:id",
-        "file": "05-see-the-quantities-from-the-drawing.jpg",
-        "width": 412,
-        "height": 839
-      },
-      {
-        "app": "web",
-        "flow": "work-with-a-designer",
-        "step": 6,
-        "title": "Hand the design to your project",
-        "caption": "Hand the approved drawing to your project. Its quantities become a bill of quantities you can check and buy from.",
-        "route": "/account/design/:id",
-        "file": "06-hand-the-design-to-your-project.jpg",
-        "width": 412,
-        "height": 839
-      },
-      {
-        "app": "web",
-        "flow": "work-with-a-designer",
-        "step": 7,
-        "title": "Check the bill of quantities",
-        "caption": "The bill of quantities lists each material and how much is needed, matched to products on the platform where it can be. Review it, then put it in your cart.",
-        "route": "/account/boqs/:id",
-        "file": "07-check-the-bill-of-quantities.jpg",
         "width": 412,
         "height": 839
       }
@@ -1440,7 +1269,7 @@
         "flow": "brand-look-and-languages",
         "step": 1,
         "title": "Rename the product",
-        "caption": "The product’s name, and the names of the professionals’ and sellers’ apps, are settings. Type the new name and save; no release is needed.",
+        "caption": "The product’s name, and the name of the sellers’ app, are settings. Type the new name and save; no release is needed.",
         "route": "/settings/brand-names",
         "file": "01-rename-the-product.jpg",
         "width": 1440,
@@ -1462,7 +1291,7 @@
         "flow": "brand-look-and-languages",
         "step": 3,
         "title": "Every app follows within a minute",
-        "caption": "Within a minute the website and the professionals’ and sellers’ apps show the new name and colour, and this console shows the new name. The console keeps its own fixed colours, so staff screens look the same for every brand.",
+        "caption": "Within a minute the website and the sellers’ app show the new name and colour, and this console shows the new name. The console keeps its own fixed colours, so staff screens look the same for every brand.",
         "route": "/admin/staff",
         "file": "03-every-app-follows-within-a-minute.jpg",
         "width": 1440,
@@ -1634,7 +1463,7 @@
         "step": 10,
         "title": "Save it for a second admin",
         "caption": "A rule that changes records waits for a second admin. Its page says in plain words what it will do.",
-        "route": "/settings/automations/crm.idle_leads_176",
+        "route": "/settings/automations/crm.idle_leads_740",
         "file": "10-save-it-for-a-second-admin.jpg",
         "width": 1440,
         "height": 900
@@ -1645,7 +1474,7 @@
         "step": 11,
         "title": "A second admin activates it",
         "caption": "The second admin activates the rule in their own session. From then on its run log shows each time it acted.",
-        "route": "/settings/automations/crm.idle_leads_176",
+        "route": "/settings/automations/crm.idle_leads_740",
         "file": "11-a-second-admin-activates-it.jpg",
         "width": 1440,
         "height": 900
@@ -1775,39 +1604,6 @@
       {
         "app": "ops",
         "flow": "money",
-        "step": 1,
-        "title": "Watch the escrow accounts",
-        "caption": "Large projects’ money is held at the escrow bank, each in its own account, until each milestone is released. Each such project gets a row here with what was deposited, paid out and held, checked against the books. A new platform has none yet, as here.",
-        "route": "/finance/escrow",
-        "file": "01-watch-the-escrow-accounts.jpg",
-        "width": 1440,
-        "height": 900
-      },
-      {
-        "app": "ops",
-        "flow": "money",
-        "step": 2,
-        "title": "Import the bank statement",
-        "caption": "Import the bank’s statement for the day. It is matched against the books, and any difference is shown as a break to explain.",
-        "route": "/finance/escrow",
-        "file": "02-import-the-bank-statement.jpg",
-        "width": 1440,
-        "height": 900
-      },
-      {
-        "app": "ops",
-        "flow": "money",
-        "step": 3,
-        "title": "Explain a reconciliation break",
-        "caption": "When a payment and the books disagree, the break waits here, oldest first. Move with the j and k keys, write what happened and clear it; the explanation is audited.",
-        "route": "/queues/reconciliation",
-        "file": "03-explain-a-reconciliation-break.jpg",
-        "width": 1440,
-        "height": 900
-      },
-      {
-        "app": "ops",
-        "flow": "money",
         "step": 4,
         "title": "Propose a manual entry",
         "caption": "A manual entry corrects the books by hand. Its debits and credits must add up to the same amount, or it is refused.",
@@ -1832,31 +1628,9 @@
         "flow": "money",
         "step": 6,
         "title": "Follow invoice discounting",
-        "caption": "Suppliers can ask a partner lender for an advance against a delivered invoice or a milestone. Each request lands here, to read by state and by what is offered; type a business’s ID to see the consents it gave too. No request has been made on this platform yet.",
+        "caption": "Suppliers can ask a partner lender for an advance against a delivered invoice. Each request lands here, to read by state and by what is offered; type a business’s ID to see the consents it gave too. No request has been made on this platform yet.",
         "route": "/finance/invoice-discounting",
         "file": "06-follow-invoice-discounting.jpg",
-        "width": 1440,
-        "height": 900
-      },
-      {
-        "app": "ops",
-        "flow": "money",
-        "step": 7,
-        "title": "Draw up a commission change",
-        "caption": "Commission and platform fees change by adding a new version. Say who it applies to and the rate, then preview it.",
-        "route": "/admin/pricing",
-        "file": "07-draw-up-a-commission-change.jpg",
-        "width": 1440,
-        "height": 900
-      },
-      {
-        "app": "ops",
-        "flow": "money",
-        "step": 8,
-        "title": "Preview what it would change",
-        "caption": "The preview shows which checkouts, quotes and releases the change would reach. Contracts already drawn up keep the price they were made with.",
-        "route": "/settings/previews/:id",
-        "file": "08-preview-what-it-would-change.jpg",
         "width": 1440,
         "height": 900
       },
@@ -1937,7 +1711,7 @@
         "flow": "platform-settings",
         "step": 5,
         "title": "Edit the documents the platform prints",
-        "caption": "Quotes, invoices and other documents are printed from templates you can edit here, in each language the platform offers.",
+        "caption": "Invoices, receipts and other documents are printed from templates you can edit here, in each language the platform offers.",
         "route": "/settings/documents",
         "file": "05-edit-the-documents-the-platform-prints.jpg",
         "width": 1440,
@@ -1949,7 +1723,7 @@
         "step": 6,
         "title": "Check a template before saving",
         "caption": "Check a template to see that it passes every rule before it is used, and open a printed sample to see how it will look.",
-        "route": "/settings/documents/toolkit.quote",
+        "route": "/settings/documents/receipt.payment",
         "file": "06-check-a-template-before-saving.jpg",
         "width": 1440,
         "height": 900
@@ -2091,17 +1865,6 @@
         "file": "08-check-the-audit-log.jpg",
         "width": 1440,
         "height": 900
-      },
-      {
-        "app": "ops",
-        "flow": "sign-in-and-overview",
-        "step": 9,
-        "title": "Watch the projects board",
-        "caption": "The projects board gathers what needs attention: issues raised, overdue milestones and releases, stalled invitations and late deliveries, oldest first. When nothing needs attention, as here, both lists say so.",
-        "route": "/projects",
-        "file": "09-watch-the-projects-board.jpg",
-        "width": 1440,
-        "height": 900
       }
     ]
   },
@@ -2239,17 +2002,6 @@
       {
         "app": "ops",
         "flow": "verify-partners",
-        "step": 3,
-        "title": "Run the practical checks for certification",
-        "caption": "Professionals who pass a course test and name one of their jobs wait here for their practical check; none is waiting on a new platform. Record the result, and a second team member confirms it.",
-        "route": "/queues/certification",
-        "file": "03-run-the-practical-checks-for-certification.jpg",
-        "width": 1440,
-        "height": 900
-      },
-      {
-        "app": "ops",
-        "flow": "verify-partners",
         "step": 4,
         "title": "Keep the register of takedown orders",
         "caption": "Court orders and government notices asking for content to be removed are kept here, each with the deadline it must be met by. The register starts empty; record each order as it arrives.",
@@ -2302,7 +2054,7 @@
         "flow": "publish-content",
         "step": 1,
         "title": "Sign in to the content editor",
-        "caption": "Editors sign in with their staff account; there is no separate password. The menu lists everything you can edit: service pages, galleries, courses and more.",
+        "caption": "Editors sign in with their staff account; there is no separate password. The menu lists everything you can edit: material guides, events and more.",
         "route": "/admin",
         "file": "01-sign-in-to-the-content-editor.jpg",
         "width": 1440,
@@ -2312,10 +2064,10 @@
         "app": "cms",
         "flow": "publish-content",
         "step": 2,
-        "title": "Write a service page",
-        "caption": "Give the page its title, its address on the website, the service it describes and a short summary.",
-        "route": "/admin/collections/service-pages/create",
-        "file": "02-write-a-service-page.jpg",
+        "title": "Write a material guide",
+        "caption": "Give the guide its title, its address on the website and the shop category it is about. Add the body and the products it recommends.",
+        "route": "/admin/collections/material-guides/create",
+        "file": "02-write-a-material-guide.jpg",
         "width": 1440,
         "height": 900
       },
@@ -2325,7 +2077,7 @@
         "step": 3,
         "title": "Save it as a draft",
         "caption": "A draft is saved but stays off the website until you publish it.",
-        "route": "/admin/collections/service-pages/3",
+        "route": "/admin/collections/material-guides/1",
         "file": "03-save-it-as-a-draft.jpg",
         "width": 1440,
         "height": 900
@@ -2335,8 +2087,8 @@
         "flow": "publish-content",
         "step": 4,
         "title": "Publish it",
-        "caption": "Publish and the page shows on the website straight away. Later edits show as soon as you publish them again.",
-        "route": "/admin/collections/service-pages/3",
+        "caption": "Publish and the guide shows on the website straight away. Later edits show as soon as you publish them again.",
+        "route": "/admin/collections/material-guides/1",
         "file": "04-publish-it.jpg",
         "width": 1440,
         "height": 900
@@ -2345,10 +2097,10 @@
         "app": "cms",
         "flow": "publish-content",
         "step": 5,
-        "title": "Prepare a course for professionals",
-        "caption": "A course has lessons and a short test. Mark exactly one right answer for each question.",
-        "route": "/admin/collections/courses/1",
-        "file": "05-prepare-a-course-for-professionals.jpg",
+        "title": "Add a trade event",
+        "caption": "An event has its kind, when it starts and ends, where it is held and a short summary. Tick Online and leave the venue empty for one held online.",
+        "route": "/admin/collections/events/1",
+        "file": "05-add-a-trade-event.jpg",
         "width": 1440,
         "height": 900
       },
@@ -2356,21 +2108,10 @@
         "app": "cms",
         "flow": "publish-content",
         "step": 6,
-        "title": "Publish the course",
-        "caption": "Once published, professionals can read the course and take its test in their app. Passing leads to a practical check.",
-        "route": "/admin/collections/courses/1",
-        "file": "06-publish-the-course.jpg",
-        "width": 1440,
-        "height": 900
-      },
-      {
-        "app": "cms",
-        "flow": "publish-content",
-        "step": 7,
-        "title": "Galleries need the customer’s consent",
-        "caption": "A gallery of a finished project is published only if the customer agreed to show it. Without that consent the editor refuses, says why, and the gallery stays a draft.",
-        "route": "/admin/collections/galleries/1",
-        "file": "07-galleries-need-the-customer-s-consent.jpg",
+        "title": "Publish the event",
+        "caption": "Once published, the event shows on the trade buyers’ page and on a page of its own.",
+        "route": "/admin/collections/events/1",
+        "file": "06-publish-the-event.jpg",
         "width": 1440,
         "height": 900
       }

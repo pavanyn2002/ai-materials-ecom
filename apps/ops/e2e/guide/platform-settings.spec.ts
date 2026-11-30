@@ -6,14 +6,54 @@
 // without saving a revision), config-packages.spec.ts (the export and the comparison, which stores
 // nothing) and rule-packs.spec.ts (its first pack; the admin and the second Ops member hold the
 // finance role for the run and get their own roles back after).
+//
+// In every edition (docs/design/editions.md §7), with all ten steps under their own numbers and
+// titles. Two steps work on what one product alone has, so each edition takes its own: the setting
+// changed (the shop's samples cap is Materials') and the document checked (the toolkit's quote is
+// Projects'). A product's tree has only its own settings and documents on the register, so the
+// other product's would be refused there (SETTING_INVALID).
 import { readFile } from 'node:fs/promises';
+import { specEdition } from '@platform/kernel/edition-specs';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { coreApi, signIn, staffSession } from '../support';
 import { guide, notice, OPS, seededAdmin, secondStaff, setRoles } from './guide-kit';
 
 const shot = guide('platform-settings');
-const SAMPLES = 'commerce.samples.max_per_order';
-const SHIPPED_SAMPLES = 5;
+const EDITION = specEdition(process.env);
+/**
+ * The setting the flow changes and puts back: a limit one person decides, in force at once, a
+ * whole number of at most 20, in a group of the Settings menu. The samples in a customer's sample
+ * box, as settings.spec changes it; without Materials, the files a customer attaches to a project
+ * request.
+ */
+const SETTING =
+  EDITION === 'projects'
+    ? {
+        key: 'projects.request.max_attachments',
+        group: 'Requests',
+        label: 'Files per request',
+        shipped: 10,
+        value: '5',
+        note: 'Fewer files while each one is checked by hand',
+        back: 'Back to the shipped limit after the guide',
+      }
+    : {
+        key: 'commerce.samples.max_per_order',
+        group: 'Samples',
+        label: 'Samples per order',
+        shipped: 5,
+        value: '3',
+        note: 'Fewer samples while stock is low',
+        back: 'Back to the shipped cap after the guide',
+      };
+/**
+ * A document one person may change, and the documents step 5 names: the toolkit's quote with
+ * Projects, else the buyer's payment receipt (config-console.spec).
+ */
+const DOCUMENT =
+  EDITION === 'materials'
+    ? { kind: 'receipt.payment', printed: 'Invoices, receipts' }
+    : { kind: 'toolkit.quote', printed: 'Quotes, invoices' };
 const DAY_MS = 86_400_000;
 /** Far enough that nothing else on the stack reads the pack's rows (rule-packs.spec). */
 const FAR = Date.parse('2099-04-01T00:00:00+05:30');
@@ -193,8 +233,8 @@ test('guide: configure the platform from the Settings console', async ({ page, b
     await setRoles(adminToken, admin.userId, admin.roles);
     await setRoles(adminToken, second.userId, second.roles);
     const restored = await coreApi(adminToken).POST('/admin/settings/{key}/values', {
-      params: { path: { key: SAMPLES } },
-      body: { value: SHIPPED_SAMPLES, note: 'Back to the shipped cap after the guide' },
+      params: { path: { key: SETTING.key } },
+      body: { value: SETTING.shipped, note: SETTING.back },
     });
     expect(restored.data?.status, JSON.stringify(restored.error)).toBe('active');
   }
@@ -216,31 +256,29 @@ async function settingsAndCities(page: Page) {
     'Settings gathers everything the platform lets you change without code, grouped by area. Each setting says who decides it and when a change takes effect.',
   );
 
-  await nav.getByRole('link', { name: 'Samples', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Samples', level: 1 })).toBeVisible();
-  const card = page.locator(`[id="${SAMPLES}"]`);
+  await nav.getByRole('link', { name: SETTING.group, exact: true }).click();
+  await expect(page.getByRole('heading', { name: SETTING.group, level: 1 })).toBeVisible();
+  const card = page.locator(`[id="${SETTING.key}"]`);
   await expect(card.getByText('One person decides, in force at once.')).toBeVisible();
-  await card.getByRole('link', { name: 'Change Samples per order' }).click();
-  const field = card.getByLabel('New value: Samples per order', { exact: true });
+  await card.getByRole('link', { name: `Change ${SETTING.label}` }).click();
+  const field = card.getByLabel(`New value: ${SETTING.label}`, { exact: true });
   await expect(field).toHaveAttribute('max', '20');
-  await field.fill('3');
-  await card
-    .getByLabel('Note (optional)', { exact: true })
-    .fill('Fewer samples while stock is low');
+  await field.fill(SETTING.value);
+  await card.getByLabel('Note (optional)', { exact: true }).fill(SETTING.note);
   await shot(
     page,
     2,
     'Change a setting',
     'Open a setting, enter the new value and an optional note. The form only accepts values the setting allows.',
   );
-  await card.getByRole('button', { name: 'Save Samples per order' }).click();
+  await card.getByRole('button', { name: `Save ${SETTING.label}` }).click();
   await expect(notice(page, 'The new value is in force now')).toBeVisible();
   await expect(card.getByText(/Set by You, in force since/)).toBeVisible();
-  await card.getByRole('link', { name: 'History of Samples per order' }).click();
+  await card.getByRole('link', { name: `History of ${SETTING.label}` }).click();
   await expect(
-    page.getByRole('heading', { name: 'History: Samples per order', level: 1 }),
+    page.getByRole('heading', { name: `History: ${SETTING.label}`, level: 1 }),
   ).toBeVisible();
-  const row = page.getByRole('row').filter({ hasText: 'Fewer samples while stock is low' }).first();
+  const row = page.getByRole('row').filter({ hasText: SETTING.note }).first();
   await expect(row.locator('[data-slot="badge"]')).toHaveText('Active');
   await shot(
     page,
@@ -277,10 +315,10 @@ async function documentsAndPackages(page: Page) {
     page,
     5,
     'Edit the documents the platform prints',
-    'Quotes, invoices and other documents are printed from templates you can edit here, in each language the platform offers.',
+    `${DOCUMENT.printed} and other documents are printed from templates you can edit here, in each language the platform offers.`,
   );
-  await page.locator('a[href="/settings/documents/toolkit.quote"]').click();
-  const editor = page.getByRole('form', { name: 'Template for toolkit.quote' });
+  await page.locator(`a[href="/settings/documents/${DOCUMENT.kind}"]`).click();
+  const editor = page.getByRole('form', { name: `Template for ${DOCUMENT.kind}` });
   await expect(editor.getByLabel('HTML')).not.toBeEmpty();
   await editor.getByRole('button', { name: 'Check it' }).click();
   await expect(page.getByText('It passes every check activation runs.')).toBeVisible();

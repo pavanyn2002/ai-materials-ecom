@@ -29,13 +29,13 @@ can do in it.
 
 ## Step-by-step flows
 
-23 flows with 180 steps and 173 screenshots: see the [flows index](flows/README.md).
+23 flows with 182 steps and 180 screenshots: see the [flows index](flows/README.md).
 
 | App | Flows | Steps |
 |---|---|---|
 | Customer site | 9 | 65 |
 | Seller Hub | 5 | 43 |
-| Ops console | 8 | 66 |
+| Ops console | 8 | 68 |
 | Content editor | 1 | 6 |
 
 ## Technical guide

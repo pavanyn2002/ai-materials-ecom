@@ -29,14 +29,14 @@ in **Search materials** and tap **Search**. Each product shows its price with GS
 
 ## 3. Choose your city
 
-<img src="../../images/web/discover-the-platform/03-choose-your-city.jpg" alt="The Choose your city page, listing Bengaluru and Hyderabad under Where we work and Chennai under Coming soon" width="320">
+<img src="../../images/web/discover-the-platform/02-choose-your-city.jpg" alt="The Choose your city page, listing Bengaluru and Hyderabad under Where we work and Chennai under Coming soon" width="320">
 
 Prices and delivery depend on your city. Under **Where we work**, tap the button for your city, for
 example **Choose Bengaluru**. Cities coming soon are listed further down.
 
 ## 4. Work out monthly payments
 
-<img src="../../images/web/discover-the-platform/07-work-out-monthly-payments.jpg" alt="The whole EMI calculator page, with 50000 entered and the Plans for ₹50,000 table of banks" width="320">
+<img src="../../images/web/discover-the-platform/03-work-out-monthly-payments.jpg" alt="The whole EMI calculator page, with 50000 entered and the Plans for ₹50,000 table of banks" width="320">
 
 Open the **EMI calculator**, type an amount in **Amount in rupees** and tap **Show the plans**. Under
 **Plans for** your amount, each bank's plan shows what you pay each month, for how long, and the

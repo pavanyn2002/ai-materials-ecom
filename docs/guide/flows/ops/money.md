@@ -3,15 +3,34 @@
 **For:** the Finance team, and Ops staff who decide disputed credits.
 **App:** Ops, the operations console for the platform's own team.
 
-This guide walks through two parts of the money side of the console: invoice discounting, and a
-credit a seller refused. Every step that moves or corrects money is recorded.
+This guide walks through three parts of the money side of the console: manual entries that a second
+person approves, invoice discounting, and a credit a seller refused. Every step that moves or
+corrects money is recorded.
 
 ## Before you start
 
 - You are signed in to Ops with the **finance** role (see [Sign in and find your way around](sign-in-and-overview.md)).
   Deciding a refused credit needs an Ops or admin role.
+- For an approval, a second member of Finance must be available: nobody can approve their own entry.
 
-## 1. Follow invoice discounting
+## 1. Propose a manual entry
+
+![The Propose an entry form filled in for bank charges, with a debit line and a credit line that balance](../../images/ops/money/04-propose-a-manual-entry.jpg)
+
+A manual entry corrects the books by hand. Open **Manual entries**, and under **Propose an entry**
+choose the **Kind**, write a **Description**, and fill in each line's account with a debit or a
+credit. The debits and credits must add up to the same amount, or the entry is refused. Click
+**Propose entry**.
+
+## 2. Another person approves it
+
+![The Approvals page showing the entry as Waiting for another person](../../images/ops/money/05-another-person-approves-it.jpg)
+
+Open **Approvals** to see the entry. Because you proposed it, it shows **Waiting for another
+person** and there is no **Approve** button for you. A second member of Finance approves or rejects
+it; nothing posts to the books until then.
+
+## 3. Follow invoice discounting
 
 ![The Invoice discounting page, with the Business ID lookup and an empty list of every business's requests](../../images/ops/money/06-follow-invoice-discounting.jpg)
 
@@ -23,7 +42,7 @@ lender**). Type a business's ID under **Business ID** and click
 empty here. The lender is a test stand-in until a real one is configured
 (see [integrations](../../technical/integrations.md)).
 
-## 2. Decide a credit the seller refused
+## 4. Decide a credit the seller refused
 
 ![The Returns and credits panel of an order, with a shortfall credit refused by the supplier](../../images/ops/money/09-decide-a-credit-the-seller-refused.jpg)
 
@@ -32,7 +51,7 @@ the supplier: Ops decide**. Open the order from **Marketplace orders**, read the
 **The supplier's answer**, and write your reasons in **Why (the buyer and the supplier may be
 told)**. Then click **Authorise the return** or **Reject the return**.
 
-## 3. The credit is authorised
+## 5. The credit is authorised
 
 ![The order's Returns and credits panel, with the shortfall credit authorised by Ops and being refunded](../../images/ops/money/10-the-credit-is-authorised.jpg)
 
@@ -42,8 +61,9 @@ can see later what was decided and why.
 
 ## What happens next
 
-The lender decides each discounting request, and the buyer's authorised credit is refunded. The
-operator guide covers the rest of Finance: reconciliation, manual entries, payouts and commission.
+Once a second person approves the manual entry it posts to the books. The lender decides each
+discounting request, and the buyer's authorised credit is refunded. The operator guide covers the
+rest of Finance: reconciliation, payouts and commission.
 
 **Related guides**
 

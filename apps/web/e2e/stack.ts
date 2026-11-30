@@ -429,6 +429,50 @@ export async function startNow(jobId: string): Promise<void> {
 }
 
 /**
+ * A claim's revisit time arrives (warranties.md §3): the vendor completes a revisit only once it
+ * has started (Scheduling's NOT_STARTED), and a revisit is booked at least half a day ahead, so
+ * the request's visit and its booking move to a minute ago in the local database, as `startNow`
+ * moves a quick job: in one transaction without the triggers that rightly refuse to move a booking.
+ */
+export async function revisitNow(requestId: string): Promise<void> {
+  const url = new URL(process.env.ADMIN_DATABASE_URL ?? env['core-api']!.DATABASE_URL!);
+  if (!process.env.ADMIN_DATABASE_URL) {
+    url.username = 'postgres';
+    url.password = 'postgres';
+  }
+  if (!['localhost', '127.0.0.1'].includes(url.hostname)) {
+    throw new Error(`revisitNow only moves revisits in a local database, not ${url.hostname}`);
+  }
+  const client = new pg.Client({ connectionString: url.toString() });
+  await client.connect();
+  try {
+    await client.query('begin');
+    await client.query('set local session_replication_role = replica');
+    const moved = await client.query(
+      `with visit as (
+         select booking_id, visit_starts_at - (now() - interval '1 minute') as shift
+           from core_api.aftersales_service_requests
+          where id = $1 and booking_id is not null
+       ), booking as (
+         update core_api.scheduling_bookings b
+            set starts_at = b.starts_at - visit.shift, ends_at = b.ends_at - visit.shift,
+                blocked_from = b.blocked_from - visit.shift,
+                blocked_until = b.blocked_until - visit.shift
+           from visit where b.id = visit.booking_id
+       )
+       update core_api.aftersales_service_requests r
+          set visit_starts_at = now() - interval '1 minute'
+         from visit where r.id = $1`,
+      [requestId],
+    );
+    if (moved.rowCount !== 1) throw new Error(`no booked revisit to move for ${requestId}`);
+    await client.query('commit');
+  } finally {
+    await client.end();
+  }
+}
+
+/**
  * Ends an erasure's cooling-off now (data-rights.md Q1), so the job runs it on its next turn, in
  * the local database `pnpm db:reset` made. Nothing else in the request changes.
  */

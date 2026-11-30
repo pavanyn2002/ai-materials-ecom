@@ -10,6 +10,14 @@ import { guide, unitOfRun } from './guide-kit';
 const shot = guide('sign-in-and-overview');
 /** The projects board is Projects', its late deliveries Combined's only (editions.md §5 L16). */
 const EDITION = specEdition(process.env);
+/**
+ * A demo business this edition seeds (identity's demo-orgs.ts): the vendor with Projects, else
+ * the anchor seller, as ops.spec.ts searches for.
+ */
+const DEMO_BUSINESS =
+  EDITION === 'materials'
+    ? { query: 'Kaveri', name: 'Kaveri Building Supplies' }
+    : { query: 'Sharma', name: 'Sharma Interiors' };
 
 test('guide: sign in and find your way around the console', async ({ page }) => {
   test.setTimeout(120_000);
@@ -37,9 +45,9 @@ test('guide: sign in and find your way around the console', async ({ page }) => 
     'After signing in you land on the first module your roles allow. The menu on the left lists every module you can open.',
   );
 
-  await page.goto('/search?q=Sharma');
+  await page.goto(`/search?q=${DEMO_BUSINESS.query}`);
   await expect(page.getByRole('table', { name: 'Matching organisations' })).toContainText(
-    'Sharma Interiors',
+    DEMO_BUSINESS.name,
   );
   await shot(
     page,

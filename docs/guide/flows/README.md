@@ -72,7 +72,7 @@ overview.
 
 **Money and growth**
 
-- [Look after the money](ops/money.md) (3 steps): follow invoice discounting and decide a credit a seller refused.
+- [Look after the money](ops/money.md) (5 steps): propose a manual entry that a second person approves, follow invoice discounting and decide a credit a seller refused.
 - [Win customers and keep them coming](ops/growth.md) (11 steps): work leads, run coupons and referrals, and build automations with a second approval.
 
 **Set up the platform**

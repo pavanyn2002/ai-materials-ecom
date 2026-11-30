@@ -143,7 +143,7 @@ checks on real screens.
 
 **Tested end to end.** Every package has an 80% test coverage floor, and a check fails the build
 if any route lacks an access rule. Each app has its own end-to-end suite against production
-builds. The flows in this guide (23 flows, 180 steps across the four apps) were walked and
+builds. The flows in this guide (23 flows, 182 steps across the four apps) were walked and
 captured by an automated end-to-end run, not staged by hand. More in
 [development and testing](technical/development-and-testing.md).
 

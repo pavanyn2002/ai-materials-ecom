@@ -23,6 +23,8 @@ create a new item.
 
 ## 2. Write a material guide
 
+![A new material guide in the editor, with its title, slug and category filled in](../../images/cms/publish-content/02-write-a-material-guide.jpg)
+
 Click the **+** on **Material Guides**. Fill in the **Title** and the **Slug** (the page's address on
 the website, in lowercase words joined by hyphens). Under **Category Slug**, name the shop category
 the guide is about. Write the **Body**, and under **Product Slugs** add up to 12 products the guide
@@ -30,15 +32,21 @@ recommends. A published guide shows on the website under `/guides/`.
 
 ## 3. Save it as a draft
 
+![The guide saved, showing Status: Draft](../../images/cms/publish-content/03-save-it-as-a-draft.jpg)
+
 Click **Save Draft**. The guide is saved and shows **Status: Draft**, but it stays off the website
 until you publish it. **Versions** keeps each saved version.
 
 ## 4. Publish it
 
+![The same guide, now showing Status: Published](../../images/cms/publish-content/04-publish-it.jpg)
+
 Click **Publish changes**. The status changes to **Published** and the guide shows on the website
 straight away. Later edits show as soon as you publish them again.
 
 ## 5. Add a trade event
+
+![A trade event in the editor, with its kind, dates, venue, city and summary filled in](../../images/cms/publish-content/05-add-a-trade-event.jpg)
 
 Click the **+** on **Events**. Give it a **Title** and **Slug**, and choose its **Kind**: an event, a
 launch or a training session. Set **Starts At** and **Ends At**, and fill in the **Venue** and
@@ -47,6 +55,8 @@ launch or a training session. Set **Starts At** and **Ends At**, and fill in the
 it. **Capacity** is shown on the page only; seats are not counted.
 
 ## 6. Publish the event
+
+![The event, now showing Status: Published](../../images/cms/publish-content/06-publish-the-event.jpg)
 
 Click **Publish changes**. The event shows on the trade buyers' page (`/trade`) and on its own page
 under `/trade/events/`. An event must end after it starts: if not, publishing is refused with the
