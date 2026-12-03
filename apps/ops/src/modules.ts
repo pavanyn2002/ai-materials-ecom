@@ -265,8 +265,10 @@ export const MODULES: OpsModule[] = [
     section: 'Work',
     permission: 'privacy:breaches:read',
   },
+  // Two-way feedback on projects and quick jobs (two-way-feedback.md): Projects' (E-D3).
   {
     key: 'feedback',
+    part: 'feedback',
     label: 'Feedback',
     href: '/feedback',
     section: 'Work',

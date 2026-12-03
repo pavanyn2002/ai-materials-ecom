@@ -8,6 +8,7 @@ import {
   asText,
   commandOf,
   entryOf,
+  flowKindsOf,
   maskedNumber,
   menu,
   prompt,
@@ -19,6 +20,8 @@ import {
 
 const CTX: FlowContext = {
   brand: 'Brand',
+  // Every flow (a single product's own are below, editions.md E-D9).
+  edition: 'combined',
   services: [
     { code: 'tiling', name: 'Tiling' },
     { code: 'painting', name: 'Painting and waterproofing for homes and offices' },
@@ -46,17 +49,44 @@ function run(kind: FlowState['kind'], inputs: FlowInput[], ctx = CTX) {
 
 describe('entry and commands', () => {
   it('starts flows on whole entry words and menu taps only', () => {
-    expect(entryOf(say('Enquiry'))).toBe('enquiry');
-    expect(entryOf(say('  get a QUOTE! '))).toBe('enquiry');
-    expect(entryOf(say('VENDOR'))).toBe('vendor');
-    expect(entryOf(say('sell'))).toBe('seller');
-    expect(entryOf(say('Trade account'))).toBe('trade');
-    expect(entryOf(say('menu'))).toBe('menu');
-    expect(entryOf(tap('start:seller'))).toBe('seller');
-    expect(entryOf(tap('start:nothing'))).toBeNull();
+    const entry = (input: FlowInput) => entryOf(input, 'combined');
+    expect(entry(say('Enquiry'))).toBe('enquiry');
+    expect(entry(say('  get a QUOTE! '))).toBe('enquiry');
+    expect(entry(say('VENDOR'))).toBe('vendor');
+    expect(entry(say('sell'))).toBe('seller');
+    expect(entry(say('Trade account'))).toBe('trade');
+    expect(entry(say('menu'))).toBe('menu');
+    expect(entry(tap('start:seller'))).toBe('seller');
+    expect(entry(tap('start:nothing'))).toBeNull();
     // A plain message goes to presales as before (Q1).
-    expect(entryOf(say('Hi, I need a quote for my kitchen'))).toBeNull();
-    expect(entryOf(say('hi'))).toBeNull();
+    expect(entry(say('Hi, I need a quote for my kitchen'))).toBeNull();
+    expect(entry(say('hi'))).toBeNull();
+  });
+
+  it("offers each edition's own sign-ups only (editions.md E-D9), the enquiry in every one", () => {
+    expect(flowKindsOf('combined')).toEqual(['enquiry', 'vendor', 'seller', 'trade']);
+    expect(flowKindsOf('materials')).toEqual(['enquiry', 'seller', 'trade']);
+    expect(flowKindsOf('projects')).toEqual(['enquiry', 'vendor']);
+    const ids = (edition: 'materials' | 'projects') =>
+      menu({ ...CTX, edition }).options?.map((o) => o.id);
+    expect(ids('materials')).toEqual(['start:enquiry', 'start:seller', 'start:trade', 'human']);
+    expect(ids('projects')).toEqual(['start:enquiry', 'start:vendor', 'human']);
+    // A quote is for work: a materials shop's enquiry asks about materials instead.
+    const enquiryTitle = (edition: 'combined' | 'materials' | 'projects') =>
+      menu({ ...CTX, edition }).options?.[0]?.title;
+    expect(enquiryTitle('materials')).toBe('Ask about materials');
+    expect(enquiryTitle('projects')).toBe('Get a quote');
+    expect(enquiryTitle('combined')).toBe('Get a quote');
+    // Another product's sign-up, by word or an old menu's button, shows the menu instead.
+    expect(entryOf(say('VENDOR'), 'materials')).toBe('menu');
+    expect(entryOf(tap('start:vendor'), 'materials')).toBe('menu');
+    expect(entryOf(say('sell'), 'projects')).toBe('menu');
+    expect(entryOf(say('Trade account'), 'projects')).toBe('menu');
+    expect(entryOf(tap('start:trade'), 'projects')).toBe('menu');
+    expect(entryOf(say('seller'), 'materials')).toBe('seller');
+    expect(entryOf(say('vendor'), 'projects')).toBe('vendor');
+    expect(entryOf(say('enquiry'), 'projects')).toBe('enquiry');
+    expect(entryOf(say('hi'), 'projects')).toBeNull();
   });
 
   it('knows stop, a person and the menu at any step', () => {

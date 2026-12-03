@@ -1,0 +1,135 @@
+{
+  "names": {
+    "product": "Acme Build",
+    "pro": "Acme Build Pro",
+    "seller": "Acme Build Seller Hub",
+    "ops": "Acme Build Ops"
+  },
+  "copy": {
+    "tagline": "Home renovation by checked vendors, paid one milestone at a time.",
+    "description": "Home improvement by checked professionals, paid one milestone at a time."
+  },
+  "legal": {
+    "entityName": "Acme Build Private Limited",
+    "gstin": "29AAACA0000A1ZU",
+    "address": "1 Example Street, Placeholder Layout, Bengaluru 560001",
+    "pan": "AAACA0000A",
+    "cin": "U62099KA2026PTC000001"
+  },
+  "email": {
+    "fromName": "Acme Build",
+    "fromAddress": "noreply@example.com",
+    "supportAddress": "support@example.com"
+  },
+  "whatsapp": {
+    "senderName": "Acme Build"
+  },
+  "support": {
+    "phone": "+918000000000",
+    "grievanceOfficer": {
+      "name": "Meera Iyer",
+      "designation": "Grievance Officer",
+      "email": "grievance@example.com",
+      "phone": "+918000000000"
+    }
+  },
+  "domains": {
+    "development": {
+      "web": "http://localhost:3000",
+      "pro": "http://localhost:3001",
+      "seller": "http://localhost:3002",
+      "ops": "http://localhost:3003",
+      "api": "http://localhost:4000",
+      "assets": "http://localhost:4900"
+    },
+    "staging": {
+      "web": "https://staging.example.com",
+      "pro": "https://pro.staging.example.com",
+      "seller": "https://seller.staging.example.com",
+      "ops": "https://ops.staging.example.com",
+      "api": "https://api.staging.example.com",
+      "assets": "https://assets.staging.example.com"
+    },
+    "production": {
+      "web": "https://www.example.com",
+      "pro": "https://pro.example.com",
+      "seller": "https://seller.example.com",
+      "ops": "https://ops.example.com",
+      "api": "https://api.example.com",
+      "assets": "https://assets.example.com"
+    }
+  },
+  "theme": {
+    "colors": {
+      "primary": "#1f5f8b",
+      "secondary": "#c2561a",
+      "tertiary": "#e8a317",
+      "neutral": "#6b6a66",
+      "success": "#2f7a45",
+      "warning": "#b7791f",
+      "danger": "#b42318",
+      "clay": "#a0522d"
+    },
+    "paper": "#f5f4f1",
+    "surface": "#e9e7e2",
+    "ink": {
+      "body": "#1d2125",
+      "muted": "#4a4f54",
+      "subtle": "#61666b"
+    },
+    "shape": {
+      "radius": "0.375rem",
+      "shadows": {
+        "2xs": "0 1px rgb(0 0 0 / 0.05)",
+        "xs": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+        "sm": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
+        "md": "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
+        "lg": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+        "xl": "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)",
+        "2xl": "0 25px 50px -12px rgb(0 0 0 / 0.25)"
+      }
+    },
+    "fonts": {
+      "sans": "IBM Plex Sans",
+      "heading": "IBM Plex Sans",
+      "mono": "IBM Plex Mono"
+    },
+    "console": {
+      "colors": {
+        "primary": "#1f5f8b",
+        "secondary": "#c2561a",
+        "tertiary": "#e8a317",
+        "neutral": "#646b72",
+        "success": "#23794a",
+        "warning": "#a76200",
+        "danger": "#b42318",
+        "clay": "#1f5f8b"
+      },
+      "paper": "#f4f5f6",
+      "surface": "#e8eaec",
+      "ink": {
+        "body": "#16191c",
+        "muted": "#454b51",
+        "subtle": "#5b6168"
+      },
+      "shape": {
+        "radius": "0.375rem",
+        "shadows": {
+          "2xs": "0 1px rgb(0 0 0 / 0.05)",
+          "xs": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+          "sm": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
+          "md": "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
+          "lg": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+          "xl": "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)",
+          "2xl": "0 25px 50px -12px rgb(0 0 0 / 0.25)"
+        }
+      }
+    }
+  },
+  "assets": {
+    "logo.primary": "logo.png",
+    "logo.mark": "logo-mark.png",
+    "favicon": "favicon.ico",
+    "app.icon.512": "icon-512.png"
+  }
+}

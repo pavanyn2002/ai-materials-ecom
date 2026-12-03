@@ -17,26 +17,26 @@ import {
 import { Button, TableScroll } from '../../../../components/kit';
 import {
   appCoverageText,
-  PACK_APPS,
   PACK_CSV_HEADER,
   type AppsCoverage,
+  type PackApp,
 } from '../../../../lib/languages';
 import { errorText } from '../../../../lib/messages';
 import { packFileStep, type PackFormState } from './actions';
 
 const PROBLEMS = 'Problems in the file, by key';
 
-function Coverage({ coverage }: { coverage: AppsCoverage }) {
+function Coverage({ coverage, apps }: { coverage: AppsCoverage; apps: readonly PackApp[] }) {
   return (
     <ul className="flex list-disc flex-col gap-1 ps-5">
-      {PACK_APPS.map((app) => (
+      {apps.map((app) => (
         <li key={app}>{appCoverageText(app, coverage[app])}</li>
       ))}
     </ul>
   );
 }
 
-function Result({ state }: { state: PackFormState }) {
+function Result({ state, apps }: { state: PackFormState; apps: readonly PackApp[] }) {
   const listed = state.problems.length + state.lines.length;
   return (
     <Alert tone={state.error ? 'danger' : 'success'} role="alert" className="w-full">
@@ -56,7 +56,7 @@ function Result({ state }: { state: PackFormState }) {
       {state.coverage && (
         <>
           <p className="mt-2">Coverage it would give:</p>
-          <Coverage coverage={state.coverage} />
+          <Coverage coverage={state.coverage} apps={apps} />
         </>
       )}
       {listed > 0 && (
@@ -104,12 +104,15 @@ export function PackForm({
   code,
   name,
   imports,
+  apps,
 }: {
   code: string;
   /** The language in words, for the form's heading. */
   name: string;
   /** The viewer may import (customise:manage); otherwise they only check. */
   imports: boolean;
+  /** The apps whose coverage is shown (`shownApps`). */
+  apps: readonly PackApp[];
 }) {
   const [state, action, pending] = useActionState<PackFormState | null, FormData>(
     packFileStep,
@@ -128,7 +131,7 @@ export function PackForm({
         Import a pack for {name}
       </h2>
       <input type="hidden" name="code" value={code} />
-      {state && <Result state={state} />}
+      {state && <Result state={state} apps={apps} />}
       <div className="flex w-full min-w-0 flex-col gap-1.5">
         <label htmlFor="pack-file" className={FIELD}>
           Pack file (.csv spreadsheet or .json pack)

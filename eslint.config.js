@@ -34,6 +34,8 @@ const ELEMENTS = [
     type: 'platform-server',
     pattern: 'packages/{db-kit,outbox,authz,http,testing,telemetry,ai}',
   },
+  // The company setup kit (FE-10): tooling run from the repository, never by an app or a service.
+  { type: 'tooling', pattern: 'packages/company-kit' },
 ];
 
 const to = (...types) => ({ to: { element: { types: { anyOf: types } } } });
@@ -69,6 +71,7 @@ const POLICIES = [
     from: { element: { type: 'platform-server' } },
     allow: to('platform-shared', 'platform-server'),
   },
+  { from: { element: { type: 'tooling' } }, allow: to('brand-config', 'platform-shared') },
 ];
 
 // ADR-0025 D1: Tailwind's palette is off and colour comes only from the tokens' roles. A literal

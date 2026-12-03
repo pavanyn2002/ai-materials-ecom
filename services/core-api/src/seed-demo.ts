@@ -1,14 +1,15 @@
 // `pnpm seed:demo` (docs/design/adaptability.md §10.4, R3-39; on staging the image's one-off
 // task `node dist/seed-demo.js`): staging's synthetic data. Refuses production
 // (seed-demo-data.ts). Every step is idempotent, so a rerun changes nothing:
-// - the starting catalogue and freight's GST rate (as `seed:catalogue`), the test cities with fake
-//   GSTINs (as `seed:cities`), today's stage templates as items (as `seed:stages`) and approval
-//   policies as drafts (as `seed:approvals`);
+// - the starting catalogue and freight's GST rate (as `seed:catalogue`, with Materials), the test
+//   cities with fake GSTINs (as `seed:cities`), today's stage templates as items (as `seed:stages`,
+//   with Projects) and approval policies as drafts (as `seed:approvals`): the edition's own data
+//   only (`PLATFORM_EDITION`, editions.md §2.2);
 // - demo CRM leads made from DEMO_SEED, with emails at demo.example and phone numbers from
 //   DEMO_PHONE_BLOCK only (D44: a block the company holds); without a block, none.
 // Configuration itself comes from production by `pnpm config:refresh`, never from here.
 import { createServiceDb } from '@platform/db-kit';
-import { systemClock } from '@platform/kernel';
+import { parseEdition, systemClock } from '@platform/kernel';
 import { z } from 'zod';
 import {
   APPROVAL_POLICY,
@@ -29,6 +30,7 @@ import {
   DEMO_LEADS,
   DEMO_SEED,
   demoLeads,
+  demoSeedParts,
   demoSeedRefusal,
   MAX_DEMO_LEADS,
   PHONE_BLOCK,
@@ -61,6 +63,7 @@ const db = service.db;
 const settings = createCoreSettings({ db, clock });
 const customise = createCoreCustomise({ db, clock, settings });
 const system = { userId: 'system' };
+const parts = demoSeedParts(parseEdition(process.env.PLATFORM_EDITION));
 try {
   await settings.start();
   await customise.start();
@@ -77,16 +80,20 @@ try {
       activeTrade: async () => true,
     },
   });
-  const categories = await seedCatalogue(catalogue, system);
-  const taxRates = await seedTaxRates(
-    createPricingService({ db, clock, settings }),
-    [{ code: settings.at(FREIGHT_SAC), rateBps: 1800 }],
-    system,
-    clock.now(),
-  );
+  const categories = parts.shop ? await seedCatalogue(catalogue, system) : 0;
+  const taxRates = parts.shop
+    ? await seedTaxRates(
+        createPricingService({ db, clock, settings }),
+        [{ code: settings.at(FREIGHT_SAC), rateBps: 1800 }],
+        system,
+        clock.now(),
+      )
+    : 0;
   const cities = await seedTestCities(db, clock.now());
-  // Stage templates are Projects': none where Projects is cut (editions.md §4.2).
-  const stageTemplates = (await PROJECTS.builder?.seedStageTemplates(customise)) ?? 0;
+  // Stage templates are Projects': none without it, or where it is cut (editions.md §4.2).
+  const stageTemplates = parts.stageTemplates
+    ? ((await PROJECTS.builder?.seedStageTemplates(customise)) ?? 0)
+    : 0;
   const approvalPolicies = await seedApprovalPolicies(
     customise,
     APPROVAL_POLICY as ItemKind,

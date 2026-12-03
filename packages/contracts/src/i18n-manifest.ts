@@ -9,7 +9,6 @@
 // wrong script is refused at import, and coverage says what is translated. Pure; core-api checks
 // packs with it, the apps' tests hold the manifest equal to their catalogues.
 import { z } from 'zod';
-import { PRO_I18N_MANIFEST } from './i18n-manifests/pro';
 import { WEB_I18N_MANIFEST } from './i18n-manifests/web';
 import {
   DEFAULT_LOCALE,
@@ -66,10 +65,14 @@ export interface AppManifest {
   namespaces: Record<string, ManifestNamespace>;
 }
 
-export type I18nManifest = Readonly<Record<I18nApp, AppManifest>>;
+/**
+ * The apps' manifests: the customer site's in every product, each other app's where the tree has
+ * the app (a Materials tree has no Pro, docs/design/editions.md §8, and no manifest of it).
+ */
+export type I18nManifest = Readonly<{ web: AppManifest } & Partial<Record<I18nApp, AppManifest>>>;
 
 /** This build's manifest. */
-export const I18N_MANIFEST: I18nManifest = { web: WEB_I18N_MANIFEST, pro: PRO_I18N_MANIFEST };
+export const I18N_MANIFEST: I18nManifest = { web: WEB_I18N_MANIFEST };
 
 /**
  * A short, stable fingerprint of a text (two 32-bit FNV-1a passes, 16 hex digits). Not a
@@ -289,10 +292,10 @@ const namespaceOf = (
   manifest: I18nManifest,
   app: I18nApp,
   namespace: string,
-): ManifestNamespace | undefined =>
-  Object.hasOwn(manifest[app].namespaces, namespace)
-    ? manifest[app].namespaces[namespace]
-    : undefined;
+): ManifestNamespace | undefined => {
+  const own = manifest[app];
+  return own && Object.hasOwn(own.namespaces, namespace) ? own.namespaces[namespace] : undefined;
+};
 
 /**
  * Everything wrong with a pack's messages against a manifest, each as `app.namespace.key: what`
@@ -363,7 +366,7 @@ export function packCoverage(
     let translated = 0;
     let total = 0;
     const namespaces: Record<string, NamespaceCoverage> = {};
-    for (const [namespace, { keys }] of Object.entries(manifest[app].namespaces)) {
+    for (const [namespace, { keys }] of Object.entries(manifest[app]?.namespaces ?? {})) {
       const own = pack.apps[app] ?? {};
       const messages = Object.hasOwn(own, namespace) ? (own[namespace] ?? {}) : {};
       const missing = Object.entries(keys)

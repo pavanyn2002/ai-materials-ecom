@@ -29,7 +29,7 @@ core-api is one deployable holding many domain modules (templates now; CRM, cata
 
 **Seeds.** `pnpm seed:templates` creates and publishes the eleven R0 platform message templates (OTP for sign-in, contact verification and step-up; invitation; new sign-in; hold held, released and refunded; payout settled and failed; reconciliation break). Existing keys are never overwritten. Every seed carries an example that the tests render.
 
-**Modules in this product.** core-api runs 33 modules here. Materials: ads, boards, commerce, listings, logistics, pos, rentals, rooms, sellerapi. Shared: ai, automations, breaches, cities, crm, customise, gst, languages, media, network, pricing, privacy, providers, reviews, scheduling, settings, statement, support, takedowns, templates. Shared with features per product: aftersales, catalogue, financing, growth. The other product's module folders keep only their table definitions, so every table stays in `core_api` (`docs/design/editions.md` E3). The structure above holds for every module.
+**Modules in this product.** core-api runs 33 modules here. Materials: ads, boards, commerce, listings, logistics, pos, rentals, rooms, sellerapi. Shared: ai, automations, breaches, cities, crm, customise, gst, languages, media, network, pricing, privacy, providers, reviews, scheduling, settings, statement, support, takedowns, templates. Shared with features per product: aftersales, catalogue, financing, growth. The modules of Projects, the platform's other product, were removed from this product; their folders keep only their table definitions, so every table stays in `core_api` (`docs/design/editions.md` E3). The structure above holds for every module.
 
 ## Consequences
 

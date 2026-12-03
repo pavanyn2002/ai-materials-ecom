@@ -33,6 +33,7 @@ import {
   reviewerFrom,
   revisionFrom,
   servedStatus,
+  shownApps,
   withStatus,
   type AppsCoverage,
   type PackBody,
@@ -200,6 +201,23 @@ describe('coverage', () => {
       },
     ]);
     expect(appCoverageText('web', apps.web)).toBe('Website 88.8% (24 of 27 keys)');
+    const withPro: AppsCoverage = {
+      ...apps,
+      pro: {
+        translated: 1,
+        total: 1,
+        percent: 100,
+        namespaces: { jobs: { translated: 1, total: 1, missing: [] } },
+      },
+    };
+    expect(coverageRows(withPro, ['web']).map((r) => r.app)).toEqual(['web', 'web']);
+  });
+
+  it('shows Pro only where the edition has the Pro app (FE-09)', () => {
+    expect(shownApps({ 'app.pro': true })).toEqual(['web', 'pro']);
+    expect(shownApps({ 'app.pro': false })).toEqual(['web']);
+    // A view without the part (an older core-api) hides nothing.
+    expect(shownApps({})).toEqual(['web', 'pro']);
   });
 });
 
@@ -355,6 +373,9 @@ describe('spreadsheets', () => {
     // Back in, the same translations: a spreadsheet round trip loses nothing.
     expect(appsFromCsv(csv)).toMatchObject({ ok: true, apps: pack.apps, translated: 2 });
     expect(packCsv(MANIFEST, null).split('\r\n')).toHaveLength(6);
+    // A tree without Pro (a Materials product) has no Pro manifest: no Pro rows.
+    expect(packCsv({ web: MANIFEST.web }, null)).not.toContain('pro,');
+    expect(packCsv({ web: MANIFEST.web }, null).split('\r\n')).toHaveLength(5);
   });
 
   it('builds a pack from a spreadsheet: the language’s facts, the templates in force, not reviewed', () => {

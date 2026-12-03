@@ -7,7 +7,6 @@ import type { AppPack } from './catalogue';
 
 export const CLIENT_NAMESPACES: readonly string[] = [
   'accountCommonWidgets',
-  'accountStages',
   'accountSupplierDocuments',
   'carePhotoPicker',
   'careWarrantyDocuments',
@@ -21,7 +20,6 @@ export const CLIENT_NAMESPACES: readonly string[] = [
   'libAccountBoqFile',
   'libAccountBoqs',
   'libAccountMaterials',
-  'libAccountQuoteComparison',
   'libAccountReferrals',
   'libAccountWarranties',
   'libShopBoardSkips',
@@ -42,11 +40,6 @@ export const CLIENT_NAMESPACES: readonly string[] = [
   'libVisualiser',
   'notices',
   'ordersPickupCode',
-  'projectsComparison',
-  'projectsCustomFields',
-  'projectsInspectionFee',
-  'projectsNew',
-  'projectsPermits',
   'publicShowroom',
   'shopCompare',
   'shopFrame',

@@ -121,7 +121,7 @@ export default async function HomepageView({ searchParams }: { searchParams: Pro
         <main id="main">
           <HomeHero
             title={cmsTitle}
-            text={home?.heroText ?? t('heroText')}
+            text={home?.heroText ?? null}
             city={homeCity}
             facts={facts}
             hasProjects={hasProjects}

@@ -23,10 +23,11 @@ import {
   LANGUAGE_STATUS,
   languageMoves,
   languageName,
-  PACK_APPS,
   percentText,
   servedStatus,
+  shownApps,
 } from '../../../../lib/languages';
+import { edition } from '../../../../lib/server';
 import { mayEdit } from '../../../../lib/settings';
 import { requireSettingsReader } from '../data';
 import { Unavailable } from '../parts';
@@ -43,7 +44,10 @@ const PATH = '/settings/languages';
 export default async function Languages({ searchParams }: { searchParams: SearchParams }) {
   const staff = await requireSettingsReader();
   const query = await searchParams;
-  const setting = await languageSetting(staff.token);
+  const [setting, view] = await Promise.all([languageSetting(staff.token), edition()]);
+  const shown = shownApps(view.parts);
+  // A Materials deployment has no Pro app: the page speaks of the website alone.
+  const readIn = shown.includes('pro') ? 'the website and Pro are' : 'the website is';
   const { definition, entries, drafts } = setting;
   if (!definition) return <Unavailable title="Languages" />;
   const coverages = new Map(
@@ -62,7 +66,7 @@ export default async function Languages({ searchParams }: { searchParams: Search
     <Page>
       <OpsHead
         title="Languages"
-        lede="The languages the website and Pro are read in. Each change of the list is activated by a second person. A language added here is served as a draft until its translation pack is marked reviewed by the translator and in force; then it can go live."
+        lede={`The languages ${readIn} read in. Each change of the list is activated by a second person. A language added here is served as a draft until its translation pack is marked reviewed by the translator and in force; then it can go live.`}
       />
       <Flash notice={one(query.notice)} error={one(query.error) ?? setting.error} />
       <WaitingChanges
@@ -120,7 +124,7 @@ export default async function Languages({ searchParams }: { searchParams: Search
                           <span className={HINT}>The catalogues’ own text</span>
                         ) : coverage ? (
                           <div className="flex flex-col items-start gap-1">
-                            {PACK_APPS.map((app) => (
+                            {shown.map((app) => (
                               <span key={app} className="whitespace-nowrap">
                                 {APP_NAMES[app]} {percentText(coverage.apps[app].percent)}
                               </span>

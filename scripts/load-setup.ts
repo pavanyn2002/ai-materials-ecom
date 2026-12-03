@@ -1,17 +1,16 @@
 // `pnpm load:setup` (R1-52, R2-70, R3-11 and FG-30, docs/design/security-and-load.md §3, §10, §15
 // and §18): prepares the k6 load tests on the local stack after `pnpm smoke`. Signs in the actors the test plays (the smoke run's customer and
 // vendor, a pool of new customers, staff) and finds the ids their requests use, then writes
-// `.local/load/fixtures.json` for `pnpm load:run`. Sessions are reused while Identity knows them,
-// so a rerun spends no codes.
+// `.local/load/fixtures.json` for the k6 scripts. Sessions are reused while Identity knows them,
+// so a rerun spends no codes. Each product's fixtures (`scripts/editions/`) are made where the
+// edition has the product, as the smoke run's steps are (`smokeEdition`); the other's are null.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createCoreApiClient } from '../packages/contracts/src/clients/core-api/index';
 import { createIdentityClient } from '../packages/contracts/src/clients/identity/index';
-import { prepareProcurement } from './load-product-procurement';
-import { prepareWork } from './load-product-work';
+import { shopLoad, workLoad } from './editions/index';
+import type { LoadContext, LoadPart } from './load-kit';
 import { port, ROOT } from './local-env';
-import { prepareR2 } from './load-r2';
-import { prepareR3 } from './load-r3';
-import { check, sleep } from './smoke-kit';
+import { check, sleep, smokeEdition } from './smoke-kit';
 
 /** New customers the test signs in, beside the smoke run's: distinct sessions, distinct caches. */
 const CUSTOMERS = Number(process.env.LOAD_CUSTOMERS ?? 30);
@@ -26,6 +25,7 @@ const seed = JSON.parse(readFileSync(`${ROOT}/.local/seed.json`, 'utf8')) as {
   vendorOrgId: string;
   sellerOrgId: string;
 };
+const EDITION = smokeEdition(env['core-api']?.PLATFORM_EDITION);
 const IDENTITY = env.ops?.IDENTITY_URL ?? 'http://localhost:4001';
 const CORE_API = env.ops?.CORE_API_URL ?? 'http://localhost:4002';
 const PAYMENTS = env.ops?.PAYMENTS_URL ?? 'http://localhost:4004';
@@ -121,98 +121,56 @@ const customers: string[] = [];
 for (let n = 1; n <= CUSTOMERS; n += 1) {
   customers.push(await cachedSession(`load-${String(n).padStart(3, '0')}@example.com`));
 }
+const categories = await coreApi(vendor).GET('/v1/catalogue/categories');
 
-// What the smoke run left: the vendor's own projects as a customer, the org's work, its page.
-const asVendor = coreApi(vendor);
-const orgPath = { params: { path: { orgId: seed.vendorOrgId } } };
-const [projects, work, profile, packages, categories] = await Promise.all([
-  asVendor.GET('/v1/projects'),
-  asVendor.GET('/v1/orgs/{orgId}/projects', orgPath),
-  asVendor.GET('/v1/orgs/{orgId}/network/profile', orgPath),
-  asVendor.GET('/v1/packages', { params: { query: { city: 'bengaluru' } } }),
-  asVendor.GET('/v1/catalogue/categories'),
-]);
-check(projects.data?.projects.length, 'the smoke customer has no projects: run `pnpm smoke`');
-check(work.data, `vendor projects: ${JSON.stringify(work.error)}`);
-check(profile.data?.slug, 'the demo vendor has no public page');
-check(packages.data?.packages.length, 'no packages for bengaluru');
-// Visitors read the vendor's public page, which shows only once the vendor publishes it (V7).
-if (!profile.data.visible) {
-  const { slug, displayName, about, sinceYear } = profile.data;
-  const published = await asVendor.PUT('/v1/orgs/{orgId}/network/profile', {
-    ...orgPath,
-    body: { slug, displayName, about, sinceYear, published: true },
-  });
-  check(!published.error, `publishing the vendor's page: ${JSON.stringify(published.error)}`);
-}
+// Each product's fixtures where the edition has it (docs/design/editions.md §7): Projects' (Wave 1's
+// projects, packages and vendor page; FG-30's site work), Materials' (R2's and R3's hot paths;
+// FG-30's procurement).
+const context: LoadContext = {
+  identity,
+  coreApi,
+  session: cachedSession,
+  staff: coreApi(staff),
+  customers: customers.map((token) => coreApi(token)),
+  vendorToken: vendor,
+  vendorOrgId: seed.vendorOrgId,
+  sellerOrgId: seed.sellerOrgId,
+  payments: PAYMENTS,
+  mockSecret: env.payments?.MOCK_WEBHOOK_SECRET ?? '',
+  search: SEARCH,
+  web: WEB,
+  photoPath: `${ROOT}/.local/load/photo.png`,
+  categorySlugs: (categories.data?.categories ?? []).map((c) => c.slug),
+  projects: EDITION.projects,
+};
+mkdirSync(`${ROOT}/.local/load`, { recursive: true });
+const parts: LoadPart[] = [];
+if (EDITION.projects) parts.push(await workLoad(context));
+if (EDITION.materials) parts.push(await shopLoad(context));
 
 const fixtures = {
   identity: IDENTITY,
   coreApi: CORE_API,
   payments: PAYMENTS,
   vendorOrgId: seed.vendorOrgId,
-  vendorSlug: profile.data.slug,
+  vendorSlug: null,
   tokens: { vendor, staff, customers },
-  customerProjectIds: projects.data.projects.map((p) => p.id),
-  vendorProjects: work.data.projects.map((p) => ({ id: p.id, status: p.status })),
-  packages: packages.data.packages.map((p) => ({ slug: p.slug, minQuantity: p.minQuantity })),
-  categorySlugs: (categories.data?.categories ?? []).map((c) => c.slug),
+  customerProjectIds: [],
+  vendorProjects: [],
+  packages: [],
+  categorySlugs: context.categorySlugs,
+  r2: null,
+  r3: null,
+  ...Object.assign({}, ...parts.map((p) => p.fixtures)),
+  product: {
+    comms: COMMS,
+    procurement: null,
+    work: null,
+    ...Object.assign({}, ...parts.map((p) => p.product)),
+  },
 };
-mkdirSync(`${ROOT}/.local/load`, { recursive: true });
-// R2's hot paths (R2-70, scripts/load/r2.js): promotions, carts, POS tablets and a photo.
-const sellerToken = await cachedSession('seller@example.com');
-const r2 = await prepareR2({
-  search: SEARCH,
-  staff: coreApi(staff),
-  seller: coreApi(sellerToken),
-  sellerToken,
-  sellerOrgId: seed.sellerOrgId,
-  customers: customers.map((token) => coreApi(token)),
-  photoPath: `${ROOT}/.local/load/photo.png`,
-});
-// R3's hot paths (R3-11, scripts/load/r3.js): sponsored search and clicks, multi-city traffic.
-const r3 = await prepareR3({
-  web: WEB,
-  search: SEARCH,
-  staff: coreApi(staff),
-  seller: coreApi(sellerToken),
-  sellerToken,
-  sellerOrgId: seed.sellerOrgId,
-  offerId: r2.cart.offerId,
-  locationId: r2.pos.locationId,
-  categorySlugs: fixtures.categorySlugs,
-});
-// The procurement, TX and TP paths (FG-30, scripts/load/product.js): a trade business buying
-// for its site, and the demo vendor's contracted project with its site work.
-const procurement = await prepareProcurement({
-  identity,
-  coreApi,
-  session: cachedSession,
-  staff: coreApi(staff),
-  sellerToken,
-  sellerOrgId: seed.sellerOrgId,
-  tiles: r2.cart,
-  payments: PAYMENTS,
-  mockSecret: env.payments?.MOCK_WEBHOOK_SECRET ?? '',
-});
-const siteWork = await prepareWork({
-  identity,
-  coreApi,
-  session: cachedSession,
-  staff: coreApi(staff),
-  vendorToken: vendor,
-  vendorOrgId: seed.vendorOrgId,
-});
-const product = { comms: COMMS, procurement, work: siteWork };
-writeFileSync(
-  `${ROOT}/.local/load/fixtures.json`,
-  JSON.stringify({ ...fixtures, r2, r3, product }, null, 2),
-);
+writeFileSync(`${ROOT}/.local/load/fixtures.json`, JSON.stringify(fixtures, null, 2));
 process.stdout.write(
-  `load:setup: ${customers.length + 1} customers, ${fixtures.customerProjectIds.length} projects, ` +
-    `${fixtures.vendorProjects.length} vendor projects, ${fixtures.packages.length} packages; ` +
-    `R2: ${r2.pos.devices.length} POS tablets, coupon ${r2.coupon}; ` +
-    `R3: ads on "${r3.keyword}" and "${r3.probeKeyword}", ${r3.cities.length} cities; ` +
-    `product: business ${procurement.orgId} with ${procurement.purchaserTokens.length} purchasers, ` +
-    `purchase order ${procurement.purchaseOrderId}, project ${siteWork.projectId}\n`,
+  `load:setup (${EDITION.edition}): ${customers.length + 1} customers; ` +
+    `${parts.map((p) => p.summary).join('; ')}\n`,
 );

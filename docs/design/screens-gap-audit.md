@@ -4,10 +4,12 @@ Read-only audit of the repository at `main` (6f3f6447), 2026-11-25. Nothing in t
 repository was changed.
 
 **In this product.** The audit is a record of the whole platform on that day, before it was
-offered as two products, and its counts are of the whole platform. Rows on projects, quick jobs,
-packages, milestones, snags, financing of a project, design, scheduling in Pro, Pro's
-subscriptions and templates, enquiries and the other modules of the platform's other product,
-Projects, are not part of this product ([editions.md](editions.md) §2.2). The FS and FG tasks
+offered as two products. This copy keeps only the rows of this product and the shared base: the
+rows on projects, quick jobs, packages, milestones, snags, financing of a project, design,
+permits, the schedule, labour, the Pro app, Pro's subscriptions and templates, payment links,
+AMC, market rates and enquiries belonged to the platform's other product, Projects, which is not
+part of this product ([editions.md](editions.md) §2.2), and were removed. The counts below are of
+the rows kept; the method's totals are of the whole platform. The FS and FG tasks
 later built screens for the gaps; for this product's parts see
 [ops-order-operations.md](ops-order-operations.md),
 [ops-logistics-finance.md](ops-logistics-finance.md),
@@ -33,19 +35,20 @@ later built screens for the gaps; for this product's parts see
   `services/core-api/scripts/` are not apps: a route only they call counts as uncalled, except the
   configuration-package CLI, which is the designed interface (class a).
 
-## Counts (318 uncalled paths across the three services)
+## Counts (205 uncalled paths of this product across the three services)
+
+The whole platform had 318; the other 113 were Projects'.
 
 | Class | Paths | core-api | payments | identity |
 |---|---|---|---|---|
-| (a) machine API by design | 51 | 17 | 31 | 3 |
-| (b) called indirectly | 24 | 24 | 0 | 0 |
-| (c) a screen is missing (new findings) | 96 | 76 | 7 | 13 |
-| (d) unclear or superseded | 27 | 22 | 4 | 1 |
-| Known, already reopened (TD-17, TX-01..06) | 120 | 120 | 0 | 0 |
+| (a) machine API by design | 46 | 17 | 26 | 3 |
+| (b) called indirectly | 16 | 16 | 0 | 0 |
+| (c) a screen is missing (new findings) | 79 | 60 | 6 | 13 |
+| (d) unclear or superseded | 12 | 7 | 4 | 1 |
+| Known, already reopened (TD-17, TX-05, TX-06) | 52 | 52 | 0 | 0 |
 
-Known: TD-17 18 paths, TX-01 design 30, TX-02 permits 10, TX-03 schedule and engineering 10,
-TX-04 labour 18, TX-05 invoice discounting 7, TX-06 rentals 27. (TX-03's engineering records,
-`/projects/{id}/engineering`, belong to TX-03 and are counted there.)
+Known: TD-17 18 paths, TX-05 invoice discounting 7, TX-06 rentals 27. (TX-01 to TX-04, design,
+permits, the schedule and labour, were Projects'.)
 
 ## Class (c) by task, with a rough size for its screens
 
@@ -64,23 +67,16 @@ screen is left.
 | TD-27 (done) | rate-agreements.md | web | 1 | Propose a new version of an agreement | S | No |
 | TD-05 (done) | purchasing.md §8 | web | 1 | "Ask for approval" of an RFQ's chosen bids | S | No |
 | TD-01 / TD-04 (done) | purchasing.md | web | 1 | Edit or archive a business site (identity route) | S | No |
-| R0-05 (done) | identity.md | ops; web, pro, seller | 9 | Ops user detail, suspend, reactivate, sign out everywhere, disable staff, roles list; add or replace a phone/email with step-up | M | No |
-| R2-30 (done) | pro-team.md | pro, seller, web | 3 | Invitee's screen to see, accept or decline an invitation (e2e accepts via the API) | S | No |
-| R1-07 (done) | scheduling.md | web, pro, ops | 6 | Web "my bookings" and self-booked consultation; Pro delete time off; Ops edit calendar, hours, time off, list bookings, book for someone | M | No |
+| R0-05 (done) | identity.md | ops; web, seller | 9 | Ops user detail, suspend, reactivate, sign out everywhere, disable staff, roles list; add or replace a phone/email with step-up | M | No |
+| R2-30 (done) | pro-team.md | seller, web | 3 | Invitee's screen to see, accept or decline an invitation (e2e accepts via the API) | S | No |
+| R1-07 (done) | scheduling (a Projects note) | web, ops | 5 | Web "my bookings" and self-booked consultation; Ops edit calendar, hours, time off, list bookings, book for someone | M | No |
 | R1-09 / R1-48 (done) | logistics.md, marketplace-operations.md | ops | 9 | Shipment queue, create/book/cancel/poll, serviceability check, holidays, parcel defaults | M | Yes (logistics.md §10 "Screens that remain") |
-| R1-26 (done) | packages.md | ops, pro | 5 | Ops package edit, status, quote for a lead, quote read; Pro rate-card activate/archive | M | No |
-| R1-23 (done) | project-home.md | ops, web | 3 | Ops project home and site diary; web paging to older updates | M | No (note says Ops "use the APIs here") |
 | R1-12 (done) | offers.md | seller, ops | 3 | Seller offer-file sync; Ops offer movements and buy box | M | No |
-| R1-22 (done) | milestones.md | ops | 1 | A project's change requests on Ops' project page | S | No |
 | R1-05 (done) | catalogue.md | ops | 2 | Category activate/archive; anchor-seller range import (D16) | S | No |
 | R1-04 (done) | network.md | ops | 1 | Submit a party for review on its behalf | S | No |
-| R1-20 (done) | templates.md | pro | 2 | Unpublish a template; preview render | S | No |
-| R2-18 (done) | financing.md | ops | 1 | A project's financing applications and disbursals | S | Yes ("an Ops screen is left for later") |
-| R2-35 (done) | qc-snags-handover.md | ops | 1 | Free-form snag raise with photos | S | Yes |
 | R2-40 (done) | warranties.md | ops | 2 | Open and void a warranty | S | No |
 | R3-05 (done) | sponsored-placement.md | seller, ops | 3 | Seller opens/edits a campaign; Ops voids a disputed day, issues statements by hand | S | No |
 | R3-06 (done) | seller-promotions.md | seller, ops | 2 | Seller opens/edits a promotion; Ops ends a seller's promotion | S | No |
-| R3-07 (done) | pro-subscription.md | ops, pro | 3 | Mark a platform template advanced; Pro bulk invoicing; Finance's subscription reconciliation | S | No |
 | R3-15 (done) | adaptability.md §4.2 | ops | 1 | Add a levy rate (page says "Finance adds rates", no form) | S | No |
 | R3-16 / R3-17 (done) | adaptability.md §4.2–4.3 | ops | 2 | Levies and withholding-heads return inputs on the Finance tax page | S | No |
 | R3-18 (done) | adaptability.md §4.4 | ops | 4 | E-invoice (IRN) queue: list, detail, retry, cancel | M | Yes ("Ops has no page for the queue yet") |
@@ -88,12 +84,12 @@ screen is left.
 | R3-32 (done) | adaptability.md §8 | ops | 2 | Provider instances list and "test connection" | S | Yes (console screens not built) |
 | R3-38 (done) | adaptability.md §10 | ops | 1 | A configuration version's detail page | S | Yes ("Not yet ... the route is ready") |
 
-Rough total: 12 M and 20 S, about 25 to 40 agent-days. By app: Ops carries most of it (25 of the
-32 rows touch Ops); the web gaps cluster in TD-09/10/15 procurement and account settings.
+Rough total: 10 M and 15 S. By app: Ops carries most of it (19 of the 25 rows touch Ops); the
+web gaps cluster in TD-09/10/15 procurement and account settings.
 
 ## Tasks marked done whose user-facing part is missing
 
-All 32 rows above sit on tasks marked **done**. The ones where a person cannot complete the
+All 25 rows above sit on tasks marked **done**. The ones where a person cannot complete the
 task's main flow without the missing screen (not just a convenience) are:
 
 1. **TD-09** (P0): Ops cannot work an order exception at all (take, answer, resolve); only the
@@ -109,8 +105,7 @@ task's main flow without the missing screen (not just a convenience) are:
 8. **R0-05**: Ops cannot suspend a user or end their sessions; users cannot change their phone or email.
 9. **R1-09 / R1-48**: Ops has no shipment queue, holidays or parcel defaults.
 10. **R3-18**: Finance has no e-invoice queue, so a refused IRN cannot be retried or cancelled.
-11. **R1-26**: Ops cannot edit or retire a package once created.
-12. **R1-07**: Ops cannot edit a calendar's hours or time off.
+11. **R1-07**: Ops cannot edit a calendar's hours or time off.
 
 TD-05, TD-27 and TD-01/04 each miss one action (S) but their main flows work.
 
@@ -120,19 +115,17 @@ TD-05, TD-27 and TD-01/04 each miss one action (S) but their main flows work.
   operator CLI (`pnpm config:promote`, `config:diff`; `services/core-api/scripts/config-kit.ts`),
   as R3-36/R3-39 designed. adaptability.md also says "Not yet: Ops screens (the routes are ready)";
   if the owner wants non-technical staff to import packages, that is a further M on Ops.
-- (a) **Payments**: 31 paths are service-to-service, called by core-api through the generated
+- (a) **Payments**: 26 paths are service-to-service, called by core-api through the generated
   payments client (verified in `services/core-api/src`).
-- (b) Only Ops' custom-fields client builds paths dynamically, for its six record types.
-- (d) The two **enquiry** custom-field types (8 paths) are the nearest to (c): Ops' generic
-  custom-fields screen stops at six types, so staff cannot search or edit enquiries' and offerings'
-  custom fields except where the enquiry pages show them.
-- (d) `/v1/projects/{id}/contract`, `/milestones`, `/v1/orgs/{orgId}/projects`, market-rate
-  settings and vehicle bands are superseded (aggregate routes or the settings register) and are
-  candidates for removal rather than screens.
+- (b) Only Ops' custom-fields client builds paths dynamically, for its six record types. Four are
+  this product's or shared (CRM leads, materials orders, network parties, support tickets); the
+  other two, projects and quick jobs, were Projects'.
+- (d) Vehicle bands are superseded (folded into the settings register) and are a candidate for
+  removal rather than a screen.
 
 # Per-class tables
 
-## (a) Machine API by design (51)
+## (a) Machine API by design (46)
 
 | Service | Method | Path | Task | App | Why |
 |---|---|---|---|---|---|
@@ -177,18 +170,13 @@ TD-05, TD-27 and TD-01/04 each miss one action (S) but their main flows work.
 | payments | POST | `/v1/payment-intents/{intentId}/cancel` | various | - | service-to-service: called by core-api through the payments client (verified in services/core-api/src) |
 | payments | GET | `/v1/payment-intents/{intentId}/credits` | various | - | service-to-service: called by core-api through the payments client (verified in services/core-api/src) |
 | payments | POST | `/v1/payment-intents/{intentId}/supplier-credit/settle` | various | - | service-to-service: called by core-api through the payments client (verified in services/core-api/src) |
-| payments | POST,GET | `/v1/payment-links` | various | - | service-to-service: called by core-api through the payments client (verified in services/core-api/src) |
-| payments | GET | `/v1/payment-links/{linkId}` | various | - | service-to-service: called by core-api through the payments client (verified in services/core-api/src) |
 | payments | GET | `/v1/refunds/{refundId}` | various | - | service-to-service: called by core-api through the payments client (verified in services/core-api/src) |
 | payments | POST | `/v1/sub-merchants` | various | - | service-to-service: called by core-api through the payments client (verified in services/core-api/src) |
 | payments | GET | `/v1/sub-merchants/{partyRef}` | various | - | service-to-service: called by core-api through the payments client (verified in services/core-api/src) |
 | payments | POST | `/v1/sub-merchants/{partyRef}/outdated` | various | - | service-to-service: called by core-api through the payments client (verified in services/core-api/src) |
 | payments | POST | `/v1/sub-merchants/{partyRef}/replace` | various | - | service-to-service: called by core-api through the payments client (verified in services/core-api/src) |
-| payments | POST | `/v1/subscriptions` | various | - | service-to-service: called by core-api through the payments client (verified in services/core-api/src) |
-| payments | GET | `/v1/subscriptions/{subscriptionId}` | various | - | service-to-service: called by core-api through the payments client (verified in services/core-api/src) |
-| payments | POST | `/v1/subscriptions/{subscriptionId}/cancel` | various | - | service-to-service: called by core-api through the payments client (verified in services/core-api/src) |
 
-## (b) Called indirectly (24)
+## (b) Called indirectly (16)
 
 | Service | Method | Path | Task | App | Why |
 |---|---|---|---|---|---|
@@ -204,20 +192,12 @@ TD-05, TD-27 and TD-01/04 each miss one action (S) but their main flows work.
 | core-api | GET | `/admin/custom-fields/network_parties/{id}/history` | R3-25 | ops | apps/ops/src/app/(shell)/custom-fields/data.ts builds `/admin/custom-fields/${type}/…` for the six types in CUSTOM_RECORDS |
 | core-api | GET | `/admin/custom-fields/network_parties/definitions` | R3-25 | ops | apps/ops/src/app/(shell)/custom-fields/data.ts builds `/admin/custom-fields/${type}/…` for the six types in CUSTOM_RECORDS |
 | core-api | POST | `/admin/custom-fields/network_parties/search` | R3-25 | ops | apps/ops/src/app/(shell)/custom-fields/data.ts builds `/admin/custom-fields/${type}/…` for the six types in CUSTOM_RECORDS |
-| core-api | GET,PATCH | `/admin/custom-fields/projects/{id}` | R3-25 | ops | apps/ops/src/app/(shell)/custom-fields/data.ts builds `/admin/custom-fields/${type}/…` for the six types in CUSTOM_RECORDS |
-| core-api | GET | `/admin/custom-fields/projects/{id}/history` | R3-25 | ops | apps/ops/src/app/(shell)/custom-fields/data.ts builds `/admin/custom-fields/${type}/…` for the six types in CUSTOM_RECORDS |
-| core-api | GET | `/admin/custom-fields/projects/definitions` | R3-25 | ops | apps/ops/src/app/(shell)/custom-fields/data.ts builds `/admin/custom-fields/${type}/…` for the six types in CUSTOM_RECORDS |
-| core-api | POST | `/admin/custom-fields/projects/search` | R3-25 | ops | apps/ops/src/app/(shell)/custom-fields/data.ts builds `/admin/custom-fields/${type}/…` for the six types in CUSTOM_RECORDS |
-| core-api | GET,PATCH | `/admin/custom-fields/quick_jobs/{id}` | R3-25 | ops | apps/ops/src/app/(shell)/custom-fields/data.ts builds `/admin/custom-fields/${type}/…` for the six types in CUSTOM_RECORDS |
-| core-api | GET | `/admin/custom-fields/quick_jobs/{id}/history` | R3-25 | ops | apps/ops/src/app/(shell)/custom-fields/data.ts builds `/admin/custom-fields/${type}/…` for the six types in CUSTOM_RECORDS |
-| core-api | GET | `/admin/custom-fields/quick_jobs/definitions` | R3-25 | ops | apps/ops/src/app/(shell)/custom-fields/data.ts builds `/admin/custom-fields/${type}/…` for the six types in CUSTOM_RECORDS |
-| core-api | POST | `/admin/custom-fields/quick_jobs/search` | R3-25 | ops | apps/ops/src/app/(shell)/custom-fields/data.ts builds `/admin/custom-fields/${type}/…` for the six types in CUSTOM_RECORDS |
 | core-api | GET,PATCH | `/admin/custom-fields/support_tickets/{id}` | R3-25 | ops | apps/ops/src/app/(shell)/custom-fields/data.ts builds `/admin/custom-fields/${type}/…` for the six types in CUSTOM_RECORDS |
 | core-api | GET | `/admin/custom-fields/support_tickets/{id}/history` | R3-25 | ops | apps/ops/src/app/(shell)/custom-fields/data.ts builds `/admin/custom-fields/${type}/…` for the six types in CUSTOM_RECORDS |
 | core-api | GET | `/admin/custom-fields/support_tickets/definitions` | R3-25 | ops | apps/ops/src/app/(shell)/custom-fields/data.ts builds `/admin/custom-fields/${type}/…` for the six types in CUSTOM_RECORDS |
 | core-api | POST | `/admin/custom-fields/support_tickets/search` | R3-25 | ops | apps/ops/src/app/(shell)/custom-fields/data.ts builds `/admin/custom-fields/${type}/…` for the six types in CUSTOM_RECORDS |
 
-## (c) A screen is missing (96)
+## (c) A screen is missing (79)
 
 | Service | Method | Path | Task | App | Why |
 |---|---|---|---|---|---|
@@ -227,9 +207,9 @@ TD-05, TD-27 and TD-01/04 each miss one action (S) but their main flows work.
 | identity | POST | `/admin/users/{userId}/reactivate` | R0-05 | ops | user detail, suspend, reactivate, sign out everywhere; disable staff; list roles |
 | identity | POST | `/admin/users/{userId}/sessions/revoke-all` | R0-05 | ops | user detail, suspend, reactivate, sign out everywhere; disable staff; list roles |
 | identity | POST | `/admin/users/{userId}/suspend` | R0-05 | ops | user detail, suspend, reactivate, sign out everywhere; disable staff; list roles |
-| identity | POST | `/v1/me/identities` | R0-05 | web, pro, seller | add or replace a phone/email with step-up (identity.md §4.6); account security pages have sessions only |
-| identity | DELETE | `/v1/me/identities/{identityId}` | R0-05 | web, pro, seller | add or replace a phone/email with step-up (identity.md §4.6); account security pages have sessions only |
-| identity | POST | `/v1/me/identities/verify` | R0-05 | web, pro, seller | add or replace a phone/email with step-up (identity.md §4.6); account security pages have sessions only |
+| identity | POST | `/v1/me/identities` | R0-05 | web, seller | add or replace a phone/email with step-up (identity.md §4.6); account security pages have sessions only |
+| identity | DELETE | `/v1/me/identities/{identityId}` | R0-05 | web, seller | add or replace a phone/email with step-up (identity.md §4.6); account security pages have sessions only |
+| identity | POST | `/v1/me/identities/verify` | R0-05 | web, seller | add or replace a phone/email with step-up (identity.md §4.6); account security pages have sessions only |
 | core-api | POST | `/admin/network/parties/{orgId}/submit` | R1-04 | ops | Ops cannot submit a party for review on its behalf |
 | core-api | POST | `/admin/catalogue/categories/{id}/status` | R1-05 | ops | category activate/archive; anchor-seller range import (D16) is only used by scripts/smoke-materials.ts |
 | core-api | POST | `/admin/catalogue/import` | R1-05 | ops | category activate/archive; anchor-seller range import (D16) is only used by scripts/smoke-materials.ts |
@@ -237,7 +217,6 @@ TD-05, TD-27 and TD-01/04 each miss one action (S) but their main flows work.
 | core-api | PUT | `/admin/scheduling/resources/{id}` | R1-07 | ops | Ops lists calendars and slots but cannot edit a calendar, its hours or time off, list bookings or book for someone |
 | core-api | PUT | `/admin/scheduling/resources/{id}/hours` | R1-07 | ops | Ops lists calendars and slots but cannot edit a calendar, its hours or time off, list bookings or book for someone |
 | core-api | POST | `/admin/scheduling/resources/{id}/time-off` | R1-07 | ops | Ops lists calendars and slots but cannot edit a calendar, its hours or time off, list bookings or book for someone |
-| core-api | DELETE | `/v1/orgs/{orgId}/scheduling/time-off/{timeOffId}` | R1-07 | pro | Pro adds time off but cannot delete it |
 | core-api | POST,GET | `/v1/scheduling/bookings` | R1-07 | web | no 'my bookings' list and no self-booked consultation (bookings are reached only from a project or a message link) |
 | core-api | GET | `/admin/logistics/holidays` | R1-09, R1-48 | ops | shipment queue, booking/cancel/poll, serviceability check, holidays and parcel defaults (logistics.md §10 'Screens that remain') |
 | core-api | PUT,DELETE | `/admin/logistics/holidays/{date}` | R1-09, R1-48 | ops | shipment queue, booking/cancel/poll, serviceability check, holidays and parcel defaults (logistics.md §10 'Screens that remain') |
@@ -251,22 +230,9 @@ TD-05, TD-27 and TD-01/04 each miss one action (S) but their main flows work.
 | core-api | GET | `/admin/commerce/buy-box` | R1-12 | ops | Ops cannot see an offer's stock movements or the buy box (the routes exist; no screen calls them) |
 | core-api | GET | `/admin/commerce/offers/{offerId}/movements` | R1-12 | ops | Ops cannot see an offer's stock movements or the buy box (the routes exist; no screen calls them) |
 | core-api | POST | `/v1/orgs/{orgId}/offers/sync` | R1-12 | seller | Seller Hub has no offer-file sync (Ops has one) |
-| core-api | POST | `/v1/orgs/{orgId}/templates/{templateId}/render` | R1-20 | pro | Pro's template editor has draft/publish/duplicate but no unpublish and no preview render |
-| core-api | POST | `/v1/orgs/{orgId}/templates/{templateId}/unpublish` | R1-20 | pro | Pro's template editor has draft/publish/duplicate but no unpublish and no preview render |
-| core-api | GET | `/admin/projects/{id}/changes` | R1-22 | ops | Ops cannot see a project's change requests (milestones.md M7: 'Ops reads them') |
-| core-api | GET | `/admin/projects/{id}/home` | R1-23 | ops | Ops project page shows no site diary / project home (project-home.md: 'Ops a project board ... use the APIs here') |
-| core-api | GET | `/admin/projects/{id}/updates` | R1-23 | ops | Ops project page shows no site diary / project home (project-home.md: 'Ops a project board ... use the APIs here') |
-| core-api | GET | `/v1/projects/{id}/updates` | R1-23 | web | customer cannot page back through older daily updates (home shows the latest only) |
-| core-api | GET | `/admin/catalogue/package-quotes/{id}` | R1-26 | ops | Ops lists and creates packages but cannot edit, change status, or quote a package for a lead |
-| core-api | PUT | `/admin/catalogue/packages/{id}` | R1-26 | ops | Ops lists and creates packages but cannot edit, change status, or quote a package for a lead |
-| core-api | POST | `/admin/catalogue/packages/{id}/quotes` | R1-26 | ops | Ops lists and creates packages but cannot edit, change status, or quote a package for a lead |
-| core-api | POST | `/admin/catalogue/packages/{id}/status` | R1-26 | ops | Ops lists and creates packages but cannot edit, change status, or quote a package for a lead |
-| core-api | POST | `/v1/orgs/{orgId}/rate-cards/{cardId}/status` | R1-26 | pro | Pro edits a rate card's rates but cannot activate or archive the card |
-| core-api | GET | `/admin/projects/{id}/financing` | R2-18 | ops | a project's financing applications and disbursals (financing.md: 'an Ops screen is left for later') |
-| identity | GET | `/v1/me/invitations` | R2-30 | pro, seller, web | invitee has no screen to see, accept or decline an invitation (e2e accepts through the API) |
-| identity | POST | `/v1/me/invitations/{membershipId}/accept` | R2-30 | pro, seller, web | invitee has no screen to see, accept or decline an invitation (e2e accepts through the API) |
-| identity | POST | `/v1/me/invitations/{membershipId}/decline` | R2-30 | pro, seller, web | invitee has no screen to see, accept or decline an invitation (e2e accepts through the API) |
-| core-api | POST | `/admin/projects/{id}/snags` | R2-35 | ops | free-form snag raise from the project page (qc-snags-handover.md says not offered yet) |
+| identity | GET | `/v1/me/invitations` | R2-30 | seller, web | invitee has no screen to see, accept or decline an invitation (e2e accepts through the API) |
+| identity | POST | `/v1/me/invitations/{membershipId}/accept` | R2-30 | seller, web | invitee has no screen to see, accept or decline an invitation (e2e accepts through the API) |
+| identity | POST | `/v1/me/invitations/{membershipId}/decline` | R2-30 | seller, web | invitee has no screen to see, accept or decline an invitation (e2e accepts through the API) |
 | core-api | GET | `/admin/warranties/{id}` | R2-40 | ops | Ops lists warranties but cannot open or void one (W5) |
 | core-api | POST | `/admin/warranties/{id}/void` | R2-40 | ops | Ops lists warranties but cannot open or void one (W5) |
 | core-api | POST | `/admin/ads/campaigns/{id}/days/{day}/void` | R3-05 | ops | Ops cannot void a disputed day's clicks or issue the monthly statements by hand (the job does) |
@@ -274,9 +240,6 @@ TD-05, TD-27 and TD-01/04 each miss one action (S) but their main flows work.
 | core-api | GET,PUT | `/v1/orgs/{orgId}/ads/campaigns/{id}` | R3-05 | seller | Seller Hub lists campaigns and changes status but cannot open or edit one |
 | core-api | POST | `/admin/pricing/seller-promotions/{id}/end` | R3-06 | ops | Ops cannot end a seller's promotion (S8) |
 | core-api | GET,PUT | `/v1/orgs/{orgId}/promotions/{id}` | R3-06 | seller | Seller Hub lists promotions and changes status but cannot open or edit one |
-| core-api | POST | `/v1/orgs/{orgId}/toolkit/invoices/bulk` | R3-07 | pro | bulk invoicing of accepted quotes (a paid-plan feature) has no button |
-| core-api | PUT | `/v1/platform/templates/{templateId}/advanced` | R3-07 | ops | Ops template page cannot mark a template advanced (plan-locked) |
-| payments | GET | `/v1/subscriptions/reconciliation` | R3-07 | ops | Finance's monthly Pro-subscription reconciliation has no page |
 | core-api | POST | `/admin/pricing/levy-rates` | R3-15 | ops | Ops pricing page lists levy rates ("Finance adds rates") but has no add form |
 | payments | GET | `/v1/tax/levies` | R3-16, R3-17 | ops | Finance tax page offers GSTR-8, TDS 194-O and labour levies; the levies and withholding-heads return inputs have no tab |
 | payments | GET | `/v1/tax/withholdings` | R3-16, R3-17 | ops | Finance tax page offers GSTR-8, TDS 194-O and labour levies; the levies and withholding-heads return inputs have no tab |
@@ -318,7 +281,7 @@ TD-05, TD-27 and TD-01/04 each miss one action (S) but their main flows work.
 | core-api | POST | `/admin/shared-trips/{id}/sequence` | TD-24 | ops | shared trips list, detail, re-sequence (shared-transport.md: 'Ops: none yet') |
 | core-api | POST | `/v1/orgs/{orgId}/rate-agreements/{agreementId}/versions` | TD-27 | web | buyer cannot propose a new version of an agreement |
 
-## (d) Unclear, or superseded by another route (27)
+## (d) Unclear, or superseded by another route (12)
 
 | Service | Method | Path | Task | App | Why |
 |---|---|---|---|---|---|
@@ -328,29 +291,14 @@ TD-05, TD-27 and TD-01/04 each miss one action (S) but their main flows work.
 | payments | GET | `/v1/ledger/journal-entries/{entryId}` | R0-06 | ops | generic Finance reads; Ops uses ledger export, manual entries and the runs list; customer summary superseded by core-api statement |
 | payments | GET | `/v1/reconciliation/runs/{runId}` | R0-06 | ops | generic Finance reads; Ops uses ledger export, manual entries and the runs list; customer summary superseded by core-api statement |
 | core-api | GET | `/v1/orgs/{orgId}/price-list` | R1-11 | seller | a seller's own anchor price list (Ops loads it, D16); Seller Hub works offers instead |
-| core-api | GET | `/v1/projects/{id}/contract` | R1-21, R1-22 | web | superseded: web reads them through /v1/projects/{id}/home and /versions |
-| core-api | GET | `/v1/projects/{id}/milestones` | R1-21, R1-22 | web | superseded: web reads them through /v1/projects/{id}/home and /versions |
-| core-api | GET | `/admin/milestones/issues` | R1-22 | ops | Ops reaches disputes through the projects board; a cross-project issue list is unused |
-| core-api | GET | `/v1/orgs/{orgId}/projects` | R1-24 | pro | superseded: Pro lists work through /v1/orgs/{orgId}/projects/work |
-| core-api | GET | `/v1/orgs/{orgId}/rate-cards/resolve` | R1-26 | pro | which rate applies; Ops uses the admin twin, Pro has no preview |
 | core-api | GET | `/admin/checkouts/{id}` | R1-48 | ops | Ops works seller orders; a checkout-level view is unused |
-| core-api | PUT | `/admin/pricing/market-rates/settings` | R2-29 | ops | superseded: folded into the settings register (configuration.md R2-74); edited in the Settings console |
-| core-api | GET | `/admin/amc/subscriptions/{id}` | R2-42 | ops | Ops list and cancel exist; detail read unused |
 | core-api | GET,PUT | `/admin/logistics/vehicle-bands` | R2-55 | ops | superseded: folded into the settings register (R2-74); pickup-otp.md still says "no Ops screen yet" |
 | core-api | GET | `/v1/cities/{slug}` | R3-01 | web | apps read /v1/cities (list); single-city read unused |
 | core-api | GET | `/admin/customise/items/{id}` | R3-13 | ops | Ops uses the items list and key history instead |
-| core-api | GET,PATCH | `/admin/custom-fields/enquiries/{id}` | R3-25 | ops? | not in Ops' CUSTOM_RECORDS list; enquiries carry their own custom values on /admin/enquiries routes, so staff cannot search or edit these two types generically |
-| core-api | GET | `/admin/custom-fields/enquiries/{id}/history` | R3-25 | ops? | not in Ops' CUSTOM_RECORDS list; enquiries carry their own custom values on /admin/enquiries routes, so staff cannot search or edit these two types generically |
-| core-api | GET | `/admin/custom-fields/enquiries/definitions` | R3-25 | ops? | not in Ops' CUSTOM_RECORDS list; enquiries carry their own custom values on /admin/enquiries routes, so staff cannot search or edit these two types generically |
-| core-api | POST | `/admin/custom-fields/enquiries/search` | R3-25 | ops? | not in Ops' CUSTOM_RECORDS list; enquiries carry their own custom values on /admin/enquiries routes, so staff cannot search or edit these two types generically |
-| core-api | GET,PATCH | `/admin/custom-fields/enquiry_offerings/{id}` | R3-25 | ops? | not in Ops' CUSTOM_RECORDS list; enquiries carry their own custom values on /admin/enquiries routes, so staff cannot search or edit these two types generically |
-| core-api | GET | `/admin/custom-fields/enquiry_offerings/{id}/history` | R3-25 | ops? | not in Ops' CUSTOM_RECORDS list; enquiries carry their own custom values on /admin/enquiries routes, so staff cannot search or edit these two types generically |
-| core-api | GET | `/admin/custom-fields/enquiry_offerings/definitions` | R3-25 | ops? | not in Ops' CUSTOM_RECORDS list; enquiries carry their own custom values on /admin/enquiries routes, so staff cannot search or edit these two types generically |
-| core-api | POST | `/admin/custom-fields/enquiry_offerings/search` | R3-25 | ops? | not in Ops' CUSTOM_RECORDS list; enquiries carry their own custom values on /admin/enquiries routes, so staff cannot search or edit these two types generically |
 | core-api | GET | `/v1/orgs/{orgId}/receipts` | TD-10 | web | cross-order receipts list for a business; receiving is shown per order |
 | core-api | GET | `/v1/orgs/{orgId}/rate-agreements/{agreementId}/call-offs/{callOffId}` | TD-27 | web | agreement page lists call-offs and acts on them; detail read unused |
 
-## Known and already reopened (TD-17, TX-01..06): listed only (120)
+## Known and already reopened (TD-17, TX-05, TX-06): listed only (52)
 
 | Service | Method | Path | Task | App | Why |
 |---|---|---|---|---|---|
@@ -372,105 +320,37 @@ TD-05, TD-27 and TD-01/04 each miss one action (S) but their main flows work.
 | core-api | POST | `/v1/orgs/{orgId}/supplier-credit/{accountId}/over-limit` | TD-17 | web, seller, ops | supplier credit (known) |
 | core-api | POST | `/v1/orgs/{orgId}/supplier-credit/{accountId}/over-limit/{id}/withdraw` | TD-17 | web, seller, ops | supplier credit (known) |
 | core-api | POST | `/v1/orgs/{orgId}/supplier-credit/{accountId}/payments/{paymentId}/flag` | TD-17 | web, seller, ops | supplier credit (known) |
-| core-api | GET | `/v1/design/designers` | TX-01 | web, pro | design and architecture (known) |
-| core-api | GET | `/v1/design/designers/{orgId}` | TX-01 | web, pro | design and architecture (known) |
-| core-api | POST,GET | `/v1/design/engagements` | TX-01 | web, pro | design and architecture (known) |
-| core-api | GET | `/v1/design/engagements/{id}` | TX-01 | web, pro | design and architecture (known) |
-| core-api | POST | `/v1/design/engagements/{id}/accept` | TX-01 | web, pro | design and architecture (known) |
-| core-api | PUT | `/v1/design/engagements/{id}/brief` | TX-01 | web, pro | design and architecture (known) |
-| core-api | POST | `/v1/design/engagements/{id}/cancel` | TX-01 | web, pro | design and architecture (known) |
-| core-api | POST | `/v1/design/engagements/{id}/complete` | TX-01 | web, pro | design and architecture (known) |
-| core-api | POST | `/v1/design/engagements/{id}/handoffs` | TX-01 | web, pro | design and architecture (known) |
-| core-api | POST | `/v1/design/versions/{versionId}/approve` | TX-01 | web, pro | design and architecture (known) |
-| core-api | GET | `/v1/design/versions/{versionId}/files/{mediaId}` | TX-01 | web, pro | design and architecture (known) |
-| core-api | POST | `/v1/design/versions/{versionId}/request-changes` | TX-01 | web, pro | design and architecture (known) |
-| core-api | POST | `/v1/orgs/{orgId}/design/deliverables/{deliverableId}/versions` | TX-01 | web, pro | design and architecture (known) |
-| core-api | GET | `/v1/orgs/{orgId}/design/engagements` | TX-01 | web, pro | design and architecture (known) |
-| core-api | GET | `/v1/orgs/{orgId}/design/engagements/{id}` | TX-01 | web, pro | design and architecture (known) |
-| core-api | POST | `/v1/orgs/{orgId}/design/engagements/{id}/decline` | TX-01 | web, pro | design and architecture (known) |
-| core-api | POST | `/v1/orgs/{orgId}/design/engagements/{id}/deliverables` | TX-01 | web, pro | design and architecture (known) |
-| core-api | POST | `/v1/orgs/{orgId}/design/engagements/{id}/proposal` | TX-01 | web, pro | design and architecture (known) |
-| core-api | POST | `/v1/orgs/{orgId}/design/engagements/{id}/stop` | TX-01 | web, pro | design and architecture (known) |
-| core-api | POST | `/v1/orgs/{orgId}/design/fees/{feeId}/due` | TX-01 | web, pro | design and architecture (known) |
-| core-api | POST | `/v1/orgs/{orgId}/design/fees/{feeId}/paid` | TX-01 | web, pro | design and architecture (known) |
-| core-api | POST | `/v1/orgs/{orgId}/design/fees/{feeId}/waive` | TX-01 | web, pro | design and architecture (known) |
-| core-api | GET,POST | `/v1/orgs/{orgId}/design/portfolio` | TX-01 | web, pro | design and architecture (known) |
-| core-api | PUT,DELETE | `/v1/orgs/{orgId}/design/portfolio/{itemId}` | TX-01 | web, pro | design and architecture (known) |
-| core-api | GET,PUT | `/v1/orgs/{orgId}/design/profile` | TX-01 | web, pro | design and architecture (known) |
-| core-api | PUT | `/v1/orgs/{orgId}/design/versions/{versionId}` | TX-01 | web, pro | design and architecture (known) |
-| core-api | GET | `/v1/orgs/{orgId}/design/versions/{versionId}/files/{mediaId}` | TX-01 | web, pro | design and architecture (known) |
-| core-api | PUT | `/v1/orgs/{orgId}/design/versions/{versionId}/quantities` | TX-01 | web, pro | design and architecture (known) |
-| core-api | POST | `/v1/orgs/{orgId}/design/versions/{versionId}/quantities/publish` | TX-01 | web, pro | design and architecture (known) |
-| core-api | POST | `/v1/orgs/{orgId}/design/versions/{versionId}/submit` | TX-01 | web, pro | design and architecture (known) |
-| core-api | GET,POST | `/v1/orgs/{orgId}/projects/{id}/permits` | TX-02 | web, pro | permits (known) |
-| core-api | POST | `/v1/orgs/{orgId}/projects/{id}/permits/items` | TX-02 | web, pro | permits (known) |
-| core-api | PATCH | `/v1/orgs/{orgId}/projects/{id}/permits/items/{itemId}` | TX-02 | web, pro | permits (known) |
-| core-api | POST | `/v1/orgs/{orgId}/projects/{id}/permits/items/{itemId}/fees` | TX-02 | web, pro | permits (known) |
-| core-api | POST | `/v1/orgs/{orgId}/projects/{id}/permits/items/{itemId}/fees/{feeId}/void` | TX-02 | web, pro | permits (known) |
-| core-api | POST | `/v1/orgs/{orgId}/projects/{id}/permits/items/{itemId}/files` | TX-02 | web, pro | permits (known) |
-| core-api | DELETE | `/v1/orgs/{orgId}/projects/{id}/permits/items/{itemId}/files/{fileId}` | TX-02 | web, pro | permits (known) |
-| core-api | POST | `/v1/orgs/{orgId}/projects/{id}/permits/items/{itemId}/status` | TX-02 | web, pro | permits (known) |
-| core-api | GET | `/v1/projects/{id}/permits` | TX-02 | web, pro | permits (known) |
-| core-api | POST | `/v1/projects/{id}/permits/items/{itemId}/files` | TX-02 | web, pro | permits (known) |
-| core-api | GET,POST | `/v1/orgs/{orgId}/projects/{id}/engineering` | TX-03 | pro, web | schedule and engineering records (known) |
-| core-api | POST | `/v1/orgs/{orgId}/projects/{id}/engineering/{recordId}/reopen` | TX-03 | pro, web | schedule and engineering records (known) |
-| core-api | POST | `/v1/orgs/{orgId}/projects/{id}/engineering/{recordId}/result` | TX-03 | pro, web | schedule and engineering records (known) |
-| core-api | POST | `/v1/orgs/{orgId}/projects/{id}/engineering/{recordId}/sign-off` | TX-03 | pro, web | schedule and engineering records (known) |
-| core-api | POST | `/v1/orgs/{orgId}/projects/{id}/engineering/{recordId}/void` | TX-03 | pro, web | schedule and engineering records (known) |
-| core-api | GET,PUT | `/v1/orgs/{orgId}/projects/{id}/schedule` | TX-03 | pro, web | schedule and engineering records (known) |
-| core-api | POST | `/v1/orgs/{orgId}/projects/{id}/schedule/baseline` | TX-03 | pro, web | schedule and engineering records (known) |
-| core-api | GET | `/v1/orgs/{orgId}/projects/{id}/schedule/crew-plan` | TX-03 | pro, web | schedule and engineering records (known) |
-| core-api | POST | `/v1/orgs/{orgId}/projects/{id}/schedule/need-by` | TX-03 | pro, web | schedule and engineering records (known) |
-| core-api | PATCH | `/v1/orgs/{orgId}/projects/{id}/schedule/tasks/{taskId}/progress` | TX-03 | pro, web | schedule and engineering records (known) |
-| core-api | POST | `/v1/orgs/{orgId}/labour/hires/{hireId}/end` | TX-04 | pro | labour hiring (known) |
-| core-api | GET | `/v1/orgs/{orgId}/labour/market` | TX-04 | pro | labour hiring (known) |
-| core-api | GET,POST | `/v1/orgs/{orgId}/labour/needs` | TX-04 | pro | labour hiring (known) |
-| core-api | GET | `/v1/orgs/{orgId}/labour/needs/{needId}` | TX-04 | pro | labour hiring (known) |
-| core-api | POST | `/v1/orgs/{orgId}/labour/needs/{needId}/cancel` | TX-04 | pro | labour hiring (known) |
-| core-api | GET | `/v1/orgs/{orgId}/labour/needs/{needId}/candidates` | TX-04 | pro | labour hiring (known) |
-| core-api | POST | `/v1/orgs/{orgId}/labour/needs/{needId}/hires` | TX-04 | pro | labour hiring (known) |
-| core-api | GET | `/v1/orgs/{orgId}/labour/profiles` | TX-04 | pro | labour hiring (known) |
-| core-api | POST | `/v1/orgs/{orgId}/labour/profiles/{profileId}/archive` | TX-04 | pro | labour hiring (known) |
-| core-api | PUT | `/v1/orgs/{orgId}/labour/profiles/contractor` | TX-04 | pro | labour hiring (known) |
-| core-api | PUT | `/v1/orgs/{orgId}/labour/profiles/workers/{crewId}` | TX-04 | pro | labour hiring (known) |
-| core-api | GET | `/v1/orgs/{orgId}/labour/settings` | TX-04 | pro | labour hiring (known) |
-| core-api | GET,POST | `/v1/orgs/{orgId}/labour/wage-runs` | TX-04 | pro | labour hiring (known) |
-| core-api | GET | `/v1/orgs/{orgId}/labour/wage-runs/{runId}` | TX-04 | pro | labour hiring (known) |
-| core-api | POST | `/v1/orgs/{orgId}/labour/wage-runs/{runId}/approve` | TX-04 | pro | labour hiring (known) |
-| core-api | POST | `/v1/orgs/{orgId}/labour/wage-runs/{runId}/lines/{lineId}/paid` | TX-04 | pro | labour hiring (known) |
-| core-api | POST | `/v1/orgs/{orgId}/labour/wage-runs/{runId}/void` | TX-04 | pro | labour hiring (known) |
-| core-api | GET | `/v1/orgs/{orgId}/labour/wages/preview` | TX-04 | pro | labour hiring (known) |
-| core-api | GET | `/admin/orgs/{orgId}/invoice-discounting` | TX-05 | pro, seller, ops | invoice discounting (known) |
-| core-api | GET | `/v1/orgs/{orgId}/invoice-discounting` | TX-05 | pro, seller, ops | invoice discounting (known) |
-| core-api | POST | `/v1/orgs/{orgId}/invoice-discounting/consents/{consentId}/revoke` | TX-05 | pro, seller, ops | invoice discounting (known) |
-| core-api | POST | `/v1/orgs/{orgId}/invoice-discounting/requests` | TX-05 | pro, seller, ops | invoice discounting (known) |
-| core-api | GET | `/v1/orgs/{orgId}/invoice-discounting/requests/{requestId}` | TX-05 | pro, seller, ops | invoice discounting (known) |
-| core-api | POST | `/v1/orgs/{orgId}/invoice-discounting/requests/{requestId}/accept` | TX-05 | pro, seller, ops | invoice discounting (known) |
-| core-api | POST | `/v1/orgs/{orgId}/invoice-discounting/requests/{requestId}/withdraw` | TX-05 | pro, seller, ops | invoice discounting (known) |
-| core-api | GET | `/admin/rentals/bookings` | TX-06 | web, pro, ops | equipment rental (known) |
-| core-api | GET | `/admin/rentals/bookings/{id}` | TX-06 | web, pro, ops | equipment rental (known) |
-| core-api | GET | `/admin/rentals/disputes` | TX-06 | web, pro, ops | equipment rental (known) |
-| core-api | POST | `/admin/rentals/disputes/{id}/decide` | TX-06 | web, pro, ops | equipment rental (known) |
-| core-api | GET | `/v1/orgs/{orgId}/rentals/bookings` | TX-06 | web, pro, ops | equipment rental (known) |
-| core-api | GET | `/v1/orgs/{orgId}/rentals/bookings/{id}` | TX-06 | web, pro, ops | equipment rental (known) |
-| core-api | POST | `/v1/orgs/{orgId}/rentals/bookings/{id}/cancel` | TX-06 | web, pro, ops | equipment rental (known) |
-| core-api | POST | `/v1/orgs/{orgId}/rentals/bookings/{id}/confirm` | TX-06 | web, pro, ops | equipment rental (known) |
-| core-api | POST | `/v1/orgs/{orgId}/rentals/bookings/{id}/decline` | TX-06 | web, pro, ops | equipment rental (known) |
-| core-api | POST | `/v1/orgs/{orgId}/rentals/bookings/{id}/handover` | TX-06 | web, pro, ops | equipment rental (known) |
-| core-api | POST | `/v1/orgs/{orgId}/rentals/bookings/{id}/return` | TX-06 | web, pro, ops | equipment rental (known) |
-| core-api | POST | `/v1/orgs/{orgId}/rentals/bookings/{id}/settle` | TX-06 | web, pro, ops | equipment rental (known) |
-| core-api | GET,POST | `/v1/orgs/{orgId}/rentals/equipment` | TX-06 | web, pro, ops | equipment rental (known) |
-| core-api | PUT | `/v1/orgs/{orgId}/rentals/equipment/{id}` | TX-06 | web, pro, ops | equipment rental (known) |
-| core-api | GET,POST | `/v1/orgs/{orgId}/rentals/equipment/{id}/blocks` | TX-06 | web, pro, ops | equipment rental (known) |
-| core-api | DELETE | `/v1/orgs/{orgId}/rentals/equipment/{id}/blocks/{blockId}` | TX-06 | web, pro, ops | equipment rental (known) |
-| core-api | POST | `/v1/orgs/{orgId}/rentals/equipment/{id}/status` | TX-06 | web, pro, ops | equipment rental (known) |
-| core-api | GET | `/v1/rentals/bookings` | TX-06 | web, pro, ops | equipment rental (known) |
-| core-api | GET | `/v1/rentals/bookings/{id}` | TX-06 | web, pro, ops | equipment rental (known) |
-| core-api | POST | `/v1/rentals/bookings/{id}/accept-claim` | TX-06 | web, pro, ops | equipment rental (known) |
-| core-api | POST | `/v1/rentals/bookings/{id}/cancel` | TX-06 | web, pro, ops | equipment rental (known) |
-| core-api | POST | `/v1/rentals/bookings/{id}/dispute` | TX-06 | web, pro, ops | equipment rental (known) |
-| core-api | GET | `/v1/rentals/equipment` | TX-06 | web, pro, ops | equipment rental (known) |
-| core-api | GET | `/v1/rentals/equipment/{id}` | TX-06 | web, pro, ops | equipment rental (known) |
-| core-api | GET | `/v1/rentals/equipment/{id}/availability` | TX-06 | web, pro, ops | equipment rental (known) |
-| core-api | POST | `/v1/rentals/equipment/{id}/bookings` | TX-06 | web, pro, ops | equipment rental (known) |
-| core-api | POST | `/v1/rentals/equipment/{id}/quote` | TX-06 | web, pro, ops | equipment rental (known) |
+| core-api | GET | `/admin/orgs/{orgId}/invoice-discounting` | TX-05 | seller, ops | invoice discounting (known) |
+| core-api | GET | `/v1/orgs/{orgId}/invoice-discounting` | TX-05 | seller, ops | invoice discounting (known) |
+| core-api | POST | `/v1/orgs/{orgId}/invoice-discounting/consents/{consentId}/revoke` | TX-05 | seller, ops | invoice discounting (known) |
+| core-api | POST | `/v1/orgs/{orgId}/invoice-discounting/requests` | TX-05 | seller, ops | invoice discounting (known) |
+| core-api | GET | `/v1/orgs/{orgId}/invoice-discounting/requests/{requestId}` | TX-05 | seller, ops | invoice discounting (known) |
+| core-api | POST | `/v1/orgs/{orgId}/invoice-discounting/requests/{requestId}/accept` | TX-05 | seller, ops | invoice discounting (known) |
+| core-api | POST | `/v1/orgs/{orgId}/invoice-discounting/requests/{requestId}/withdraw` | TX-05 | seller, ops | invoice discounting (known) |
+| core-api | GET | `/admin/rentals/bookings` | TX-06 | web, seller, ops | equipment rental (known) |
+| core-api | GET | `/admin/rentals/bookings/{id}` | TX-06 | web, seller, ops | equipment rental (known) |
+| core-api | GET | `/admin/rentals/disputes` | TX-06 | web, seller, ops | equipment rental (known) |
+| core-api | POST | `/admin/rentals/disputes/{id}/decide` | TX-06 | web, seller, ops | equipment rental (known) |
+| core-api | GET | `/v1/orgs/{orgId}/rentals/bookings` | TX-06 | web, seller, ops | equipment rental (known) |
+| core-api | GET | `/v1/orgs/{orgId}/rentals/bookings/{id}` | TX-06 | web, seller, ops | equipment rental (known) |
+| core-api | POST | `/v1/orgs/{orgId}/rentals/bookings/{id}/cancel` | TX-06 | web, seller, ops | equipment rental (known) |
+| core-api | POST | `/v1/orgs/{orgId}/rentals/bookings/{id}/confirm` | TX-06 | web, seller, ops | equipment rental (known) |
+| core-api | POST | `/v1/orgs/{orgId}/rentals/bookings/{id}/decline` | TX-06 | web, seller, ops | equipment rental (known) |
+| core-api | POST | `/v1/orgs/{orgId}/rentals/bookings/{id}/handover` | TX-06 | web, seller, ops | equipment rental (known) |
+| core-api | POST | `/v1/orgs/{orgId}/rentals/bookings/{id}/return` | TX-06 | web, seller, ops | equipment rental (known) |
+| core-api | POST | `/v1/orgs/{orgId}/rentals/bookings/{id}/settle` | TX-06 | web, seller, ops | equipment rental (known) |
+| core-api | GET,POST | `/v1/orgs/{orgId}/rentals/equipment` | TX-06 | web, seller, ops | equipment rental (known) |
+| core-api | PUT | `/v1/orgs/{orgId}/rentals/equipment/{id}` | TX-06 | web, seller, ops | equipment rental (known) |
+| core-api | GET,POST | `/v1/orgs/{orgId}/rentals/equipment/{id}/blocks` | TX-06 | web, seller, ops | equipment rental (known) |
+| core-api | DELETE | `/v1/orgs/{orgId}/rentals/equipment/{id}/blocks/{blockId}` | TX-06 | web, seller, ops | equipment rental (known) |
+| core-api | POST | `/v1/orgs/{orgId}/rentals/equipment/{id}/status` | TX-06 | web, seller, ops | equipment rental (known) |
+| core-api | GET | `/v1/rentals/bookings` | TX-06 | web, seller, ops | equipment rental (known) |
+| core-api | GET | `/v1/rentals/bookings/{id}` | TX-06 | web, seller, ops | equipment rental (known) |
+| core-api | POST | `/v1/rentals/bookings/{id}/accept-claim` | TX-06 | web, seller, ops | equipment rental (known) |
+| core-api | POST | `/v1/rentals/bookings/{id}/cancel` | TX-06 | web, seller, ops | equipment rental (known) |
+| core-api | POST | `/v1/rentals/bookings/{id}/dispute` | TX-06 | web, seller, ops | equipment rental (known) |
+| core-api | GET | `/v1/rentals/equipment` | TX-06 | web, seller, ops | equipment rental (known) |
+| core-api | GET | `/v1/rentals/equipment/{id}` | TX-06 | web, seller, ops | equipment rental (known) |
+| core-api | GET | `/v1/rentals/equipment/{id}/availability` | TX-06 | web, seller, ops | equipment rental (known) |
+| core-api | POST | `/v1/rentals/equipment/{id}/bookings` | TX-06 | web, seller, ops | equipment rental (known) |
+| core-api | POST | `/v1/rentals/equipment/{id}/quote` | TX-06 | web, seller, ops | equipment rental (known) |

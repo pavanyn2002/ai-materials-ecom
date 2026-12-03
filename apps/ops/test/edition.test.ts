@@ -115,6 +115,15 @@ describe('the pages of each edition', () => {
     for (const m of MODULES) expect(opsPathOn(COMBINED, m.href)).toBe(true);
     expect(opsPathOn(COMBINED, '/projects/prj_1/materials')).toBe(true);
   });
+
+  it("refuses Projects' API routes without Projects, keeping the shared upload route", () => {
+    for (const path of ['/api/field/prj_1/inspection', '/api/quick-jobs/qjb_1/candidates']) {
+      expect(opsPathOn(MATERIALS, path)).toBe(false);
+      expect(opsPathOn(PROJECTS, path)).toBe(true);
+      expect(opsPathOn(COMBINED, path)).toBe(true);
+    }
+    for (const view of [MATERIALS, PROJECTS]) expect(opsPathOn(view, '/api/uploads')).toBe(true);
+  });
 });
 
 describe('search in each edition', () => {

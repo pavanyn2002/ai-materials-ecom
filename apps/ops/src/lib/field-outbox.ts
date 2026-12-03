@@ -96,16 +96,8 @@ export function isMine(report: QueuedReport, userId: string): report is OwnedRep
   return report.userId !== undefined && report.userId === userId;
 }
 
-/**
- * Why this session may not send a queued item, as Ops' routes check again: another staff member
- * wrote it. A request that names no one (a seller's proof photo) has nothing to compare.
- */
-export function ownerConflict(
-  queuedUserId: string | undefined,
-  sessionUserId: string,
-): 'USER_CHANGED' | null {
-  return queuedUserId !== undefined && queuedUserId !== sessionUserId ? 'USER_CHANGED' : null;
-}
+// Why this session may not send a queued item: shared with the upload route every product has.
+export { ownerConflict } from './queue-owner';
 
 export interface FieldStore {
   all(): Promise<QueuedReport[]>;

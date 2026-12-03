@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | v1.1, 2026-10-17: built (slices A to C); R1-52: the claim window runs from the customer's confirmation of delivery (SVC-5), a rejection takes two Ops members (SVC-8), claim photos go through web's upload route (APP-16) |
 | **Plan task** | R1-11 |
-| **Inputs** | R1 plan §1 (Wave 1 materials from anchor sellers), §4 (`commerce/`), §5.1 (state machines), §5.2 (price snapshots), §5.3, §5.9 (e-way bills, Rule 46), D6, D9, D14, D15, D16; PRD §5.2–§5.3 (buying, delivery, claims), §8 (seller orders and payouts); compliance note §5.3–§5.4 (TCS, TDS); `catalogue.md` (variants, HSN), `pricing.md` (goods lines, release breakdowns, Q3), `network.md` (eligibility, sellers), `projects.md` (contracted projects), `milestones.md` (holds, disputes, Q3 decided 2026-10-15), `quick-jobs.md` (the pattern reused here), `invoices-and-tax.md`, `payments-ledger.md` |
+| **Inputs** | R1 plan §1 (Wave 1 materials from anchor sellers), §4 (`commerce/`), §5.1 (state machines), §5.2 (price snapshots), §5.3, §5.9 (e-way bills, Rule 46), D6, D9, D14, D15, D16; PRD §5.2–§5.3 (buying, delivery, claims), §8 (seller orders and payouts); compliance note §5.3–§5.4 (TCS, TDS); `catalogue.md` (variants, HSN), `pricing.md` (goods lines, release breakdowns, Q3), `network.md` (eligibility, sellers), Projects' notes on contracted projects, milestones (holds, disputes, Q3 decided 2026-10-15) and quick jobs (the pattern reused here), which are not in this product, `invoices-and-tax.md`, `payments-ledger.md` |
 | **Deployable** | `services/core-api` module `commerce` (new), plus a column in `network`; goods tax invoices and credit notes in `services/payments`; notifications in `services/comms` |
 
 ---
@@ -14,8 +14,9 @@
 A project's materials order is a link between the two products of the platform (link L11 in
 [editions.md](editions.md) §5): the goods are Materials', the contracted project is Projects'.
 This product is Materials alone. Project lookups answer none, the project routes of §5 answer
-`FEATURE_OFF`, and Seller Hub hides its project orders section and page. The web, Pro and Ops
-pages for project materials (§10) are not part of this product.
+`FEATURE_OFF`, and Seller Hub hides its project orders section and page. The web and Ops pages
+for project materials (§10) are not part of this product, nor is the vendor's view of a project's
+materials list.
 
 The order core this note built stays: `materials_orders`, its lines, the
 seller's steps, claims, cancellation, the release and the goods invoices. The store's seller
@@ -150,8 +151,6 @@ Seller (org-scoped; new `org:orders:read` for members and `org:orders:manage` fo
 | `POST …/:id/confirm` (`promisedDate`) · `/decline` (`reason`) · `/invoice` · `/dispatch` (`ewayBillNumber`, `vehicleNumber`) · `/deliver` (`proofPhotoIds`, `receivedBy`) | §3 |
 | `GET /v1/orgs/:orgId/price-list?city=` | Its own price list |
 
-Contracted vendor (org-scoped, `org:projects:read` / `org:projects:manage`): `GET /v1/orgs/:orgId/projects/:projectId/materials`, and `POST`, `PUT`, `DELETE` on its lines, as the customer's.
-
 Ops (new `commerce:read` for ops, support, finance and admin; `commerce:manage` for ops and admin; `commerce:claims:resolve` for ops and admin, R1-52 SVC-8):
 
 | Route | Purpose |
@@ -226,16 +225,14 @@ Unit and property: the state machine; pricing (lines sum to totals, `amount = ta
 
 ## 10. Screens that remain
 
-- **Customer (web, `apps/web`, after R1-17):** the project's materials list with offers per seller; order preview and checkout; the order page (status, delivery date, proof photos, invoices) with the claim form; a materials tab on the project home (project-home.md Q4: delivered materials from orders).
+- **Customer (web, `apps/web`, after R1-17):** the project's materials list with offers per seller; order preview and checkout; the order page (status, delivery date, proof photos, invoices) with the claim form.
 - **Seller (Seller Hub, `apps/seller`, R1-30):** orders to confirm or decline, invoice and dispatch with the e-way bill number, delivery with photos, claims, the release breakdown; its price list.
 - **Ops (`apps/ops`, R1-41/R1-42):** price list upload per anchor seller; the materials order queue with the seller's steps on its behalf; claims to resolve; Finance's refunds of disputed holds.
-- **Pro (`apps/pro`, Projects only):** the contracted vendor's view and edits of the project's materials list.
 
 In this product only Ops' `/commerce/price-lists` remains of the screens below; the project pages are Projects'.
 
 **Built 2026-10-16** (all but Seller Hub, which stays R1-30, and Finance's refunds, R1-42):
 - **web:** `/account/projects/:id/materials` (the list with offers, the picker over `…/materials/offers`, one order per seller, the orders), `…/materials/order?seller=` (the priced preview, then placing and paying on the aggregator's page), `/account/materials-orders/:id` (next step, steps to the site, goods and GST, dates, invoices and delivery photos, cancel before the invoice, "Everything arrived: confirm delivery" while the window is open and nothing is confirmed (SVC-5), a damage claim with photos until `claimBy`: since R1-52 APP-16 each photo is uploaded as it is picked through web's `/api/uploads`, which web's server sends on to Media as a `site_photo` (the CSP keeps the browser on its own origin; media.md §4), and the claim's server action carries media ids only). A link from the project home once there is a contract. Playwright: `apps/web/e2e/materials.spec.ts`.
-- **Pro (Projects only):** `/projects/:id/materials` for the contracted vendor (owners edit; members read), online only.
 - **Ops:** `/queues/materials-orders` (views by state; a claim whose rejection waits for a second person says so) and its order page with the seller's steps and claim resolution (R1-52: accept, or ask to reject; another Ops member sees the request with Approve and Decline, the asker sees it waiting and may withdraw it; the delivery card and timeline show whether the customer confirmed receipt and when claims close), `/commerce/price-lists` (one item or a CSV of up to 500, rupees to paise as strings), `/projects` and `/projects/:id/materials`, staff proof-photo uploads.
 - **Gaps found while building:** no admin route resolves a SKU to a variant id and the price-list read returns variant ids only, so Ops' CSV takes variant ids (R1-12's offers file sync takes SKUs and location codes: `offers.md` §4); Ops' order view shows invoice numbers but no PDF links (the ops role lacks `payments:invoice:read`); `GET /admin/materials-orders` has no project filter; Terraform gives Ops no `CORE_API_URL` (**owner**).
 

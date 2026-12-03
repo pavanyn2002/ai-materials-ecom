@@ -15,10 +15,13 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import type { ItemRef } from '../customise';
-import type { GstPayer, QuickJobStatus } from './quick-job-rules';
+import type { QuickJobStatus } from '@platform/contracts/statuses';
 
 const ts = (name: string) => timestamp(name, { withTimezone: true });
 const paise = (name: string) => bigint(name, { mode: 'bigint' });
+
+/** Who carries the job's GST (Q5): the registered vendor, or the platform under s.9(5). */
+export type GstPayer = 'vendor' | 'platform';
 
 export const quickJobs = pgTable(
   'quick_jobs',

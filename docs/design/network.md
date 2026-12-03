@@ -149,7 +149,7 @@ The **mock** is deterministic:
 
 `VERIFICATION_PROVIDER=mock` is refused in production; staging may use it (ADR-0021). Production therefore waits for a real adapter, as D17 requires.
 
-**Trades** (`TRADES`, code): each trade is marked `houseKeeping` when it falls within the 9(5) entry as compliance §5.3 reads it. Those trades are plumbing, electrical, carpentry, painting, tiling, false ceiling, waterproofing, fitting and fixing, appliance repair and cleaning. Civil work, interiors, fabrication and pest control are not. Catalogue services (R1-05) refer to these codes.
+**Trades** (`TRADES`, code): each trade is marked `houseKeeping` when it falls within the 9(5) entry as compliance §5.3 reads it. Those trades are plumbing, electrical, carpentry, painting, tiling, false ceiling, waterproofing, fitting and fixing, appliance repair and cleaning. Civil work, interiors, fabrication and pest control are not.
 
 **Payments** (slice B): `POST /v1/sub-merchants` and `GET /v1/sub-merchants/:partyRef`, and since R1-52 `POST /v1/sub-merchants/:partyRef/outdated` and `.../replace`, through a `PayoutGateway` (the payments client in `server.ts`, a fake in tests). All four take `payments:submerchant:create` or `:read`, which core-api's client holds.
 
@@ -192,7 +192,7 @@ The target is at least 90% branches on the module's rules.
 
 | # | Question | Default being built |
 |---|---|---|
-| Q1 | Who is background-checked? | **The owner, who must be a person able to consent.** Supervisors and crew come with team management (R2) |
+| Q1 | Who is background-checked? | **The owner, who must be a person able to consent** |
 | Q2 | Are sellers background-checked? | **No.** They do not enter homes; their delivery partners are the logistics provider's responsibility |
 | Q3 | When is the payout account opened? | **After verification**, so rejected applicants' bank details never reach the aggregator |
 | Q4 | Re-check interval | **Yearly** (D17), started by the owner within 30 days of expiry; Ops sees upcoming expiries |

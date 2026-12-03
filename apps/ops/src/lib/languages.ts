@@ -26,6 +26,13 @@ import { csvCell } from './csv';
 export const PACK_APPS = ['web', 'pro'] as const;
 export type PackApp = (typeof PACK_APPS)[number];
 
+/**
+ * The apps the screens show, in `PACK_APPS` order: Pro only where the edition has the Pro app
+ * (its part `app.pro`), so a Materials deployment speaks of the website alone (FE-09).
+ */
+export const shownApps = (parts: Readonly<Partial<Record<string, boolean>>>): PackApp[] =>
+  PACK_APPS.filter((app) => app !== 'pro' || parts['app.pro'] !== false);
+
 export interface NamespaceCoverage {
   translated: number;
   total: number;
@@ -279,8 +286,11 @@ export interface CoverageRow extends NamespaceCoverage {
 }
 
 /** Each app's namespaces, least covered first within an app, so the gaps lead. */
-export function coverageRows(apps: AppsCoverage): CoverageRow[] {
-  return PACK_APPS.flatMap((app) =>
+export function coverageRows(
+  apps: AppsCoverage,
+  shown: readonly PackApp[] = PACK_APPS,
+): CoverageRow[] {
+  return shown.flatMap((app) =>
     Object.entries(apps[app].namespaces)
       .map(([namespace, c]) => ({
         app,
@@ -562,8 +572,8 @@ export function packCsv(manifest: I18nManifest, pack: PackBody | null): string {
   const lines = [PACK_CSV_HEADER.map((c) => csvCell(c)).join(',')];
   for (const app of PACK_APPS) {
     const own = pack?.apps?.[app] ?? {};
-    const { namespaces } = manifest[app];
-    for (const [namespace, { keys }] of Object.entries(namespaces)) {
+    // An app the tree does not have (Pro in a Materials tree) has no manifest and no keys.
+    for (const [namespace, { keys }] of Object.entries(manifest[app]?.namespaces ?? {})) {
       const messages = Object.hasOwn(own, namespace) ? (own[namespace] ?? {}) : {};
       for (const [key, entry] of Object.entries(keys)) {
         const translation = Object.hasOwn(messages, key) ? messages[key] : undefined;

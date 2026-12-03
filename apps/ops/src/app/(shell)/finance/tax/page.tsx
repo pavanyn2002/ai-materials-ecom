@@ -1,5 +1,6 @@
 // Tax returns: the inputs to GSTR-8 (by state), the quarterly TDS statement and the labour levies,
-// each reconciled with the ledger and downloadable as CSV.
+// each reconciled with the ledger and downloadable as CSV. The labour levies fall on Projects' work
+// payouts (labour, editions.md §2.2): without Projects they are neither read nor shown.
 // In the admin's look (TF-UI-40): one card per return, its period in a form at its top, its
 // tables bordered inside the card.
 import type { Metadata } from 'next';
@@ -18,7 +19,7 @@ import {
 } from '../../../../lib/finance';
 import { errorCode, withQuery } from '../../../../lib/messages';
 import { rupees } from '../../../../lib/money';
-import { can, payments, publicSettingsAt, requireStaff } from '../../../../lib/server';
+import { can, edition, payments, publicSettingsAt, requireStaff } from '../../../../lib/server';
 import { STATE_OPTIONS } from '../../../../lib/cities';
 import {
   GSTR1_TABLE_LABELS,
@@ -553,8 +554,9 @@ function LabourLevyReport({ report }: { report: LabourLevies }) {
 }
 
 export default async function TaxPage({ searchParams }: { searchParams: SearchParams }) {
-  const staff = await requireStaff();
+  const [staff, { parts }] = await Promise.all([requireStaff(), edition()]);
   if (!can(staff, 'payments:tax:read')) notFound();
+  const hasLabour = parts.labour;
   const query = await searchParams;
   const now = new Date();
   const current = istQuarter(now);
@@ -586,7 +588,7 @@ export default async function TaxPage({ searchParams }: { searchParams: SearchPa
         )
       : ({} as Record<string, unknown>),
     // TC-07: the labour levies for the same quarter.
-    quarterOk
+    quarterOk && hasLabour
       ? api.GET('/v1/tax/labour-levies', { params: { query: { fy, quarter: Number(quarter) } } })
       : null,
     // R3-16 and R3-17 (FS-04): the levies' return input for the month, the withholding heads' for
@@ -728,12 +730,14 @@ export default async function TaxPage({ searchParams }: { searchParams: SearchPa
         </form>
         {tds?.data && <TdsReport report={tds.data} labels={labels} />}
       </Card>
-      <Card
-        title="Labour levies"
-        description="Welfare fees and cesses on work paid through the platform (the Karnataka gig workers’ fee, the construction workers’ cess), accumulated for the quarter chosen above, per payee. Each is off until a lawyer confirms it."
-      >
-        {levies?.data && <LabourLevyReport report={levies.data} />}
-      </Card>
+      {hasLabour ? (
+        <Card
+          title="Labour levies"
+          description="Welfare fees and cesses on work paid through the platform (the Karnataka gig workers’ fee, the construction workers’ cess), accumulated for the quarter chosen above, per payee. Each is off until a lawyer confirms it."
+        >
+          {levies?.data && <LabourLevyReport report={levies.data} />}
+        </Card>
+      ) : null}
       <Card
         id="levies"
         title="Levies besides GST"

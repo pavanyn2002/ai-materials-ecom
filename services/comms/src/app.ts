@@ -169,6 +169,7 @@ export async function buildApp(deps: CommsDeps): Promise<ZodApp> {
               domains: deps.whatsappFlows.domains,
               brandName: deps.brandName ?? brand.names.product,
               logger: deps.logger ?? false,
+              edition: deps.edition,
             })
           : undefined;
       const inbox = sealer

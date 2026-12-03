@@ -5,7 +5,7 @@
 // (W4); nothing here is logged with them.
 import { ConversationEnquiryCompletedV1, appLink, type AppDomains } from '@platform/contracts';
 import { writeAudit } from '@platform/db-kit';
-import { newId, stateMachine, type Clock } from '@platform/kernel';
+import { newId, stateMachine, type Clock, type Edition } from '@platform/kernel';
 import type { Logger } from '@platform/kernel/logger';
 import { enqueueEvent, type Db, type Tx } from '@platform/outbox';
 import { and, asc, eq, inArray, isNotNull, isNull, lt, lte, or } from 'drizzle-orm';
@@ -155,6 +155,8 @@ export function createWhatsappBot(deps: {
   domains: AppDomains;
   brandName: LiveText;
   logger?: Logger | false | undefined;
+  /** The edition (editions.md E-D9): the sign-ups it offers. The default edition when not given. */
+  edition?: Edition | undefined;
 }) {
   const { db, clock, sealer, provider } = deps;
   const cache = { at: 0, services: [] as Choice[], trades: [] as Choice[] };
@@ -290,6 +292,7 @@ export function createWhatsappBot(deps: {
         brand: textNow(deps.brandName),
         services: cache.services,
         trades: cache.trades,
+        edition: deps.edition,
       };
     },
 
@@ -319,7 +322,7 @@ export function createWhatsappBot(deps: {
         row = undefined;
       }
       const command = input.keyword === 'stop' ? 'stop' : commandOf(input);
-      const entry = entryOf(input);
+      const entry = entryOf(input, ctx.edition);
 
       if (row?.status === 'handing_over') {
         if (command === 'stop') {

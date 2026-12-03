@@ -1,0 +1,12 @@
+{
+  "cities": [
+    {
+      "slug": "bengaluru",
+      "name": "Bengaluru",
+      "stateCode": "29",
+      "pincodePrefixes": ["560", "562"],
+      "aliases": ["Bangalore"]
+    }
+  ],
+  "serviceLines": []
+}

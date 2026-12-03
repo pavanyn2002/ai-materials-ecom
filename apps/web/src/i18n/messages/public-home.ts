@@ -1,6 +1,7 @@
 // The homepage: the hero with its facts and example project, what the platform does, the bands
 // (services, materials, quick jobs), how payment works, the questions and the cities. The CMS's
-// hero text and featured items stay as written.
+// hero text and featured items stay as written. Without Projects (the Materials edition) the hero
+// says what the shop does (`heroShop*`).
 // Hindi and Kannada: machine drafts for the owner's translator to review (REVIEW_STATUS).
 import { defineCatalogue } from '../catalogue';
 
@@ -10,6 +11,9 @@ export const publicHome = defineCatalogue('publicHome', {
       'Background-checked vendors quote line by line. You pay one milestone at a time, and it is held until you approve the work.',
     heroEyebrow: 'Home building and renovation · {city}',
     heroTitleRich: 'Home building work, <em>paid for as it gets done.</em>',
+    heroShopTitleRich: 'Building materials, <em>delivered to your site.</em>',
+    heroShopText:
+      'Building and finishing materials from checked sellers, priced with GST. Compare their offers, pay once at checkout and follow each order until it is delivered.',
     startProject: 'Start a project',
     seePayment: 'See how payment works',
     searchLabel: 'Search services',
@@ -110,6 +114,9 @@ export const publicHome = defineCatalogue('publicHome', {
       'बैकग्राउंड-जाँचे वेंडर लाइन-दर-लाइन कोटेशन देते हैं। आप एक बार में एक चरण का भुगतान करते हैं, और काम मंज़ूर करने तक वह रोका रहता है।',
     heroEyebrow: 'घर का निर्माण और रेनोवेशन · {city}',
     heroTitleRich: 'घर का निर्माण कार्य, <em>जैसे-जैसे काम हो, वैसे-वैसे भुगतान।</em>',
+    heroShopTitleRich: 'निर्माण सामग्री, <em>सीधे आपकी साइट पर।</em>',
+    heroShopText:
+      'जाँचे गए विक्रेताओं से निर्माण और फ़िनिशिंग सामग्री, GST सहित कीमत पर। उनके ऑफ़र की तुलना करें, चेकआउट पर एक बार भुगतान करें और हर ऑर्डर को डिलीवरी तक देखते रहें।',
     startProject: 'प्रोजेक्ट शुरू करें',
     seePayment: 'देखें भुगतान कैसे होता है',
     searchLabel: 'सेवाएँ खोजें',
@@ -210,6 +217,9 @@ export const publicHome = defineCatalogue('publicHome', {
       'ಹಿನ್ನೆಲೆ ಪರಿಶೀಲಿಸಿದ ವೆಂಡರ್‌ಗಳು ಸಾಲು ಸಾಲಾಗಿ ಕೊಟೇಶನ್ ನೀಡುತ್ತಾರೆ. ನೀವು ಒಂದು ಬಾರಿಗೆ ಒಂದು ಹಂತಕ್ಕೆ ಪಾವತಿಸುತ್ತೀರಿ, ಕೆಲಸವನ್ನು ನೀವು ಅನುಮೋದಿಸುವವರೆಗೆ ಅದನ್ನು ತಡೆಹಿಡಿಯಲಾಗುತ್ತದೆ.',
     heroEyebrow: 'ಮನೆ ನಿರ್ಮಾಣ ಮತ್ತು ನವೀಕರಣ · {city}',
     heroTitleRich: 'ಮನೆ ನಿರ್ಮಾಣ ಕೆಲಸ, <em>ಕೆಲಸ ಮುಗಿದಂತೆ ಪಾವತಿ.</em>',
+    heroShopTitleRich: 'ಕಟ್ಟಡ ಸಾಮಗ್ರಿಗಳು, <em>ನೇರವಾಗಿ ನಿಮ್ಮ ಸೈಟ್‌ಗೆ.</em>',
+    heroShopText:
+      'ಪರಿಶೀಲಿಸಿದ ಮಾರಾಟಗಾರರಿಂದ ಕಟ್ಟಡ ಮತ್ತು ಫಿನಿಶಿಂಗ್ ಸಾಮಗ್ರಿಗಳು, GST ಸಹಿತ ಬೆಲೆಯಲ್ಲಿ. ಅವರ ಆಫರ್‌ಗಳನ್ನು ಹೋಲಿಸಿ, ಚೆಕ್‌ಔಟ್‌ನಲ್ಲಿ ಒಮ್ಮೆ ಪಾವತಿಸಿ ಮತ್ತು ಪ್ರತಿ ಆರ್ಡರ್ ತಲುಪುವವರೆಗೆ ಅದನ್ನು ಗಮನಿಸಿ.',
     startProject: 'ಪ್ರಾಜೆಕ್ಟ್ ಆರಂಭಿಸಿ',
     seePayment: 'ಪಾವತಿ ಹೇಗೆ ನಡೆಯುತ್ತದೆ ನೋಡಿ',
     searchLabel: 'ಸೇವೆಗಳನ್ನು ಹುಡುಕಿ',

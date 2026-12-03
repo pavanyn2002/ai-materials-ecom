@@ -88,6 +88,8 @@ beforeAll(async () => {
     messaging: { whatsapp: provider },
     dataKey: DATA_KEY,
     whatsappFlows: flows,
+    // Every flow: the sign-ups of both products (a single product's are in whatsapp-flows.test.ts).
+    edition: 'combined',
   });
   bot = createWhatsappBot({
     db: h.service.db,
@@ -96,6 +98,7 @@ beforeAll(async () => {
     provider,
     ...flows,
     brandName: 'Brand',
+    edition: 'combined',
   });
 });
 afterAll(async () => {

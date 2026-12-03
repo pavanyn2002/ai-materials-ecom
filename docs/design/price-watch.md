@@ -4,8 +4,8 @@
 |---|---|
 | **Status** | v1.0, 2026-11-26: designed on `feat/TP-07-price-variation` against the defaults in §7 and §10 (migration core-api `0222_price_watch`); light checks only, waits for the lane's batch gate |
 | **Plan task** | TP-07 (`PRODUCT_PLAN.md` Phase FN, pain-point rank 8) |
-| **Inputs** | `market-pain-points.md` C4 (TMT from ₹57,000 to ₹46,000 a tonne in three months of 2025; cement moved ₹30–35 a bag with the GST cut; "no escalation clause in a customer contract", "no price history or alert for a material"), D3 (dealers' price volatility), H4 (cost overruns); `materials-orders.md` (order lines, frozen prices, C2); `price-levels.md` (sellers' slabs; separate); `milestones.md` M7 and §5a (a change is a new contract version both sign); `rate-agreements.md` (agreed rates with suppliers); `platform-mode.md` §6 (a contract term ships off, `reviewFirst`) |
-| **Deployable** | `services/core-api` module `commerce` (the price index from the platform's own orders, watches and alerts, the weekly sweep, and the price-variation term on a contracted project, beside the project's materials list, reading the project through Commerce's `project` port); `packages/kernel` (id prefixes); `packages/contracts`; `apps/web` (a product's price history and "watch the price", the account's price watch, the customer's variation term); `apps/pro` (the vendor proposes a term and reads the variation) |
+| **Inputs** | `market-pain-points.md` C4 (TMT from ₹57,000 to ₹46,000 a tonne in three months of 2025; cement moved ₹30–35 a bag with the GST cut; "no escalation clause in a customer contract", "no price history or alert for a material"), D3 (dealers' price volatility), H4 (cost overruns); `materials-orders.md` (order lines, frozen prices, C2); `price-levels.md` (sellers' slabs; separate); `milestones.md` M7 and §5a (a change is a new contract version both sign; a Projects note, not in this tree); `rate-agreements.md` (agreed rates with suppliers); `platform-mode.md` §6 (a contract term ships off, `reviewFirst`) |
+| **Deployable** | `services/core-api` module `commerce` (the price index from the platform's own orders, watches and alerts, the weekly sweep, and the price-variation term on a contracted project, beside the project's materials list, reading the project through Commerce's `project` port); `packages/kernel` (id prefixes); `packages/contracts`; `apps/web` (a product's price history and "watch the price", the account's price watch, the customer's variation term); Pro, the Projects product's app, not in this tree (the vendor proposes a term and reads the variation) |
 
 ---
 
@@ -128,7 +128,7 @@ forms' readers and the words in three languages.
 |---|---|---|
 | Q1 | What the index is | **The median paid unit price before GST, weekly, per variant and city**, from the platform's own orders: the plan says "from the platform's own orders"; a median resists one odd order; GST rates change by law (the 2025 cement cut) and would read as a price move |
 | Q2 | Public indices | **Not built**; no reliable API, and the plan names the platform's data |
-| Q3 | Privacy of a seller's prices | **Sample floors** (3 orders, 2 buyers, 2 sellers) so no point is one sale; the same idea as market-rates.md K2 |
+| Q3 | Privacy of a seller's prices | **Sample floors** (3 orders, 2 buyers, 2 sellers) so no point is one sale; the same idea as the market rates of the Projects product (K2) |
 | Q4 | Who watches | **People, for themselves**; a business member's watch is their own. Business-wide watch lists wait for demand |
 | Q5 | Alert channel | **In the app** (an alerts list); messages are a later step |
 | Q6 | The variation's formula | **Beyond the band's edge × quantity** (the band is a fixed-price zone, the excess is shared out as a change), signed both ways so a fall in price benefits the customer |

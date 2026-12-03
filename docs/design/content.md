@@ -51,7 +51,7 @@ Each collection uses Payload's draft and publish states: `draft` → `published`
 - the slug-change redirect (C2);
 - the revalidation call to `web` (C4).
 
-A failed hook fails the publish with its reason shown to the editor. Payload checks field rules (slug format, reserved city slugs, pincodes, cost ranges) when a version is published; drafts may be incomplete, as in Catalogue.
+A failed hook fails the publish with its reason shown to the editor. Payload checks field rules (slug format, reserved city slugs, pincodes) when a version is published; drafts may be incomplete, as in Catalogue.
 
 **Running it.** `apps/cms` is a Next 16 app (port 3004 locally) with the Payload admin at `/admin`, the REST API at `/api`, and `/auth/start`, `/auth/callback` and `/auth/signout` for staff sign-in. A request proxy sends visitors without a session to sign-in and refuses a cookie-carrying write from another origin. Payload owns its tables in schema `cms` and migrates them with `pnpm --filter @app/cms migrate`, which `db:reset` runs; `migrate:create` tidies each generated migration for the workspace's strict TypeScript.
 

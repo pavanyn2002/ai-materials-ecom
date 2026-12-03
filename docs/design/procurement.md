@@ -4,8 +4,8 @@
 |---|---|
 | **Status** | v1.0, 2026-10-18: built locally against the defaults in §9, with Pro's screens; §10 lists where the build departs from draft v0.1 |
 | **Plan task** | R1-27 |
-| **Inputs** | PRD §3.3 (vendors: buy materials for jobs), §5.2 (orders, delivery by date); R1 plan row R1-27 (trade catalogue at tier prices, buy for a job from the project's materials list, delivery to site by milestone, reorder, spend by project; credit later); `materials-orders.md` (the project's materials list, Q1; project orders are the customer's), `marketplace-orders.md` (carts, checkouts, seller orders, returns), `trade-accounts.md` (a verified vendor buys as its business, at the tier Ops give it, T1–T4), `pro-app.md` (owners alone see money, Q3), `milestones.md` and `projects.md` (the contract's milestones and their due dates), `project-home.md` Q4 |
-| **Deployable** | additions to `services/core-api` module `commerce` (and its ports to `projects`); screens in `apps/pro` |
+| **Inputs** | PRD §3.3 (vendors: buy materials for jobs), §5.2 (orders, delivery by date); R1 plan row R1-27 (trade catalogue at tier prices, buy for a job from the project's materials list, delivery to site by milestone, reorder, spend by project; credit later); `materials-orders.md` (the project's materials list, Q1; project orders are the customer's), `marketplace-orders.md` (carts, checkouts, seller orders, returns), `trade-accounts.md` (a verified vendor buys as its business, at the tier Ops give it, T1–T4); and the Projects notes `pro-app.md` (owners alone see money, Q3), `milestones.md`, `projects.md` (the contract's milestones and their due dates) and `project-home.md` Q4, which are not in this tree |
+| **Deployable** | additions to `services/core-api` module `commerce` (and its ports to `projects`); screens in Pro, the contractor's app of the Projects product (not in this tree) |
 
 ---
 
@@ -90,8 +90,7 @@ None new. R1-13's checkout and seller order events carry the purchase; the custo
 ## 8. Tests
 
 - **core-api** (`procurement.test.ts`): only the contracted vendor's owner sees and buys, a member, another vendor, a customer and a closed project refused; the options' remaining quantities and tier prices; the preview's wanted date and late consignments; a purchase placed, paid and delivered with the project frozen on the checkout and the list's lines on its orders; the list counting it; the spend after a refund; the Money page's spend by project; the vendor not verified refused.
-- **Pro** (vitest): the order form read into the body, the wanted dates in words, the spend lines.
-- **Playwright** (`apps/pro/e2e/procurement.spec.ts`): the plan's verify, a vendor orders a project's materials for delivery at the next milestone, pays, and sees the spend on the project.
+- **Pro** (vitest, and its Playwright spec of the plan's verify: a vendor orders a project's materials for delivery at the next milestone, pays, and sees the spend on the project): Projects' tests, not in this tree.
 
 ## 9. Open questions
 
@@ -113,5 +112,5 @@ None new. R1-13's checkout and seller order events carry the purchase; the custo
 - **Paying buys what was checked:** the preview answers the offer each list line was priced with, and Pro sends it back when the owner pays, so a buy box that changed meanwhile does not swap the seller.
 - **Pay again belongs to whoever placed the purchase;** another owner of the vendor sees that said in words. Paying returns to the customer site's order page with the mock aggregator (its page returns only there); a real aggregator returns where it is told.
 - **Sellers see when a job's buyer wants the goods** (`wantedBy` on the seller order), beside their own promise.
-- **Screens (Pro).** The buy page (`/projects/:id/materials/buy`, the list's lines with what is left to order, the offer at the vendor's tier, the milestone), the check page (each seller's part with freight and promise, a warning when a promise is later than the wanted date, the site contact and Pay), the project's purchases with the spend, pay-again and "Order the same again", a "Materials bought" section on the project, and "Materials bought by project" on Money.
+- **Screens (Pro; Projects, not in this tree).** The buy page (`/projects/:id/materials/buy`, the list's lines with what is left to order, the offer at the vendor's tier, the milestone), the check page (each seller's part with freight and promise, a warning when a promise is later than the wanted date, the site contact and Pay), the project's purchases with the spend, pay-again and "Order the same again", a "Materials bought" section on the project, and "Materials bought by project" on Money.
 

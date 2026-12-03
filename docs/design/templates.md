@@ -13,7 +13,7 @@
 
 R0 stores and versions every template type, but only `message` has a content shape and a renderer. R1-20 gives the R1 types theirs. This product uses **`macro`, `catalogue_upload` and `view`**. A renderer turns a published (or draft, for preview) version plus variables into a finished, typed document.
 
-The templates module is shared, so it also holds the other product's types (`quote`, `plan`, `contract`, `checklist`) and Pricing's rate library (rate cards per work item and city, which quote templates read). The starter plans and inspection checklists are still seeded in every edition, though nothing here uses them; the contract is seeded only with the other product (`part` in `seeds-documents.ts`). The rate library's tables (`pricing_rate_cards`, `pricing_rates`) stay empty ([materials-tables.md](../product/materials-tables.md)). This note does not describe them.
+The templates module is shared, so it also holds the other product's types and renderers, and Pricing holds that product's rate library. Some of its starter templates are still seeded in every edition, though nothing here uses them; the rate library's tables stay empty ([materials-tables.md](../product/materials-tables.md)). This note does not describe them.
 
 It does **not**:
 - send or store documents: Documents & Media renders PDFs;
@@ -75,7 +75,7 @@ Units per renderer with its example (T2). Integration: each seeded platform temp
 
 | Slice | Scope | State |
 |---|---|---|
-| A | Content schemas and pure renderers for `macro` and `view` (and the other product's types); the render route returns `{ version, type, document }` (messages keep `channels`); platform seeds: three support macros and two CRM views (and the starter plans, inspection checklists and contract, which are the other product's); every seed renders its example | Built 2026-10-14 |
-| B | `catalogue_upload` from a leaf category's full attribute list, with a CSV header and example row (and the other product's rate library and `quote` renderer) | Built 2026-10-14 |
+| A | Content schemas and pure renderers for `macro` and `view`; the render route returns `{ version, type, document }` (messages keep `channels`); platform seeds: three support macros and two CRM views; every seed renders its example | Built 2026-10-14 |
+| B | `catalogue_upload` from a leaf category's full attribute list, with a CSV header and example row | Built 2026-10-14 |
 
 A saved view lists the filters that do not change. A list that needs a date range, such as `scheduling.calendar`, takes the range from the screen at run time.

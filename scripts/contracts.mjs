@@ -5,9 +5,17 @@
 // In a product's tree (docs/design/editions.md §8) core-api's document and client stay the
 // repository's, which the product ships: both commands check that every operation the tree's
 // core-api serves is in that document unchanged, and keep it; the other services' documents, the
-// clients and the i18n manifests are generated and checked as in the repository.
+// clients and the i18n manifests are generated and checked as in the repository, the manifests of
+// the apps the tree has only (a manifest of an app it lacks fails both commands).
 import { execFileSync, execSync } from 'node:child_process';
-import { CORE_API_DOC, exportKeepingShipped, treeEdition, unshipped } from './product-tree.mjs';
+import {
+  CORE_API_DOC,
+  exportKeepingShipped,
+  I18N_MANIFESTS,
+  strayI18nManifests,
+  treeEdition,
+  unshipped,
+} from './product-tree.mjs';
 
 const GENERATED = [
   'packages/contracts/openapi',
@@ -44,6 +52,16 @@ if (missing) {
 }
 run('pnpm --filter @platform/contracts run generate');
 run('pnpm -r --if-present run i18n:manifest');
+const stray = strayI18nManifests();
+if (stray.length > 0) {
+  console.error(
+    `
+The i18n manifests of ${stray.join(', ')} have no app in this tree: remove` +
+      ` ${stray.map((app) => `${I18N_MANIFESTS}/${app}.ts`).join(', ')} and their import in` +
+      ` packages/contracts/src/i18n-manifest.ts (packaging does it for a cut app).`,
+  );
+  process.exit(1);
+}
 
 if (mode === 'check') {
   const changed = execFileSync('git', ['status', '--porcelain', '--', ...GENERATED], {

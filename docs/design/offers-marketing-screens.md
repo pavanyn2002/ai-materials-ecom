@@ -34,9 +34,6 @@ screen, by role:
 7. **Advanced platform templates (R3-07, Ops).** On `/admin/templates/{id}`: mark it advanced
    (kept for the other product's paid plan) or open it to every business (`templates:manage`).
 
-The same task built two screens in the other product's Pro app (a quote template's preview and
-bulk invoicing); they are not part of this product.
-
 Finance's subscription reconciliation (also R3-07 in the audit) belongs to FS-04 and is not here.
 
 | # | Invariant |

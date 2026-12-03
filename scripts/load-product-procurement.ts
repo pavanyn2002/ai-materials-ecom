@@ -7,6 +7,7 @@
 import { createHmac, randomUUID } from 'node:crypto';
 import type { createCoreApiClient } from '../packages/contracts/src/clients/core-api/index';
 import type { createIdentityClient } from '../packages/contracts/src/clients/identity/index';
+import { dayFromToday } from './load-kit';
 import { check, eventually } from './smoke-kit';
 
 type CoreApi = ReturnType<typeof createCoreApiClient>;
@@ -33,10 +34,6 @@ const CONTACT = { name: 'Load Site Desk', phone: '9845012345' };
 const PURCHASERS = Number(process.env.LOAD_PRODUCT_PURCHASERS ?? 2);
 /** What the purchase order buys: two boxes, so the smoke seller's stock is hardly touched. */
 const PO_QUANTITY = 2;
-
-/** A day in India's calendar, `days` from today. */
-export const dayFromToday = (days: number) =>
-  new Date(Date.now() + 330 * 60_000 + days * 86_400_000).toISOString().slice(0, 10);
 
 export interface ProcurementFixtures {
   /** The business (`trade_buyer`), its owner and its purchasers, each with it active. */

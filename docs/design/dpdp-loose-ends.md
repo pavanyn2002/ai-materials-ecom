@@ -5,7 +5,7 @@
 | **Status** | v1.0, 2026-11-27: built (§11), reviewed (§12); runs on the stack still to be verified |
 | **Plan task** | FG-07 |
 | **Inputs** | DPDP Act 2023 s.2(u), s.8(6), s.9, s.11–s.13; DPDP Rules 2025 r.7, r.10; `data-rights.md` (the data requests), `compliance.md` (notice and consents), `identity.md` §4.1 (sign-in), `configuration.md` C6 (statutory keys); the runbook `docs/runbooks/personal-data-breach.md`; `docs/compliance-checklist.md` §4 |
-| **Deployable** | Identity: the declaration of age at sign-up (migration 0011) and the account consent for core-api; core-api: the module `breaches` (the register, migration 0232) and the `privacy` module's consent on each request; `apps/web`, `apps/pro`, `apps/seller` (the sign-in), `apps/ops` (`/breaches`, the data request page) |
+| **Deployable** | Identity: the declaration of age at sign-up (migration 0011) and the account consent for core-api; core-api: the module `breaches` (the register, migration 0232) and the `privacy` module's consent on each request; `apps/web`, `apps/seller` (the sign-in), `apps/ops` (`/breaches`, the data request page) |
 
 > An engineering reading of the DPDP Act 2023 and the DPDP Rules 2025, not legal advice. Every
 > value the Rules set is a setting marked "CA/lawyer to confirm" (§7), and counsel decides each

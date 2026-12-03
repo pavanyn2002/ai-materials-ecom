@@ -38,6 +38,10 @@ export const OPS_PATH_PARTS: PathParts = [
   ['/queues/network/brand-letters', 'commerce'],
   ['/queues/network/brands', 'commerce'],
   ['/queues/network/categories', 'commerce'],
+  // The routes behind module pages, outside the modules' own paths: field mode's reports and the
+  // dispatch board's candidates (field-mode.md, quick-jobs.md §5) are Projects'.
+  ['/api/field', 'projects'],
+  ['/api/quick-jobs', 'projects'],
 ];
 
 /** Whether an Ops page is part of this edition: shared pages always are. */

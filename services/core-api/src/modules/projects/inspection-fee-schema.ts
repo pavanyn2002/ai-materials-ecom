@@ -14,9 +14,39 @@ import {
   timestamp,
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
+import type { CancellationRule } from '../enquiries';
 import type { SettingRef } from '../settings';
-import type { InspectionFeeRule, InspectionFeeStatus } from './inspection-fee-rules';
 import { projects } from './schema';
+
+/**
+ * §3: `unpaid` (fixed and shown; nothing asked of Payments), `paying` (an intent is out), `held`
+ * (Payments holds it in escrow), `earned` ({Brand}'s once the inspection is done, or the share a
+ * late cancellation lets it keep), `credited` (every paisa credited against milestones, IF5),
+ * `refund_due` → `refunding` → `refunded` (IF4), `waived` (before payment) and `void` (the project
+ * ended before payment).
+ */
+export const INSPECTION_FEE_STATUSES = [
+  'unpaid',
+  'paying',
+  'held',
+  'earned',
+  'credited',
+  'refund_due',
+  'refunding',
+  'refunded',
+  'waived',
+  'void',
+] as const;
+export type InspectionFeeStatus = (typeof INSPECTION_FEE_STATUSES)[number];
+
+/** Whether the fee is credited against the project's milestones once earned (IF5). */
+export const FEE_CREDITS = ['none', 'milestones'] as const;
+export type FeeCredit = (typeof FEE_CREDITS)[number];
+
+/** The pinned rule (§2): the cancellation window and late share, and the credit. */
+export interface InspectionFeeRule extends CancellationRule {
+  credit: FeeCredit;
+}
 
 const ts = (name: string) => timestamp(name, { withTimezone: true });
 

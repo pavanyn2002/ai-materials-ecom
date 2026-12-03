@@ -17,8 +17,10 @@ import http from 'k6/http';
 import { Trend } from 'k6/metrics';
 
 const F = JSON.parse(open('../../.local/load/fixtures.json'));
-const P = F.product.procurement;
-const W = F.product.work;
+// Each product's part where the edition has it (load-setup.ts): procurement is Materials', the
+// site work and the customer's project Projects'. A part that is null runs none of its classes.
+const P = F.product.procurement ?? {};
+const W = F.product.work ?? {};
 const COMMS = F.product.comms;
 const MULTIPLIER = Number(__ENV.MULTIPLIER || 10);
 const DURATION = __ENV.DURATION || '5m';
@@ -30,7 +32,7 @@ const DURATION = __ENV.DURATION || '5m';
  * unread count: 100 sessions of four pages, and one look at the list each.
  */
 const LAUNCH_PEAK_PER_HOUR = {
-  // Procurement (TD, FS): the business and its supplier.
+  // Procurement (TD, FS): the business and its supplier (Materials).
   boqRead: 90,
   boqRanking: 15,
   rfqRead: 60,
@@ -41,7 +43,7 @@ const LAUNCH_PEAK_PER_HOUR = {
   supplierRead: 30,
   boqUpload: 6,
   boqSchedule: 15,
-  // TX: the contractor's site work, and what its customer sees of it.
+  // TX: the contractor's site work, and what its customer sees of it (Projects).
   scheduleRead: 60,
   permitRead: 30,
   labourRead: 45,
@@ -50,7 +52,7 @@ const LAUNCH_PEAK_PER_HOUR = {
   rentalRead: 40,
   rentalQuote: 20,
   labourNeed: 4,
-  // TP: the customer's project, both sides, and the notification centre.
+  // TP: the customer's project, both sides (Projects), and the notification centre.
   quoteCompare: 80,
   delayRead: 30,
   versionRead: 30,
@@ -76,11 +78,11 @@ const client = () => `203.0.${113 + (__VU % 2)}.${(__VU % 250) + 1}`;
 
 // Who calls: the business's owner and purchasers share its reads (the BOQ ranking's limit is per
 // person); money is the owner's; the supplier, the vendor and the project's customer are one each.
-const buyers = [P.ownerToken, ...P.purchaserTokens];
+const buyers = [P.ownerToken, ...(P.purchaserTokens ?? [])];
 const buyer = () => buyers[__VU % buyers.length];
 const owner = P.ownerToken;
 const purchaser = () =>
-  P.purchaserTokens.length > 0 ? P.purchaserTokens[__VU % P.purchaserTokens.length] : owner;
+  P.purchaserTokens?.length > 0 ? P.purchaserTokens[__VU % P.purchaserTokens.length] : owner;
 const seller = P.sellerToken;
 const vendor = W.vendorToken;
 const customer = W.customerToken;
@@ -328,12 +330,14 @@ const ROUTES = {
 
 /** Whose bell rings, in which app: the customer and the business on web, the vendor, the supplier. */
 const inbox = () =>
-  pick([
-    [customer, 'web'],
-    [buyer(), 'web'],
-    [vendor, 'pro'],
-    [seller, 'seller'],
-  ]);
+  pick(
+    [
+      [customer, 'web'],
+      [buyer(), 'web'],
+      [vendor, 'pro'],
+      [seller, 'seller'],
+    ].filter(([token]) => token),
+  );
 
 /** The second half of two-request iterations: a BOQ discarded, a labour need cancelled. */
 const FOLLOW_UPS = ['boq.discard', 'labour.need.post', 'labour.need.cancel'];
@@ -396,8 +400,21 @@ function postAndCancelNeed() {
   request('labour.need.cancel', 'write', 'POST', `${pro}/labour/needs/${id}/cancel`, null, vendor);
 }
 
+/** The classes of each product's part: they run only where load-setup made that part. */
+const PROCUREMENT_CLASSES = Object.keys(LAUNCH_PEAK_PER_HOUR).slice(
+  0,
+  Object.keys(LAUNCH_PEAK_PER_HOUR).indexOf('scheduleRead'),
+);
+const NOTIFY_CLASSES = ['notifyCount', 'notifyList'];
+const runs = (cls) =>
+  NOTIFY_CLASSES.includes(cls)
+    ? Boolean(P.orgId || W.projectId)
+    : PROCUREMENT_CLASSES.includes(cls)
+      ? Boolean(P.orgId)
+      : Boolean(W.projectId);
+
 const scenarios = {};
-for (const cls of Object.keys(LAUNCH_PEAK_PER_HOUR)) {
+for (const cls of Object.keys(LAUNCH_PEAK_PER_HOUR).filter(runs)) {
   scenarios[cls] = {
     executor: 'constant-arrival-rate',
     rate: Math.max(1, Math.round(LAUNCH_PEAK_PER_HOUR[cls] * MULTIPLIER)),

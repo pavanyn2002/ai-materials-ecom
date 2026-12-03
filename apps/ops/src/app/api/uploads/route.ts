@@ -6,7 +6,7 @@
 // completes the upload, so the browser only ever talks to Ops (CSP connect-src 'self'). Returns the
 // media id the form or the field queue submits.
 import { NextResponse, type NextRequest } from 'next/server';
-import { ownerConflict } from '../../../lib/field-outbox';
+import { ownerConflict } from '../../../lib/queue-owner';
 import { errorCode } from '../../../lib/messages';
 import { fromOps } from '../../../lib/same-origin';
 import { can, coreApi, staffOrNull } from '../../../lib/server';

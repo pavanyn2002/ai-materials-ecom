@@ -5,6 +5,8 @@
 // the owner names (D44: numbers the company holds, as ADR-0021's OTP test contacts), so a message
 // an automation sends reaches nobody else. Without a block, no lead is made. Pure.
 
+import { partOn, productOn, type Edition } from '@platform/kernel';
+
 /** Every demo email's domain: reserved, never delivered. */
 export const DEMO_EMAIL_DOMAIN = 'demo.example';
 /** Leads made by default; at most 1,000 (three digits after the block). */
@@ -29,6 +31,18 @@ export function demoSeedRefusal(env: {
   if (app === 'development' && env.NODE_ENV !== 'production') return null;
   const where = `APP_ENV=${app}, NODE_ENV=${env.NODE_ENV ?? 'unset'}`;
   return `seed:demo writes synthetic data on staging or a developer's stack only (${where})`;
+}
+
+/**
+ * What the demo seed makes in an edition (docs/design/editions.md §2.2, E7): the shop's starting
+ * categories and freight's GST rate (Materials: products, logistics) and the stage templates
+ * (Projects) only where the edition has them; the cities, approval policies and leads in every one.
+ */
+export function demoSeedParts(edition: Edition): { shop: boolean; stageTemplates: boolean } {
+  return {
+    shop: partOn(edition, 'catalogue.products') && partOn(edition, 'logistics'),
+    stageTemplates: productOn(edition, 'projects'),
+  };
 }
 
 /** A small deterministic generator (mulberry32): the same seed, the same sequence. */

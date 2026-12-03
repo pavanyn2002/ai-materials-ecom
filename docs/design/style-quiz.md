@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Draft v0.1, 2026-10-22: to be built against the defaults in §9 |
 | **Plan task** | R2-13 |
-| **Inputs** | R2 plan §6 row R2-13, U1 (style profiles live in Growth), §5.1 (no AI here); PRD §5.1 (style quiz that personalises collections and the home feed); `growth.md` (the module, its sweep and settings); `storefront.md` (guest cookies, SF7: a guest board moves once by its reference); `marketplace-operations.md` (collections, M3; the homepage's featured collections); `client-boards.md` (boards); `projects.md` (a request's `answers`); `media.md` (`catalogue_image`); Identity's consents (`services/identity/src/consents.ts`, compliance note §5.7) |
+| **Inputs** | R2 plan §6 row R2-13, U1 (style profiles live in Growth), §5.1 (no AI here); PRD §5.1 (style quiz that personalises collections and the home feed); `growth.md` (the module, its sweep and settings); `storefront.md` (guest cookies, SF7: a guest board moves once by its reference); `marketplace-operations.md` (collections, M3; the homepage's featured collections); `client-boards.md` (boards); `projects.md` (a request's `answers`; a Projects note, not in this tree); `media.md` (`catalogue_image`); Identity's consents (`services/identity/src/consents.ts`, compliance note §5.7) |
 | **Deployable** | `services/core-api` module `growth` (style images, profiles; migration `0089_style_profiles`, number assigned at build if R2-19 adds another), `catalogue` (collections' style and room tags, same migration); `services/identity` (consent purpose `personalisation`; no migration: `consents.purpose` is text) and `packages/contracts` (the purpose in `identity.consent.recorded.v1`); `apps/web` (the quiz, the home and category order, the request prefill, the `web_style` cookie); `apps/ops` (style images, collection tags) |
 
 ---
@@ -66,7 +66,7 @@ It does **not**: use AI or embeddings (plain counts, §5); hide or add a collect
 - **Learnt share** (ST3 only): the products in the person's boards' items and in their delivered marketplace orders of the last 365 days, distinct and at most the newest 200. `l(s)` = the share of those products held by a published collection tagged `s`.
 - **Score** `= q(s) + l(s) / 2`. The profile's `styles` are the two best scores above 0, with ties broken by `STYLES` order. Its `rooms` are the up to three rooms with the most likes. With no quiz and fewer than 3 learnt products, the profile is empty.
 - **Collection order** (`apps/web/src/lib/storefront/style.ts`, also pure): a collection's affinity is 2 if it is tagged with the first style, 1 if with the second, plus 1 if it shares a room. Collections are then sorted by affinity, highest first, keeping the existing order among equals (ST5).
-- **Prefill**: the style labels joined with ", ", and the rooms likewise, for services whose `trade` is `interiors`.
+- **Prefill** (Projects only): the style labels joined with ", ", and the rooms likewise, for services whose `trade` is `interiors`.
 
 ## 6. Calls to other modules
 
@@ -89,7 +89,7 @@ The web home reads `GET /v1/me/style` when signed in, or the cookie when not. Th
 | Two tabs move the same quiz | Both send its reference; the second gets the first's profile (ST4) |
 | The consent event arrives late or twice | Learning starts when it arrives; a repeat changes nothing (the consumer applies each event once) |
 | An image is retired after people answered it | Their answers to it stop counting (ST2); their profiles are rescored on the next read |
-| An interiors service already asks 9 or 10 questions | The prefill fills only what fits within the 10-answer limit (`style` first) |
+| An interiors service already asks 9 or 10 questions (Projects only) | The prefill fills only what fits within the 10-answer limit (`style` first) |
 | No collection is tagged | Every affinity is 0, so the order is unchanged |
 
 ## 8. Tests

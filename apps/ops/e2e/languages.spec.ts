@@ -121,7 +121,9 @@ async function activateOne(page: Page, url: string) {
   await page.goto(url);
   await page.locator('summary', { hasText: 'Activate…' }).first().click();
   await page.getByRole('button', { name: /^Yes, activate/ }).click();
-  await expect(notice(page, 'Activated.')).toBeVisible();
+  // The notice's own words: `hasText` is a case-blind substring, and the waiting revision's alert
+  // (also a status) says "until one is activated." before the activation has happened (FE-09).
+  await expect(notice(page, 'Activated. It')).toBeVisible();
 }
 
 test('an admin imports a pack and sees 92% coverage; a second person makes the language live', async ({
@@ -199,7 +201,7 @@ test('an admin imports a pack and sees 92% coverage; a second person makes the l
     const shaped = keys.find((k) => k.entry.shape.length > 0);
     if (shaped) {
       const broken = packCsv(
-        { web: I18N_MANIFEST.web, pro: { ...I18N_MANIFEST.pro, namespaces: {} } },
+        { web: I18N_MANIFEST.web },
         { apps: { web: { [shaped.namespace]: { [shaped.key]: word } } } },
       );
       await page.getByLabel(/^Pack file/).setInputFiles({

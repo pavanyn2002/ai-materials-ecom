@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | v0.2, 2026-10-16: built against the defaults in §9, with the screens (§10) |
 | **Plan task** | R1-41 |
-| **Inputs** | PRD §7 (Ops: projects board with exceptions first, dispatch, vendor and seller queues, search, bulk actions, admin configuration; every action permission-checked and audited); ADR-0015 (the console shell: queues, preview, keys, search stub); `quick-jobs.md` Q5 (the dispatch board's flags); `network.md` (decisions, background checks, I6); `milestones.md`, `materials-orders.md` (what is late); `templates.md` (platform templates) |
+| **Inputs** | PRD §7 (Ops: projects board with exceptions first, dispatch, vendor and seller queues, search, bulk actions, admin configuration; every action permission-checked and audited); ADR-0015 (the console shell: queues, preview, keys, search stub); `network.md` (decisions, background checks, I6); `materials-orders.md` (what is late); and the Projects notes `quick-jobs.md` Q5 (the dispatch board's flags) and `milestones.md`, not in this tree; `templates.md` (platform templates) |
 | **Deployable** | `apps/ops` screens; small additions to core-api's `commerce` and `network` modules and an audit read route |
 
 ---

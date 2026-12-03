@@ -1,0 +1,7 @@
+{
+  "settings": {
+    "reviews.replies.enabled": true,
+    "comms.inbox.shown_days": 180,
+    "network.disclosure.require_care_contact": true
+  }
+}

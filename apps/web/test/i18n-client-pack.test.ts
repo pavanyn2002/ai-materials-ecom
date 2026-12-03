@@ -5,7 +5,6 @@
 import { readdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { DEFAULT_EDITION } from '@platform/kernel';
 import { describe, expect, it } from 'vitest';
 import { CLIENT_NAMESPACES, clientPack } from '../src/i18n/client-pack';
 import { clientGraph } from './i18n-scan';
@@ -47,9 +46,8 @@ describe('the pack client components get (R3-34)', () => {
       }
     }
     expect(read.size).toBeGreaterThan(0);
-    // A product's tree keeps the whole list: the other product's client components are gone, so a
-    // few namespaces are listed that nothing in it reads (a few bytes more), never one missing.
-    if (DEFAULT_EDITION === 'combined') expect([...CLIENT_NAMESPACES]).toEqual([...read].sort());
-    else expect([...read].filter((name) => !CLIENT_NAMESPACES.includes(name))).toEqual([]);
+    // A product's tree too: its packaging drops the namespaces only the other product's client
+    // components read (scripts/product-manifest.json), so its pages carry none of them.
+    expect([...CLIENT_NAMESPACES]).toEqual([...read].sort());
   }, 30_000);
 });

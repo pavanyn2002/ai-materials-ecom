@@ -5,7 +5,8 @@
 // under a strip of the materials. The example is decorative (the words say it again in "How
 // payment works"), so it is hidden from screen readers. No glass, no gradient: the surfaces are
 // the tokens' own, so the palette follows the brand. Without Projects (editions.md §4.4) the hero
-// keeps its title, line and facts: the service search, the calls to action and the example go.
+// says what the shop does (its own title and line) above its facts: the service search, the calls
+// to action and the example go.
 import { cn } from '@brand/site-ui';
 import Link from 'next/link';
 import { publicHome } from '../../i18n/messages/public-home';
@@ -139,7 +140,8 @@ export function HomeHero({
 }: {
   /** The CMS's own title, or null for ours. */
   title: string | null;
-  text: string;
+  /** The CMS's own line under the title, or null for ours. */
+  text: string | null;
   city: string;
   facts: readonly HomeFact[];
   /** Whether Projects is part of the edition: its search, calls to action and example show. */
@@ -161,7 +163,7 @@ export function HomeHero({
             className="font-heading text-4xl leading-[1.05] font-extrabold tracking-tight text-balance text-ink sm:text-5xl lg:text-6xl"
           >
             {title ??
-              t.rich('heroTitleRich', {
+              t.rich(hasProjects ? 'heroTitleRich' : 'heroShopTitleRich', {
                 em: (chunks) => (
                   <span className="text-brand-ink underline decoration-highlight decoration-4 underline-offset-[0.2em]">
                     {chunks}
@@ -170,7 +172,7 @@ export function HomeHero({
               })}
           </h1>
           <p className="max-w-xl text-base leading-relaxed text-pretty text-ink-muted sm:text-lg">
-            {text}
+            {text ?? t(hasProjects ? 'heroText' : 'heroShopText')}
           </p>
           {hasProjects ? (
             <>

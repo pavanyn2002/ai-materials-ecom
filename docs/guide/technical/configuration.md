@@ -131,14 +131,10 @@ obviously a stand-in.
 
 A colour that fails WCAG AA contrast is refused (`packages/brand-config/src/colour.ts`).
 
-**Branding a new deployment:**
-
-1. Set the domains, fonts and assets in `packages/brand-config` and run `pnpm tokens:build`.
-2. Build and deploy.
-3. In Ops Settings, set the `brand.*` names, senders and support line; propose the legal identity
-   and have a second person activate it.
-4. Add and launch the cities.
-5. Import the configuration packages that fit, and the current rule pack.
+**Branding a new deployment:** fill in the company setup kit (`company-kit/`) and run
+`pnpm kit:check` and `pnpm kit:apply`: it builds the brand, the logos and the design tokens, imports
+the company's settings as drafts for a second person, and creates its cities and service lines.
+Steps: [Set up for a new company](new-company.md). Then import the current rule pack.
 
 The guard test `packages/brand-config/test/no-old-brand.test.ts` fails if a name the product must
 not carry appears anywhere in the repository. Design: [re-skin.md](../../design/re-skin.md).

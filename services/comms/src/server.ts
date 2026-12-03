@@ -272,6 +272,7 @@ const bot =
         ...whatsappFlows,
         brandName: brand.productName,
         logger,
+        edition: config.PLATFORM_EDITION,
       })
     : undefined;
 

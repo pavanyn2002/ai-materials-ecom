@@ -5,10 +5,11 @@
 // against the shipped one: every operation it serves must be in the shipped document, the same or
 // narrower (a list of values without the other product's, as custom fields' record types), and
 // the shipped document is put back after each export.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 export const CORE_API_DOC = 'packages/contracts/openapi/core-api.json';
 const EDITION_TS = 'packages/kernel/src/edition.ts';
+export const I18N_MANIFESTS = 'packages/contracts/src/i18n-manifests';
 const METHODS = ['get', 'put', 'post', 'delete', 'patch', 'options', 'head', 'trace'];
 
 /**
@@ -74,4 +75,19 @@ export function exportKeepingShipped(exportAll, inspect) {
   } finally {
     writeFileSync(CORE_API_DOC, shipped);
   }
+}
+
+/**
+ * The generated i18n manifests whose app is not in this tree (`apps/<app>/scripts/i18n-manifest.ts`
+ * writes `<app>.ts`): none in the repository; in a product's tree the packaging removes the cut
+ * app's (Pro's in Materials), so a manifest left over is one nothing regenerates or checks.
+ */
+export function strayI18nManifests(
+  dir = I18N_MANIFESTS,
+  hasApp = (app) => existsSync(`apps/${app}/scripts/i18n-manifest.ts`),
+) {
+  return readdirSync(dir)
+    .filter((file) => file.endsWith('.ts'))
+    .map((file) => file.slice(0, -3))
+    .filter((app) => !hasApp(app));
 }

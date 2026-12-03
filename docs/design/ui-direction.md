@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | v1.1, 2026-10-14: motion-led (§6) |
-| **Applies to** | `apps/web` (storefront and customer area), `apps/pro`, `apps/seller`, new `apps/ops` modules |
+| **Applies to** | `apps/web` (storefront and customer area), `apps/seller`, new `apps/ops` modules |
 | **Inputs** | PRD §13 (principles, design system); `rules/ecc/web/design-quality.md`; ECC `frontend-design-direction` (the owner's "taste" ask); ADR-0014 (tokens and components) |
 
 Decide the direction before the first screen; then defend it on every one. Coherence beats novelty: one brand, one token set, one component library, with a different **tone per surface** because the jobs differ.

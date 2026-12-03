@@ -143,7 +143,6 @@ New permissions: `cities:read` (Ops, Finance, admins) and `cities:manage` (admin
 - Security review (R3-11): `cities.test.ts`: a Bengaluru-scoped admin with `cities:manage` cannot change, launch, pause or add cities; a return's pickup from a Hyderabad order to a Bengaluru seller is Hyderabad's, by id (404 with the route's own body for Bengaluru) and in the list; a Hyderabad project's ratings are not found for Bengaluru staff. `support.test.ts`: a Bengaluru support person cannot dispute from, or link a ticket to, a Hyderabad project.
 - `packages/authz/test/city-scope.test.ts`: `cityScopeOf` and `inCityScope`.
 - Playwright: web `cities.spec.ts` (the chooser from the header, choosing Hyderabad keeps it and opens its generated page, Chennai's coming-soon page with its lead form, a city nobody knows is a 404); Ops `cities.spec.ts` (the registry's readiness, pause and resume, the admin limited to Hyderabad sees no Bengaluru quick job by list or id, GSTR-8 by state).
-- Smoke (`scripts/smoke-quick-jobs.ts` `smokeSecondCity`, run by `pnpm smoke` on the stack): a Hyderabad quick job from booking to release across core-api and Payments, whose commission invoice is issued by the seeded Telangana GSTIN and the vendor's own invoice names Telangana as the place of supply; a booking in planned Chennai is refused. The demo vendor serves 500032 for it.
 - Unit: web `city-registry.test.ts` and the header's city in `site.test.tsx`; Ops `cities.test.ts` and GSTR-8's state column in `tax.test.ts`.
 
 ## 9. Open questions

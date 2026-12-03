@@ -5,7 +5,7 @@
 | **Status** | Built v1.0, 2026-11-28 (chrome and tokens half; the landing pages half adds its own section below) |
 | **Plan task** | TB-02 (`PRODUCT_PLAN.md` §4, Phase FN) |
 | **Inputs** | ADR-0025 (the design system's stack: tokens, React Aria, Tailwind 4, the chrome package); `ui-direction.md`; `ops-dark-theme.md` (R2-65); `configuration.md` §10 S4 (runtime `brand.*` colours) |
-| **Deployable** | `packages/brand-config` (theme seeds), `packages/design-tokens` (`@brand/tokens`: generated tokens, fonts), `packages/site-ui` (`src/chrome/*`), and the frames of `apps/web`, `apps/pro`, `apps/seller` and `apps/ops` |
+| **Deployable** | `packages/brand-config` (theme seeds), `packages/design-tokens` (`@brand/tokens`: generated tokens, fonts), `packages/site-ui` (`src/chrome/*`), and the frames of `apps/web`, `apps/seller` and `apps/ops` |
 
 ---
 

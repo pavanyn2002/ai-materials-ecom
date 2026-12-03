@@ -41,7 +41,8 @@ can do in it.
 ## Technical guide
 
 [Architecture](technical/architecture.md), [implementation](technical/implementation.md),
-[configuration](technical/configuration.md), [deployment](technical/deployment.md),
+[configuration](technical/configuration.md),
+[set up for a new company](technical/new-company.md), [deployment](technical/deployment.md),
 [development and testing](technical/development-and-testing.md),
 [integrations](technical/integrations.md) and
 [security and compliance](technical/security-and-compliance.md).

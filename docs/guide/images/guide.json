@@ -1463,7 +1463,7 @@
         "step": 10,
         "title": "Save it for a second admin",
         "caption": "A rule that changes records waits for a second admin. Its page says in plain words what it will do.",
-        "route": "/settings/automations/crm.idle_leads_740",
+        "route": "/settings/automations/crm.idle_leads_211",
         "file": "10-save-it-for-a-second-admin.jpg",
         "width": 1440,
         "height": 900
@@ -1474,7 +1474,7 @@
         "step": 11,
         "title": "A second admin activates it",
         "caption": "The second admin activates the rule in their own session. From then on its run log shows each time it acted.",
-        "route": "/settings/automations/crm.idle_leads_740",
+        "route": "/settings/automations/crm.idle_leads_211",
         "file": "11-a-second-admin-activates-it.jpg",
         "width": 1440,
         "height": 900

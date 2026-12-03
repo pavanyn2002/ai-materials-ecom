@@ -189,7 +189,10 @@ const scenarios = {
     exec: 'probe',
   },
 };
+/** The multi-city traffic reads Projects' packages: none without Projects (load-r3.ts). */
+const CITY_CLASSES = ['cityRead', 'cityPackages', 'cityPrice', 'cityQuote'];
 for (const cls of Object.keys(LAUNCH_PEAK_PER_HOUR)) {
+  if (R3.cities.length === 0 && CITY_CLASSES.includes(cls)) continue;
   scenarios[cls] = {
     executor: 'constant-arrival-rate',
     rate: Math.max(1, Math.round(LAUNCH_PEAK_PER_HOUR[cls] * MULTIPLIER)),

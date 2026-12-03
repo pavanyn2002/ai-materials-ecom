@@ -134,7 +134,9 @@ async function activateOne(page: Page, url: string) {
   await page.goto(url);
   await page.locator('summary', { hasText: 'Activate…' }).first().click();
   await page.getByRole('button', { name: /^Yes, activate/ }).click();
-  await expect(notice(page, 'Activated.')).toBeVisible();
+  // The notice's own words: `hasText` is a case-blind substring, and the waiting revision's alert
+  // (also a status) says "until one is activated." before the activation has happened (FE-09).
+  await expect(notice(page, 'Activated. It')).toBeVisible();
 }
 
 test('guide: rename and recolour the platform, choose a theme and add a language', async ({

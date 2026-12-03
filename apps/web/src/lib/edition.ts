@@ -95,6 +95,8 @@ export const PATH_PARTS: PathParts = [
   ['/account/trade', 'commerce'],
   ['/account/supply', 'commerce'],
   ['/account/voice', 'commerce'],
+  // Asking about one's own orders (voice-support.md, TD-25) answers from the store's orders.
+  ['/account/support/ask', 'commerce'],
   // The shop's route handlers (the proxy leaves /api alone; core-api refuses what they call):
   // listed so a cut drops them.
   ['/api/uploads/gstr2b', 'commerce'],

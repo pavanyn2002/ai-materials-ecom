@@ -288,7 +288,7 @@ The first two are safety and have no tolerance; the last two are usefulness.
 | Capability | Built | Left |
 |---|---|---|
 | Transcript | core-api route over the existing speech-to-text port; nothing stored | a live recogniser (the owner's provider contract); Kannada (the port names `en-IN` and `hi-IN`) |
-| Order drafts | core-api draft, line match and confirmation; the guard rules; web page `/account/voice` (en, hi, kn) with recording, the editable transcript and draft, per-line confirmation | Hindi number words and units (a Hindi transcript's quantities are left blank today); adding to a BOQ or an RFQ instead of the cart; Seller Hub and Pro |
+| Order drafts | core-api draft, line match and confirmation; the guard rules; web page `/account/voice` (en, hi, kn) with recording, the editable transcript and draft, per-line confirmation | Hindi number words and units (a Hindi transcript's quantities are left blank today); adding to a BOQ or an RFQ instead of the cart; Seller Hub |
 | Support answers | core-api answer over the person's checkouts and orders; web page `/account/support/ask` with citations, times, links, stale and unknown states and the hand-off | a business's purchase orders, RFQs, returns, shipments' tracking events and payments' own ledger as facts; answers in Hindi and Kannada; spoken answers |
 | Evaluation | the set, the measures, the thresholds, run against the fakes on every build | the live run over recorded site audio (§8.3) |
 

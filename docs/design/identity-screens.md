@@ -5,7 +5,7 @@
 | **Status** | Built 2026-11-25 against the defaults in §9 |
 | **Plan task** | FS-03 (`PRODUCT_PLAN.md` §4, "Missing screens"); closes the screen gaps of R2-30 and R0-05 in `screens-gap-audit.md` |
 | **Inputs** | `identity.md` (§3 roles, §4.4 invitations, §4.6 step-up, §5 admin routes); `pro-team.md` (T1, T2) |
-| **Deployable** | `apps/ops`, `apps/pro`, `apps/seller`, `apps/web`; one additive field in `services/identity` (no migration) |
+| **Deployable** | `apps/ops`, `apps/seller`, `apps/web`; one additive field in `services/identity` (no migration) |
 
 ---
 

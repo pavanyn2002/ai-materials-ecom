@@ -40,9 +40,14 @@ import { createPaymentsClient } from '../packages/contracts/src/clients/payments
 import { createSearchClient } from '../packages/contracts/src/clients/search/index';
 import { guideProductPhoto } from '../packages/site-ui/e2e/product-photos';
 import { check, eventually, skipped, sleep, smokeEdition, started, step } from './smoke-kit';
-import { smokeMarketplace } from './smoke-marketplace';
-import { anchorSeller, smokeMaterials } from './smoke-materials';
-import { smokeQuickJobs, smokeSecondCity } from './smoke-quick-jobs';
+// The products' steps, through the one import a product's tree points at the other's `-off` file.
+import {
+  anchorSeller,
+  smokeMarketplace,
+  smokeMaterials,
+  smokeQuickJobs,
+  smokeSecondCity,
+} from './editions/index';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const target = process.argv.find((a) => a.startsWith('--env='))?.split('=')[1] ?? 'local';

@@ -23,6 +23,7 @@ import { madeByHand, provenanceOf } from '../src/modules/customise';
 import {
   DEMO_EMAIL_DOMAIN,
   demoLeads,
+  demoSeedParts,
   demoSeedRefusal,
   generator,
   MAX_DEMO_LEADS,
@@ -170,6 +171,12 @@ describe('the fixed-clock hook (§10.4, ADR-0021)', () => {
 });
 
 describe('the demo seed (§10.4)', () => {
+  it("seeds each product's data only where the edition has it (editions.md §2.2)", () => {
+    expect(demoSeedParts('combined')).toEqual({ shop: true, stageTemplates: true });
+    expect(demoSeedParts('materials')).toEqual({ shop: true, stageTemplates: false });
+    expect(demoSeedParts('projects')).toEqual({ shop: false, stageTemplates: true });
+  });
+
   it('runs on staging and developers’ stacks only', () => {
     expect(demoSeedRefusal({ APP_ENV: 'staging', NODE_ENV: 'production' })).toBeNull();
     expect(demoSeedRefusal({ APP_ENV: 'development', NODE_ENV: 'development' })).toBeNull();

@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Draft v0.2, 2026-10-21: built against the defaults in §9; v0.2 adds the review's fixes (goods cancelled before the installation's hold is held, installations out of the unpaid-bookings cap, the paid event's amount, the cancel cutoff under the lock, Ops' board and form) and Q8 |
 | **Plan task** | R2-17 |
-| **Inputs** | R2 plan §6 row R2-17 and U11; ADR-0024 U11; `quick-jobs.md` (R1-25: holds, dispatch, completion, the 72-hour release, Q1–Q7); `packages.md` (R1-26: package quotes from the city's platform rates, K1–K5); `marketplace-orders.md` (R1-13: carts, checkouts, split intents, seller orders, cancellation); `samples.md` (R2-10: something extra bought with the cart); `catalogue.md` (categories, work items, net quantity); `payments-ledger.md` (holds) |
+| **Inputs** | R2 plan §6 row R2-17 and U11; ADR-0024 U11; Projects' quick jobs (R1-25: holds, dispatch, completion, the 72-hour release, Q1–Q7) and packages (R1-26: package quotes from the city's platform rates, K1–K5), whose notes are not in this product; `marketplace-orders.md` (R1-13: carts, checkouts, split intents, seller orders, cancellation); `samples.md` (R2-10: something extra bought with the cart); `catalogue.md` (categories, work items, net quantity); `payments-ledger.md` (holds) |
 | **Deployable** | `services/payments` (a share's own purpose, no migration); `services/core-api` modules `catalogue` (a category's installation package), `commerce` (the cart's installations, the checkout's installation shares) and `projects` (installation quick jobs), migration `0084_installation`; `packages/contracts` (events); `services/comms` (choose a time); `apps/ops` (the category's installation), `apps/web` (cart, checkout, order, job) |
 
 ---
@@ -26,7 +26,7 @@ A customer buying tiles, laminate or wallpaper can **add installation** to the l
 
 It does **not**:
 - price anything new: the price is a package quote (Catalogue and Pricing, K1);
-- dispatch, release or refund in a new way: quick jobs and Payments do (quick-jobs.md §3, §4);
+- dispatch, release or refund in a new way: quick jobs and Payments do;
 - offer installation on trade checkouts (a business buyer), project materials lists or samples (Q7);
 - cancel an installation when delivered goods are returned later: the customer or Ops cancel the job (Q6).
 
@@ -36,7 +36,7 @@ It does **not**:
 | N2 | An installation's price is a package quote saved in the checkout's commit, frozen (K2, Q1): the job's amount, GST and taxable value are the quote's totals, with the platform fee on top as for any quick job |
 | N3 | The checkout's one payment funds a hold per seller order and a hold per installation (purpose `quick_job`); what the customer pays = goods total − discount + installations, and the customer sees that sum before paying (`PRICE_CHANGED`) |
 | N4 | An installation job is dispatched only after its goods order is delivered: until then it is `unscheduled` and has no time, no booking and no vendor |
-| N5 | Cancelling or lapsing the goods order before delivery cancels its installations; a cancelled installation refunds everything its hold still holds, to source (Q6 of quick-jobs.md) |
+| N5 | Cancelling or lapsing the goods order before delivery cancels its installations; a cancelled installation refunds everything its hold still holds, to source (quick jobs' Q6) |
 | N6 | One live installation per order line (database unique index) |
 
 ## 2. Data model (`core_api` schema, migration `0084_installation`)
@@ -68,7 +68,7 @@ Installation jobs use the quick-job machine (`QUICK_JOB`) with one state added:
 | `unscheduled` → `paid` | the customer chooses a free time (delivered only, else 409 `NOT_DELIVERED`): the best-placed free installer's time is held as at booking; `projects.quick_job.booked.v1` | customer |
 | `unscheduled` → `refunding` | cancelled: by the customer or Ops at any time before a time is chosen; by the system on `commerce.seller_order.cancelled.v1` for the job's order | customer, Ops, system |
 
-From `paid` on, the job is an ordinary quick job (quick-jobs.md §3): Ops confirm, the vendor accepts, completes, the customer approves or the 72 hours release it; cancelling follows quick jobs' rules (the 4-hour cutoff once it has a time).
+From `paid` on, the job is an ordinary quick job: Ops confirm, the vendor accepts, completes, the customer approves or the 72 hours release it; cancelling follows quick jobs' rules (the 4-hour cutoff once it has a time).
 
 ## 4. API
 
@@ -101,7 +101,7 @@ Consumed by quick jobs: `commerce.seller_order.delivered.v1` and `commerce.selle
 ## 6. Money
 
 - **Holds.** The split intent's shares are the seller orders' (purpose `order`) and the installations' (purpose `quick_job`, reference the job id, amount = the quote's total + platform fee + its GST). One capture funds all; Payments publishes `payments.hold.held.v1` per hold with its own purpose, so quick jobs hear their holds as for a booking.
-- **Release.** As any quick job (quick-jobs.md §4): Pricing's breakdown with the commission for `party:`, `service:`, the service's group (`category:`) or `default` (pricing.md §6), never the goods' category; the vendor's supply invoice or the platform's s.9(5) invoice; the platform-fee invoice. Q5 holds: the breakdown releases exactly the hold.
+- **Release.** As any quick job: Pricing's breakdown with the commission for `party:`, `service:`, the service's group (`category:`) or `default` (pricing.md §6), never the goods' category; the vendor's supply invoice or the platform's s.9(5) invoice; the platform-fee invoice. Q5 holds: the breakdown releases exactly the hold.
 - **Cancellation.** The job moves to `refunding` and what the hold still holds is refunded to source (`paymentsKey(jobId, 'refund')`); the sweep asks again as for any cancelled quick job. The goods order's own refund is the order's (marketplace-orders.md).
 
 ## 7. Failure modes

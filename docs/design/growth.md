@@ -5,7 +5,7 @@
 | **Status** | v1.0, 2026-10-18 (built in R2-02) |
 | **Plan task** | R2-02 |
 | **Inputs** | PRD §5.4 (referral and loyalty: trade points redeemable against orders), §9 (referral programme), §11 levers 9 (vendor referral rewards) and the customer referral, §19 (points that convert to value are in scope); R2 plan U5, §5.2; compliance note §5.5 (points are discounts, never stored value); `promotions.md` (owned coupons, {Brand}'s contribution) |
-| **Deployable** | `services/core-api` module `growth`; screens in `apps/web` (refer a friend, points), `apps/pro` (refer a vendor) and `apps/ops` (programme settings, referrals) |
+| **Deployable** | `services/core-api` module `growth`; screens in `apps/web` (refer a friend, points) and `apps/ops` (programme settings, referrals) |
 
 ---
 

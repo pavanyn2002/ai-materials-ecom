@@ -5,7 +5,7 @@
 | **Status** | Draft v0.1, 2026-10-22: built against the defaults in §9 |
 | **Plan task** | R2-67 |
 | **Inputs** | R2 plan §6 row R2-67; `communications.md` §6 (the preference table, quiet hours deferred to R2) and I2; `growth.md` §5 (`growth.referral.rewarded.v1`'s message deferred here); `compliance.md` K5 (marketing consent is Identity's); `configuration.md` §S3 (named defaults become settings) |
-| **Deployable** | `services/comms` (rules, the consent copy, quiet hours in the notifier and dispatcher, the referral route; migrations `0007_notification_preferences`, `0008_marketing_consent_fixes`); `packages/contracts` (the referral link); `apps/web` (`/account/notifications`), `apps/pro` and `apps/seller` (`/notifications`) |
+| **Deployable** | `services/comms` (rules, the consent copy, quiet hours in the notifier and dispatcher, the referral route; migrations `0007_notification_preferences`, `0008_marketing_consent_fixes`); `packages/contracts` (the referral link); `apps/web` (`/account/notifications`), `apps/seller` (`/notifications`) |
 
 ---
 

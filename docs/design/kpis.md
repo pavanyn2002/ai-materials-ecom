@@ -25,7 +25,7 @@ Every KPI is computed from analytics events, each mapped from one domain event b
 
 `infra/athena/kpis.sql` holds one query per KPI over `analytics.events`; `kpisOf` in `packages/analytics/src/kpis.ts` computes the same from a list of events.
 
-The analytics package is shared, so `kpisOf` also computes the other product's KPIs: the project funnel, on-time milestones, quick-job dispatch, the materials attach rate per project, the platform score, weekly active Pro accounts and AMC renewals. Their events are never published in this product, so they stay empty or null; this note does not describe them.
+The analytics package is shared, so `kpisOf` also returns the other product's KPIs. Their events are never published in this product, so they stay empty or null; this note does not describe them.
 
 **Events added for the KPIs** (new versions, as ADR-0002 requires for new fields; producers emit the new one, and Comms and Analytics accept both):
 
@@ -53,7 +53,7 @@ R2's exit criteria (R2 plan §1) and PRD §2 ask for seven figures; five of them
 | Promotion uplift | `marketplace_checkout_paid` (`.v2`) | `promotedCheckoutShare`: the share of the period's checkouts with a discount; `promotionUplift`: the promoted checkouts' average order value (`total_paise`, before the discount) over the others', less 1 | Null without both kinds of checkout. A basket-size uplift, not incrementality: that needs a holdout (Q-R4) |
 | POS adoption | `pos_bill_recorded` (`pos.bill.recorded.v1`, new); `seller_order_paid` | `posBills`, `posSellers`: counter bills recorded and the distinct sellers billing in the period; `posAdoption`: `posSellers` over the active sellers (a marketplace order paid or a counter bill in the period) | A bill counts in the IST day it was billed (`billed_at` is the analytics event's time), not the day it synced; a replayed sync raises nothing. Returns are not counted (Q-R5) |
 
-**The period window.** A KPI over plans ending "in the period" needs the period's dates, which a list of events does not carry. `kpisOf` takes an optional third argument, `{ from, until }` (IST dates, `until` exclusive); without it the window is the IST days its events span. `kpis:load` passes each row's own (a day, a week from Monday, a month; `all` to the day after the last event). Only the other product's AMC renewal rate reads it.
+**The period window.** A KPI over plans ending "in the period" needs the period's dates, which a list of events does not carry. `kpisOf` takes an optional third argument, `{ from, until }` (IST dates, `until` exclusive); without it the window is the IST days its events span. `kpis:load` passes each row's own (a day, a week from Monday, a month; `all` to the day after the last event). None of this product's KPIs reads it.
 
 **The weekly period.** `kpis:load` adds `period = 'week'` rows (IST weeks from Monday, `starts_on` the Monday), beside `day`, `month` and `all`. The tickets trend reads them.
 

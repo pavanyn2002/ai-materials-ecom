@@ -1,6 +1,14 @@
 // The WhatsApp flows' questions and answers (docs/design/whatsapp-onboarding.md §3.2): pure, so
 // every step and branch is tested without a database. bot.ts keeps the state and sends the replies.
 // Nothing here takes consent or a declaration (W1); PAN and GSTIN answers are masked for the inbox.
+// Each edition offers its own sign-ups only (editions.md E-D9, as Identity's kinds of business).
+import {
+  DEFAULT_EDITION,
+  partOn,
+  productOn,
+  type Edition,
+  type EditionPart,
+} from '@platform/kernel';
 import type { FlowKind } from './db/schema';
 import { MAX_OPTION_TITLE, type SessionOption } from './providers';
 
@@ -36,6 +44,8 @@ export interface FlowContext {
   brand: string;
   services: readonly Choice[];
   trades: readonly Choice[];
+  /** The deployment's edition (editions.md §4.3): its flows only. Unset: the default edition. */
+  edition?: Edition | undefined;
 }
 
 /** What the customer sent: text, a tapped choice, or a photo or document. */
@@ -174,11 +184,38 @@ const ENTRY: Record<string, FlowKind | 'menu'> = {
 };
 const KINDS: readonly FlowKind[] = ['enquiry', 'vendor', 'seller', 'trade'];
 
-/** An entry word or a menu choice: which flow to start, or the menu; null for anything else. */
-export function entryOf(input: FlowInput): FlowKind | 'menu' | null {
+/**
+ * The part each flow's sign-up belongs to (editions.md E-D9, as Identity's `orgKindOn`): a vendor
+ * is Pro's, a seller Seller Hub's, a trade account buys from the store; an enquiry is the CRM's,
+ * in every edition.
+ */
+const FLOW_PARTS: Record<FlowKind, EditionPart | null> = {
+  enquiry: null,
+  vendor: 'app.pro',
+  seller: 'app.seller',
+  trade: 'commerce',
+};
+
+/** The flows an edition offers: Materials no vendor sign-up, Projects no seller or trade account. */
+export function flowKindsOf(edition: Edition = DEFAULT_EDITION): FlowKind[] {
+  return KINDS.filter((kind) => {
+    const part = FLOW_PARTS[kind];
+    return part === null || partOn(edition, part);
+  });
+}
+
+/**
+ * An entry word or a menu choice: which flow to start, or the menu; null for anything else. A
+ * flow the edition does not offer, asked for by word or by an old menu's button, shows the menu.
+ */
+export function entryOf(input: FlowInput, edition?: Edition): FlowKind | 'menu' | null {
   const chosen = input.replyId?.startsWith('start:') ? input.replyId.slice(6) : null;
-  if (chosen && (KINDS as readonly string[]).includes(chosen)) return chosen as FlowKind;
-  return ENTRY[words(input.text)] ?? null;
+  const entry =
+    chosen && (KINDS as readonly string[]).includes(chosen)
+      ? (chosen as FlowKind)
+      : (ENTRY[words(input.text)] ?? null);
+  if (entry === null || entry === 'menu') return entry;
+  return flowKindsOf(edition).includes(entry) ? entry : 'menu';
 }
 
 /** Commands at any step (§3.2). */
@@ -193,13 +230,26 @@ export function commandOf(input: FlowInput): 'stop' | 'human' | 'menu' | null {
   return null;
 }
 
+const MENU_TITLE: Record<FlowKind, string> = {
+  enquiry: 'Get a quote',
+  vendor: 'Work with us',
+  seller: 'Sell with us',
+  trade: 'Trade account',
+};
+
+/** The enquiry's words where the edition sells no work, only materials (a quote is for work). */
+const SHOP_ENQUIRY_TITLE = 'Ask about materials';
+
+/** A flow's menu title in this edition. */
+const menuTitle = (kind: FlowKind, edition: Edition = DEFAULT_EDITION): string =>
+  kind === 'enquiry' && !productOn(edition, 'projects') ? SHOP_ENQUIRY_TITLE : MENU_TITLE[kind];
+
 export const menu = (ctx: FlowContext): Prompt => ({
   text: `Welcome to ${ctx.brand}. What would you like to do?`,
   options: [
-    option('start:enquiry', 'Get a quote'),
-    option('start:vendor', 'Work with us'),
-    option('start:seller', 'Sell with us'),
-    option('start:trade', 'Trade account'),
+    ...flowKindsOf(ctx.edition).map((kind) =>
+      option(`start:${kind}`, menuTitle(kind, ctx.edition)),
+    ),
     option('human', 'Talk to a person'),
   ],
 });

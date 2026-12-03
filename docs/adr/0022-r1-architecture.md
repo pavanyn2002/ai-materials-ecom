@@ -9,7 +9,7 @@
 
 ## Context
 
-R1 adds about ten business domains, three apps and several third-party providers onto the R0 platform. Each domain could have become a new service and could have priced, taxed and stored files its own way. These decisions settle the shared shape once, before any R1 module is written. This record describes them for the Materials product: the store, sellers, delivery and trade buying.
+R1 adds about ten business domains, new apps and several third-party providers onto the R0 platform. Each domain could have become a new service and could have priced, taxed and stored files its own way. These decisions settle the shared shape once, before any R1 module is written. This record describes them for the Materials product: the store, sellers, delivery and trade buying. The other product's domains, app and journeys (projects, quotes and contracts, the Pro app, field inspections) were removed from this product and are left out here.
 
 ## Decision
 
@@ -45,7 +45,6 @@ Carts and orders store its result as a **price snapshot**: the inputs, the break
 **T8. The apps are Next.js 15 App Router on `@brand/ui`.**
 - `web` renders public pages on the server, with caching.
 - `web` is an installable PWA.
-- Field mode is a PWA route group in `ops` with an offline IndexedDB queue.
 
 **T9. Customers, trade buyers and sellers sign in with R0's OTP** and switch organisation through R0 memberships.
 

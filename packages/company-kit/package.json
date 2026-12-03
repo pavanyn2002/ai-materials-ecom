@@ -1,0 +1,21 @@
+{
+  "name": "@platform/company-kit",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The company setup kit: checks and applies company-kit/ (brand, logos, configuration, cities, providers); the adapter contract",
+  "exports": {
+    ".": "./src/index.ts",
+    "./adapter-contract": "./src/adapter-contract.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@brand/config": "workspace:^",
+    "@platform/contracts": "workspace:^",
+    "@platform/kernel": "workspace:^",
+    "zod": "^4.6.7"
+  }
+}

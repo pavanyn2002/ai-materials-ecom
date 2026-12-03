@@ -5,7 +5,7 @@
 | **Status** | v1.0, 2026-11-27 (FG-04) |
 | **Plan task** | FG-04 (`PRODUCT_PLAN.md` §4 Phase FG) |
 | **Inputs** | The FG-04 row; `catalogue.md` I4 and §9 Q1 (a category's BIS scheme, the product's licence; "Ops sets the rest per category"); `marketplace-operations.md` M4 (sellers' proposals); `market-pain-points.md` H6, D4 and `material-proof.md` (fake cement, TMT bars, ISI-marked wires and plywood); `service-licences.md` (TC-06: the agent's RERA registration, the platform's own); `adaptability.md` §5.2 (enquiry lines and offerings, D40's property sale); `configuration.md` (settings, C1); `docs/compliance-checklist.md` §5, §14.12 |
-| **Deployable** | `services/core-api` (`catalogue`: the Quality Control Order setting, the tree, proposals; `enquiries`: offerings and the format setting; migration 0228); `apps/seller` (the proposal form); `apps/ops` (a category's BIS mark, a proposal's licence, an offering's RERA project); `apps/pro` (an offering's RERA project); `apps/web` (the listing) |
+| **Deployable** | `services/core-api` (`catalogue`: the Quality Control Order setting, the tree, proposals; `enquiries`: offerings and the format setting; migration 0228); `apps/seller` (the proposal form); `apps/ops` (a category's BIS mark, a proposal's licence, an offering's RERA project); `apps/web` (the listing) |
 
 An engineering reading of the statutes, not legal advice. Every value they set is a setting marked "CA/lawyer to confirm".
 

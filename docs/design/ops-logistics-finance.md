@@ -7,7 +7,7 @@ can complete its main flow in an app. The back ends are built, gated and merged:
 [logistics.md](logistics.md) §3, §4 (shipments, holidays, parcel defaults),
 [adaptability.md](adaptability.md) §4.2 (levy rates, R3-15), §4.2–§4.3 (the levies' and
 withholding heads' return inputs, R3-16 / R3-17) and §4.4.1 (the e-invoice queue, R3-18). This
-note covers only their screens. FS-04 also built a page reconciling the Pro app's subscription
+note covers only their screens. FS-04 also built a page reconciling Pro's subscription
 charges; Pro belongs to the platform's other product, Projects, so that page is not part of this
 product.
 

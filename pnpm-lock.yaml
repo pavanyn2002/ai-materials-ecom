@@ -401,6 +401,21 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
 
+  packages/company-kit:
+    dependencies:
+      '@brand/config':
+        specifier: workspace:^
+        version: link:../brand-config
+      '@platform/contracts':
+        specifier: workspace:^
+        version: link:../contracts
+      '@platform/kernel':
+        specifier: workspace:^
+        version: link:../kernel
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+
   packages/contracts:
     dependencies:
       openapi-fetch:

@@ -17,13 +17,13 @@ Three screens a person needed and could not reach:
 
 | # | Screen | App | What was missing |
 |---|---|---|---|
-| S1 | Invoice and milestone discounting across businesses: a list and a request's page | Ops | Finance read one business at a time, by typing its ID |
+| S1 | Invoice discounting across businesses: a list and a request's page | Ops | Finance read one business at a time, by typing its ID |
 | S3 | Test certificates: a queue by standing, and an order's certificates | Ops | A mismatch is "shown to Ops" (material-proof.md Q5) but Ops had no screen |
 | S4 | Configuration packages: export, compare, import, decide, preview, activate, discard | Ops (Settings console) | Command line only (`pnpm config:diff`, `config:promote`) |
 
 Every screen is read-only except S4, whose writes are the routes that already exist; every rule
-stays in core-api. S1's milestone requests are Projects' (milestone discounting): in this product
-they are refused, so the list holds invoices only ([editions.md](editions.md) §5, L12). Out of
+stays in core-api. Milestone discounting belongs to Projects and is not part of this product: it
+is refused, so S1 holds invoices only ([editions.md](editions.md) §5, L12). Out of
 scope: a business's name beside its ID in S1 (Financing has no port to Network, and a new one for
 a label is not worth the coupling: the ID links to the business's own view and supplier page); a
 platform-wide recall view by batch (material-proof.md §11).
@@ -49,7 +49,7 @@ the indexes there are; at today's volumes a page of fifty by primary key is chea
 
 | Route | Auth | Used by |
 |---|---|---|
-| **`GET /admin/invoice-discounting/requests?status=&kind=&before=`** | `finance:reconciliation:read` (staff) | S1 list: every business's requests (invoices and milestones), newest first, each with its consent's state |
+| **`GET /admin/invoice-discounting/requests?status=&kind=&before=`** | `finance:reconciliation:read` (staff) | S1 list: every business's requests, newest first, each with its consent's state |
 | **`GET /admin/invoice-discounting/requests/:requestId`** | `finance:reconciliation:read` (staff) | S1 page: the request, its consent (subject, fields, ends, revoked, lender told), the lender's KFS once it approved (never a declined one, L4), the payment state last sent. Never the owner's `continueUrl` |
 | `GET /admin/orgs/:orgId/invoice-discounting` | `finance:reconciliation:read` | S1's per-business view, as built |
 | **`GET /admin/commerce/certificates?standing=&before=`** | `commerce:read` (staff) | S3 queue: each certificate with its order, seller, standing and latest check (`DISTINCT ON` the certificate's checks, as `latestCheck`) |
@@ -65,8 +65,8 @@ None.
 ## 6. Screens
 
 - **S1** Ops `/finance/invoice-discounting`: with no business named, "Every business's requests":
-  state tabs (all and the eight states), kind tabs (invoices and milestones, invoices, milestones),
-  each row the invoice number or milestone label (to its page), the business (to its own view),
+  state tabs (all and the eight states), the kind tabs the platform shares (a milestone tab stays
+  empty here), each row the invoice number (to its page), the business (to its own view),
   the state in words with a consent no longer standing, the date and the amount; Older and Newest.
   The lookup by business ID stays above it. `/finance/invoice-discounting/requests/<fir id>`: the
   request's facts, the lender's key fact statement as the lender's, and its consent.

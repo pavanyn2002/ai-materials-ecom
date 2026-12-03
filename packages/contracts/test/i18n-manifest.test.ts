@@ -108,9 +108,21 @@ describe('the manifest (R3-34)', () => {
     expect(fingerprint('')).toMatch(/^[0-9a-f]{16}$/);
   });
 
-  it('is generated for both apps', () => {
+  it('is generated for each app the tree has, the customer site always', () => {
     expect(I18N_MANIFEST.web.app).toBe('web');
-    expect(I18N_MANIFEST.pro.app).toBe('pro');
+    for (const [app, manifest] of Object.entries(I18N_MANIFEST)) expect(manifest.app).toBe(app);
+  });
+
+  it('treats an app the tree does not have as one with no keys', () => {
+    const webOnly = { web: MANIFEST.web };
+    expect(packProblems(pack({ pro: { jobs: { today: 'இன்று' } } }), webOnly)).toEqual([
+      'pro.jobs: not a namespace of pro',
+    ]);
+    const coverage = packCoverage(pack({}), webOnly);
+    expect(coverage.pro).toEqual({ translated: 0, total: 0, percent: 0, namespaces: {} });
+    expect(
+      servablePackMessages(pack({ pro: { jobs: { today: 'இன்று' } } }), 'pro', webOnly),
+    ).toEqual({});
   });
 });
 

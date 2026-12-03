@@ -48,7 +48,7 @@ No new events. Comms starts consuming `identity.consent.recorded.v1` (identity.m
 
 | # | Question | Default until decided |
 |---|---|---|
-| Q1 | Final wording of every policy and of the contract template | The drafts here, marked "Under legal review" (K1) |
+| Q1 | Final wording of every policy | The drafts here, marked "Under legal review" (K1) |
 | Q2 | A seller's "geographic address" (r.5(3)(a)) | The GST registration's address |
 | Q3 | Each seller's own customer-care number | Customer care runs through {Brand}'s support desk, which links every request to its order; sellers' own numbers are not collected yet |
 | Q4 | Analytics on user ids (ADR-0016): consent or legitimate use | Only domain events with ids and amounts, no page tracking, no third-party trackers; the attribution cookie is set before consent and named in the privacy notice (content.md Q3). **R1-31:** sellers' analytics add anonymous daily counts per product and offer (listed, searched, viewed, carted), reported by the storefront's server for every visitor with no customer, cookie, address or PIN code (seller-analytics.md A3, Q2); the privacy notice should name them in R1-47's legal review (owner) |

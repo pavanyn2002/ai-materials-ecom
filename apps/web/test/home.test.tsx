@@ -86,6 +86,22 @@ describe('the hero', () => {
     expect(hero).not.toContain('<dl');
   });
 
+  it('says what the shop does without Projects (the Materials edition), with no projects’ parts', () => {
+    const hero = html(
+      <HomeHero title={null} text={null} city="Bengaluru" facts={[]} hasProjects={false} />,
+    );
+    expect(hero).toMatch(
+      /<h1 id="hero-title"[^>]*>Building materials, <span[^>]*>delivered to your site\.<\/span><\/h1>/,
+    );
+    expect(hero).toContain(
+      'Building and finishing materials from checked sellers, priced with GST.',
+    );
+    expect(hero).not.toMatch(/paid for as it gets done|milestone|Start a project|hero-search/);
+    // With Projects, the projects' own line when the CMS has none.
+    const projects = html(<HomeHero title={null} text={null} city="Bengaluru" facts={[]} />);
+    expect(projects).toContain('You pay one milestone at a time');
+  });
+
   it('shows the CMS’s own title as written, and the facts when there are some', () => {
     const hero = html(
       <HomeHero

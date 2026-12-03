@@ -33,14 +33,15 @@ import {
   LANGUAGE_STATUS,
   languageMoves,
   languageName,
-  PACK_APPS,
   packMoves,
   percentText,
   servedStatus,
+  shownApps,
   type AppsCoverage,
+  type PackApp,
 } from '../../../../../lib/languages';
 import { moment } from '../../../../../lib/orders';
-import { can, type Staff } from '../../../../../lib/server';
+import { can, edition, type Staff } from '../../../../../lib/server';
 import { mayEdit, who } from '../../../../../lib/settings';
 import type { Item, ItemKind } from '../../../../../lib/customise';
 import { requireSettingsReader } from '../../data';
@@ -63,7 +64,7 @@ const MISSING_SHOWN = 40;
 // i18n-ignore: class names
 const STEP_BELOW = cn(STEP_FORM, 'border-t border-border pt-4');
 
-function CoverageTable({ apps }: { apps: AppsCoverage }) {
+function CoverageTable({ apps, shown }: { apps: AppsCoverage; shown: readonly PackApp[] }) {
   return (
     <TableScroll label={COVERAGE}>
       <table>
@@ -82,7 +83,7 @@ function CoverageTable({ apps }: { apps: AppsCoverage }) {
           </tr>
         </thead>
         <tbody>
-          {coverageRows(apps).map((row) => (
+          {coverageRows(apps, shown).map((row) => (
             <tr key={`${row.app}.${row.namespace}`} data-namespace={`${row.app}.${row.namespace}`}>
               <td>{APP_NAMES[row.app]}</td>
               <td>
@@ -131,12 +132,14 @@ async function WaitingPack({
   staff,
   returnTo,
   now,
+  shown,
 }: {
   item: Item;
   kind: ItemKind | undefined;
   staff: Staff;
   returnTo: string;
   now: Date;
+  shown: readonly PackApp[];
 }) {
   const checked = await checkPack(staff.token, item.body);
   const would = checked.data?.coverage;
@@ -155,7 +158,7 @@ async function WaitingPack({
         </span>
       </p>
       {would && (
-        <p>It would give: {PACK_APPS.map((app) => appCoverageText(app, would[app])).join('; ')}</p>
+        <p>It would give: {shown.map((app) => appCoverageText(app, would[app])).join('; ')}</p>
       )}
       <ItemActions item={item} kind={kind} staff={staff} returnTo={returnTo} now={now} />
     </div>
@@ -172,12 +175,14 @@ export default async function Language({
   const staff = await requireSettingsReader();
   const [{ code }, query] = await Promise.all([params, searchParams]);
   if (!LANGUAGE_CODE.test(code) || !isLanguageCode(code) || code === 'en') notFound();
-  const [setting, packs, coverage, kinds] = await Promise.all([
+  const [setting, packs, coverage, kinds, view] = await Promise.all([
     languageSetting(staff.token),
     packItems(staff.token),
     packCoverage(staff.token, code),
     itemKinds(staff.token),
+    edition(),
   ]);
+  const shown = shownApps(view.parts);
   const { definition, drafts: listDrafts } = setting;
   if (!definition) return <Unavailable title="Language" />;
   const entry = setting.entries.find((e) => e.code === code);
@@ -312,6 +317,7 @@ export default async function Language({
                     staff={staff}
                     returnTo={path}
                     now={now}
+                    shown={shown}
                   />
                 ))}
               </Alert>
@@ -323,12 +329,12 @@ export default async function Language({
             title="Coverage"
             lede={
               covered
-                ? PACK_APPS.map((app) => appCoverageText(app, covered.apps[app])).join(' · ')
+                ? shown.map((app) => appCoverageText(app, covered.apps[app])).join(' · ')
                 : undefined
             }
           >
             {covered ? (
-              <CoverageTable apps={covered.apps} />
+              <CoverageTable apps={covered.apps} shown={shown} />
             ) : (
               <EmptyState title="No pack in force" body="Import a pack to see what it covers." />
             )}
@@ -336,7 +342,7 @@ export default async function Language({
 
           {can(staff, 'customise:read') && (
             <Card>
-              <PackForm code={code} name={name} imports={moves.import} />
+              <PackForm code={code} name={name} imports={moves.import} apps={shown} />
             </Card>
           )}
         </div>

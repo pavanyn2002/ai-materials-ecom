@@ -39,13 +39,13 @@ It does **not**: host several companies in one deployment (configuration.md Q1 s
 | `materialsMarketplace`: the storefront and Seller Hub | on | on | Unchanged; in company mode sellers are invited (`partnerSelfOnboarding` off) |
 | **Who the operator is** | the marketplace's operator (Ops staff run it; it earns commission) | the company (Ops staff are its employees; its clients are the customers) | `operator` in the platform answer; `brand.*` is the company's own identity in company mode |
 
-The kernel's table also holds the other product's gates (`proPlans`, `projectBilling`, `publicDirectory`, `operatorMatching`, `vendorWorkspaces`). Nothing in this product reads them.
+The kernel's table also holds the other product's gates. Nothing in this product reads them.
 
 ## 3. Mode defaults
 
 `SettingDefinition.modeDefaults?: Partial<Record<PlatformMode, value>>`. `createSettings({ mode })` builds the registry with `definitionsForMode`: each `default` becomes the mode's, and `modeDefaults` lists every mode's (saas's included) for Ops. Groups read their keys from that registry. Nothing is written to the register: a saved row wins in either mode, so switching back restores the other default exactly.
 
-The one mode default built so far (`projects.shortlist.size`) is the other product's. A new one is declared on its setting.
+No setting of this product has a mode default yet (the one built so far is the other product's). A new one is declared on its setting.
 
 ## 4. API and screens
 
@@ -77,7 +77,7 @@ defineFeature('commerce.matching.enabled', {
 });
 ```
 
-The setting (declared in its module) carries the rest: its default (`default`, `modeDefaults`), its label and group, and whether a business may override (`scopes` includes `party`). `assertCatalogue` runs when the app is built (M5–M7). This product's switches are the materials features behind `materialsMarketplace`, invoice discounting (marketplace only, review first), equipment hire and review replies. The file is shared, so it also lists the other product's switches (`projects.*`, `design.*`, `labour.*`, `permits.*`, `plant.*`, `costing.*`, `reports.*`, `financing.milestone_discounting.enabled`, `network.directory.enabled`). Not features: `tax.cash_receipts.enabled` and the other product's labour guards (statutory).
+The setting (declared in its module) carries the rest: its default (`default`, `modeDefaults`), its label and group, and whether a business may override (`scopes` includes `party`). `assertCatalogue` runs when the app is built (M5–M7). This product's switches are the materials features behind `materialsMarketplace`, invoice discounting (marketplace only, review first), equipment hire and review replies. The file is shared, so it also lists the other product's switches. Not features: `tax.cash_receipts.enabled` and the other product's statutory guards.
 
 **Adding a feature:** declare `<module>.<feature>.enabled` (boolean, with `modeDefaults` where a mode differs, `party` in scopes where a business may choose) and add one `defineFeature` line; a money or contract term adds `reviewFirst: true` and ships off in both modes.
 

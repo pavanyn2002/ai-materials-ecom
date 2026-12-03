@@ -732,6 +732,43 @@ export const PRINCIPALS: Record<string, Principal> = {
     ],
   },
   /**
+   * The admin who runs `pnpm kit:apply --api` for a new company (FE-10, company-kit.md §5.2):
+   * imports the kit's package and accepts its entries, creates cities and service lines. Never
+   * activates: `staff-company-kit-second` is the second person.
+   */
+  'staff-company-kit': {
+    kind: 'staff',
+    userId: 'usr_01M4T00000000000000CMPNYKT',
+    sessionId: 'ses_company_kit',
+    roles: ['admin'],
+    permissions: [
+      'customise:read',
+      'customise:manage',
+      'config:read',
+      'config:manage',
+      'network:manage',
+      'cities:read',
+      'cities:manage',
+      'catalogue:read',
+      'catalogue:manage',
+    ],
+  },
+  /** The second person for a kit's import: activates what `staff-company-kit` accepted. */
+  'staff-company-kit-second': {
+    kind: 'staff',
+    userId: 'usr_01M4T0000000000000CMPNYKT2',
+    sessionId: 'ses_company_kit2',
+    roles: ['admin'],
+    permissions: [
+      'customise:read',
+      'customise:manage',
+      'config:read',
+      'config:manage',
+      'config:activate',
+      'network:manage',
+    ],
+  },
+  /**
    * An admin who rolls configuration back (adaptability.md §10.3): Customise and the register's
    * values drafted; and a second admin who activates what takes two.
    */

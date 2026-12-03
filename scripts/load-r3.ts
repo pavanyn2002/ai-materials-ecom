@@ -4,7 +4,8 @@
 // bidding on one word of its title with a budget the run cannot spend, so sponsored search answers
 // with an ad all through the run, and a "probe" bidding on two words with a budget of a few
 // clicks, which a burst of concurrent clicks must not overspend (sponsored-placement.md §5). The
-// second live city (Hyderabad, from the smoke run) gets its packages for the multi-city traffic.
+// second live city (Hyderabad, from the smoke run) gets its packages for the multi-city traffic;
+// packages are Projects' (docs/design/editions.md §2.2), so without Projects there is none.
 import type { createCoreApiClient } from '../packages/contracts/src/clients/core-api/index';
 import { check } from './smoke-kit';
 
@@ -111,6 +112,8 @@ export async function prepareR3(input: {
   offerId: string;
   locationId: string;
   categorySlugs: string[];
+  /** Whether the edition has Projects' packages: the multi-city traffic reads them. */
+  packages: boolean;
 }): Promise<R3Fixtures> {
   const { seller, staff, sellerOrgId } = input;
   const items = await seller.GET('/v1/orgs/{orgId}/pos/catalogue', {
@@ -138,6 +141,22 @@ export async function prepareR3(input: {
     budget: PROBE_BUDGET,
   });
 
+  return {
+    web: input.web,
+    search: input.search,
+    sellerOrgId,
+    sellerToken: input.sellerToken,
+    keyword,
+    probeKeyword,
+    probeCampaignId,
+    probeBudgetPaise: PROBE_BUDGET,
+    categorySlugs: input.categorySlugs,
+    cities: input.packages ? await citiesWithPackages(staff) : [],
+  };
+}
+
+/** The live cities with their packages: the smoke run's second city among them. */
+async function citiesWithPackages(staff: CoreApi): Promise<R3Fixtures['cities']> {
   const registry = await staff.GET('/v1/cities');
   const live = (registry.data?.cities ?? []).filter((c) => c.status === 'live');
   check(
@@ -154,17 +173,5 @@ export async function prepareR3(input: {
     if (packages.length > 0) cities.push({ slug: city.slug, packages });
   }
   check(cities.length >= 2, `packages in only ${cities.map((c) => c.slug).join(', ')}`);
-
-  return {
-    web: input.web,
-    search: input.search,
-    sellerOrgId,
-    sellerToken: input.sellerToken,
-    keyword,
-    probeKeyword,
-    probeCampaignId,
-    probeBudgetPaise: PROBE_BUDGET,
-    categorySlugs: input.categorySlugs,
-    cities,
-  };
+  return cities;
 }

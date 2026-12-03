@@ -64,7 +64,8 @@ Projects features answer `FEATURE_OFF`.
 
 The folders of Projects' ten modules with tables (projects, design, costing, plant, labour,
 permits, toolkit, scorecards, feedback, enquiries) are still in `src/modules/`, holding only their
-tables (§6). They have no routes, no wiring and no jobs.
+tables and the pure rule files that type their columns (states, state machines, values) (§6).
+They have no routes, settings, wiring or jobs.
 
 ### 2.3 The shared base
 
