@@ -34,6 +34,7 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ replace: vi.fn(), push: vi.fn(), refresh: vi.fn() }),
 }));
 vi.mock('../src/lib/server', () => ({
+  config: () => ({ OPS_URL: 'https://ops.example' }),
   coreApi: () => api,
   requireStaff: async () => staff(),
   staffOrNull: async () => (permissions.list.length ? staff() : null),
@@ -442,7 +443,7 @@ describe('the pages and the download', () => {
     const none = await download(
       new NextRequest('https://ops.example/api/customise/packages/export'),
     );
-    expect(none.headers.get('location')).toContain('error=cpk_kinds');
+    expect(none.headers.get('location')).toMatch(/^https:\/\/ops\.example\/.*error=cpk_kinds/);
     permissions.list = ['config:read'];
     expect(
       (await download(new NextRequest('https://ops.example/api/customise/packages/export'))).status,
@@ -451,6 +452,6 @@ describe('the pages and the download', () => {
     const out = await download(
       new NextRequest('https://ops.example/api/customise/packages/export'),
     );
-    expect(out.headers.get('location')).toContain('/login');
+    expect(out.headers.get('location')).toBe('https://ops.example/login');
   });
 });

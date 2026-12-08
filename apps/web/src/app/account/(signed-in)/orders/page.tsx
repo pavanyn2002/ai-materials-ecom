@@ -12,12 +12,14 @@ import {
   RecordList,
   Surface,
 } from '../../../../components/account/ds';
+import { NewestOnly } from '../../../../components/account/newest-only';
 import { CONTROL, cta, FIELD, TEXT_LINK } from '../../../../components/ds/styles';
 import { accountBuyerExtras } from '../../../../i18n/messages/account-buyer-extras';
 import { ordersPages } from '../../../../i18n/messages/orders-pages';
 import { getLocale, getT } from '../../../../i18n/server';
 import { moment, rupees } from '../../../../lib/account/format';
 import { checkoutSummary } from '../../../../lib/account/orders';
+import { LIST_CAP } from '../../../../lib/account/list-caps';
 import { coreApi, requireCustomer } from '../../../../lib/account/session';
 import { LABEL_MAX, labelFilter, labelText } from '../../../../lib/account/trade-extras';
 
@@ -130,6 +132,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
           })}
         />
       )}
+      <NewestOnly count={checkouts.length} cap={LIST_CAP.checkouts} />
     </AccountPage>
   );
 }

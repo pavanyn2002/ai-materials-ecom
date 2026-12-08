@@ -32,6 +32,21 @@ export const REFUND_STATUS: Record<string, Status> = {
   rejected: { label: 'Rejected', tone: 'neutral' },
 };
 
+/**
+ * Whether a payout is still on its way (FI-07): `pending` waits to be sent and `instructed` waits
+ * for the aggregator to settle it. Both end without anyone acting, so the screen reads itself
+ * again while one shows.
+ */
+export const payoutInFlight = (payout: { status: string }): boolean =>
+  payout.status === 'pending' || payout.status === 'instructed';
+
+/**
+ * Whether a refund is still on its way: asked for and not yet completed or failed at the
+ * aggregator. One waiting for a second approver waits for a person, not for the aggregator.
+ */
+export const refundInFlight = (refund: { status: string }): boolean =>
+  refund.status === 'requested' || refund.status === 'instructed';
+
 /** A status in words; one Payments adds later shows as itself until it is named here. */
 export const statusOf = (map: Record<string, Status>, status: string): Status =>
   map[status] ?? { label: status, tone: 'neutral' };

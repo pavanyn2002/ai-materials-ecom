@@ -321,7 +321,7 @@ export function createTransport(deps: {
       const sac = settings.at(FREIGHT_SAC, now);
       const gstRateBps = await deps.ports.gstRateBps(sac, now);
       if (gstRateBps === undefined) {
-        throw new AppError('TAX_RATE_MISSING', 500, `No GST rate for the freight SAC ${sac}.`);
+        throw new AppError('TAX_RATE_MISSING', 422, `No GST rate for the freight SAC ${sac}.`);
       }
       const load = input.load !== undefined ? input.load : await deps.loadFor(input.items);
       const band = bandOf(input.originPincode, input.sitePincode);

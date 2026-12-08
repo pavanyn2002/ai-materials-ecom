@@ -43,6 +43,16 @@ const Config = z
       .default('false')
       .transform((v) => v === 'true'),
     /**
+     * A demo install on the mock aggregator, which has no desk and sends no news by itself: a
+     * payee's account is activated as it is opened, and the jobs have the mock announce each
+     * instructed transfer as settled and each instructed refund as processed (mock-confirms.ts).
+     * Refused with any other aggregator (and the mock itself is refused in production).
+     */
+    MOCK_AUTO_CONFIRM: z
+      .enum(['true', 'false'])
+      .default('false')
+      .transform((v) => v === 'true'),
+    /**
      * The escrow bank for large projects (bank-escrow.md, D11, D25): `none` until the owner signs
      * a bank escrow partner; `mock` for local runs and tests.
      */
@@ -99,6 +109,13 @@ const Config = z
         code: 'custom',
         path: ['RECONCILE_TODAY'],
         message: 'only for local rehearsals, never where NODE_ENV is production',
+      });
+    }
+    if (config.MOCK_AUTO_CONFIRM && config.PAYMENTS_PROVIDER !== 'mock') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['MOCK_AUTO_CONFIRM'],
+        message: 'only with the mock aggregator',
       });
     }
     if (config.PAYMENTS_PROVIDER === 'mock' && production) {

@@ -243,6 +243,16 @@ describe('OTP request limits', () => {
     });
   });
 
+  it('gives one code when several requests for a contact arrive at once', async () => {
+    const answers = await Promise.all(Array.from({ length: 6 }, () => requestOtp()));
+    const statuses = answers.map((a) => a.response.status).sort();
+    expect(statuses).toEqual([200, 429, 429, 429, 429, 429]);
+    // One challenge, so one code's five attempts, not six codes' thirty.
+    const rows = await h.service.db.select().from(otpChallenges);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.consumedAt).toBeNull();
+  });
+
   it('allows five codes per identity in fifteen minutes', async () => {
     const statuses: number[] = [];
     for (let i = 0; i < 6; i += 1) {

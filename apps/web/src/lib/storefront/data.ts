@@ -13,6 +13,7 @@ import { alternativesFor } from './alternatives';
 import { BOARD_COOKIE, decodeGuestBoard } from './boards';
 import { buyBox } from './buy-box';
 import { CART_COOKIE, decodeGuestCart } from './cart';
+import { cartReadOf, type CartRead } from './cart-view';
 import {
   categoryList,
   categoryTree,
@@ -257,6 +258,19 @@ export async function myCart(
     return data ?? null;
   } catch {
     return null;
+  }
+}
+
+/**
+ * The customer's cart for the cart page, which must tell a session that is gone (the visitor's
+ * own cart is shown) from a cart that could not be read (said so, never drawn as empty).
+ */
+export async function readMyCart(token: string): Promise<CartRead> {
+  try {
+    const { data, response } = await coreApi(token).GET('/v1/cart', { params: { query: {} } });
+    return cartReadOf(data, response.status);
+  } catch {
+    return cartReadOf(undefined, null);
   }
 }
 

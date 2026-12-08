@@ -15,6 +15,8 @@ export async function runJobsOnce(services: PaymentServices): Promise<number> {
   // Bank escrow (bank-escrow.md §9): {Brand}'s shares, and deposits that ended closed at the bank.
   const shared = await services.escrow.instructPendingShares();
   const closedDeposits = await services.escrow.closeEndedDeposits();
+  // A demo's mock aggregator says what it did (MOCK_AUTO_CONFIRM); 0 everywhere else.
+  const confirmed = await services.mockConfirms.confirmInstructed();
   const processed = await services.webhooks.processPending();
   // E-invoices first (adaptability.md §4.4): a document registered now gets its PDF in this run.
   const einvoiced = await services.einvoices.processPending();
@@ -30,6 +32,7 @@ export async function runJobsOnce(services: PaymentServices): Promise<number> {
     paid +
     shared +
     closedDeposits +
+    confirmed +
     processed +
     einvoiced +
     documents +

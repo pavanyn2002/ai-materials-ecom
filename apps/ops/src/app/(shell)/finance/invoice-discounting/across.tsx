@@ -4,6 +4,7 @@
 import Link from 'next/link';
 import { CODE, HINT, ListCard, Pager, ROW_LINK, cn } from '../../../../components/ds';
 import { Badge, EmptyState, ErrorState, TableScroll } from '../../../../components/kit';
+import { NameOrId } from '../../../../components/person';
 import { TabLinks } from '../../../../components/tab-links';
 import {
   KIND_LABEL,
@@ -25,7 +26,7 @@ const KINDS = [
   { key: 'milestone', label: `${KIND_LABEL.milestone}s` },
 ] as const;
 
-function Rows({ list }: { list: AcrossList }) {
+function Rows({ list, parties }: { list: AcrossList; parties: ReadonlyMap<string, string> }) {
   const label = `Requests: ${list.requests.length}${list.next ? ' (more on the next page)' : ''}`;
   return (
     <TableScroll label={label}>
@@ -58,7 +59,7 @@ function Rows({ list }: { list: AcrossList }) {
                 </td>
                 <td>
                   <Link href={pageFor(r.orgId)} className={ROW_LINK}>
-                    <code className={CODE}>{r.orgId}</code>
+                    <NameOrId id={r.orgId} name={parties.get(r.orgId)} />
                   </Link>
                 </td>
                 <td>
@@ -80,10 +81,13 @@ function Rows({ list }: { list: AcrossList }) {
 
 export function AcrossBusinesses({
   list,
+  parties,
   filter,
   paged,
 }: {
   list: AcrossList | null;
+  /** Businesses' legal names by org id, where the viewer may read them; else the ids show. */
+  parties: ReadonlyMap<string, string>;
   filter: AcrossFilter;
   /** This is a page after the first. */
   paged: boolean;
@@ -110,7 +114,7 @@ export function AcrossBusinesses({
       ) : list.requests.length === 0 ? (
         <EmptyState title="None" body="No request is in this view." />
       ) : (
-        <Rows list={list} />
+        <Rows list={list} parties={parties} />
       )}
       <Pager
         label="Request pages"

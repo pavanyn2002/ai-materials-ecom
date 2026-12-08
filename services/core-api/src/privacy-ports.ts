@@ -54,6 +54,8 @@ export function corePersonalDataParts(deps: {
     ...part(work?.enquiries),
     ...part(goods?.boards),
     ...part(goods?.rooms),
+    // What they asked Ops to add to the catalogue, in their own words (buyer-extras.md DL11).
+    ...part(goods?.catalogue),
     growthPersonalData(base),
     crmPersonalData({ ...base, sealer: createSealer(deps.crm.dataKey) }),
     pricingPersonalData(base),

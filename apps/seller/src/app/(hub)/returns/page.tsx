@@ -20,7 +20,7 @@ import {
 } from '../../../components/ds';
 import { CoreApiUnavailable, hubSettings, troubledOrders } from '../../../lib/api';
 import { moment, rupees } from '../../../lib/format';
-import { RETURN_REASON_TEXT, RETURN_TEXT } from '../../../lib/orders';
+import { RETURN_REASON_TEXT, returnText, returnTitle } from '../../../lib/orders';
 import { requireSeller } from '../../../lib/session';
 import { runtimeBrand } from '../../../lib/brand';
 
@@ -73,7 +73,7 @@ function ReturnsTable({ orders }: { orders: readonly Troubled[] }) {
                   <td className={TABLE.td}>
                     <span className="block font-medium">
                       {r
-                        ? `Return: ${RETURN_REASON_TEXT[r.reason] ?? r.reason}`
+                        ? `${returnTitle(r)}: ${RETURN_REASON_TEXT[r.reason] ?? r.reason}`
                         : 'Damage or shortage claim'}
                     </span>
                     {r ? (
@@ -83,11 +83,7 @@ function ReturnsTable({ orders }: { orders: readonly Troubled[] }) {
                     ) : null}
                   </td>
                   <td className={TABLE.td}>
-                    {r
-                      ? (RETURN_TEXT[r.status] ?? r.status)
-                      : c
-                        ? (CLAIM_TEXT[c.status] ?? c.status)
-                        : '—'}
+                    {r ? returnText(r) : c ? (CLAIM_TEXT[c.status] ?? c.status) : '—'}
                   </td>
                   <td className={cn(TABLE.td, TABLE.num)}>
                     {r ? rupees(r.refundPaise) : c?.refundPaise ? rupees(c.refundPaise) : '—'}

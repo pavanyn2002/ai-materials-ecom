@@ -6,6 +6,7 @@
 // pages come through the edition (src/editions), none where it has no shop.
 import type { MetadataRoute } from 'next';
 import { env } from '../lib/config';
+import { edition } from '../lib/edition';
 import { cms, siteUrl } from '../lib/content';
 import { offeredPackages } from '../lib/estimate';
 import { galleryConsentActive } from '../lib/gallery';
@@ -37,6 +38,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     shop,
     index,
     registry,
+    view,
   ] = await Promise.all([
     reader.all<ServicePage>('service-pages'),
     reader.all('cost-guides'),
@@ -50,6 +52,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     opsIndex(),
     // The registry's cities get their generated pages (cities.md §4.4).
     registryCities(),
+    edition(),
   ]);
   const offered = mergeServices(index, services);
   // A gallery whose consent was withdrawn is not listed (compliance.md K6).
@@ -61,23 +64,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (languages) keepLanguages(languages);
   return withLanguages(
     siteUrl(),
-    sitemapEntries(siteUrl(), {
-      pages: {
-        'service-pages': offered,
-        'cost-guides': guides,
-        'material-guides': materials,
-        articles,
-        galleries: galleries.filter((_, index) => shown[index]),
+    sitemapEntries(
+      siteUrl(),
+      {
+        pages: {
+          'service-pages': offered,
+          'cost-guides': guides,
+          'material-guides': materials,
+          articles,
+          galleries: galleries.filter((_, index) => shown[index]),
+        },
+        cities: sitemapCities(registry, cities),
+        localities,
+        services: offered,
+        quickJobs: quickJobs ?? [],
+        categories: shop.categories,
+        products: shop.products,
+        collections: shop.collections,
+        serviceGroups: index?.groups ?? [],
+        events: shop.events,
       },
-      cities: sitemapCities(registry, cities),
-      localities,
-      services: offered,
-      quickJobs: quickJobs ?? [],
-      categories: shop.categories,
-      products: shop.products,
-      collections: shop.collections,
-      serviceGroups: index?.groups ?? [],
-      events: shop.events,
-    }),
+      // Nothing of a product this install leaves out (editions.md §4.4).
+      view,
+    ),
   );
 }

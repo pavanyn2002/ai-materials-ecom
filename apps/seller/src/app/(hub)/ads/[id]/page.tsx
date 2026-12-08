@@ -145,7 +145,8 @@ export default async function CampaignPage({
     offers(seller),
     categories(seller),
   ]);
-  if (!res.data) notFound();
+  if (res.response.status === 404 || res.response.status === 403) notFound();
+  if (!res.data) throw new Error(`ad campaign: HTTP ${res.response.status}`);
   const campaign = res.data;
   const titleOf = new Map(listed.map((o) => [o.id, `${o.title} (${o.sku})`]));
   const nameOf = new Map(allowed.map((c) => [c.categoryId, c.name ?? c.categoryId]));

@@ -401,17 +401,24 @@ export function createWhatsappBot(deps: {
         .limit(JOB_BATCH);
       let done = 0;
       for (const flow of due) {
-        let next: Date | null = null;
+        // Claimed first, so of two instances only one asks core-api: the claim sets the retry
+        // time, which a discard that goes through clears.
+        const [claimed] = await db
+          .update(whatsappFlows)
+          .set({ nextAttemptAt: new Date(now.getTime() + DISCARD_RETRY_MS), updatedAt: now })
+          .where(and(eq(whatsappFlows.id, flow.id), lte(whatsappFlows.nextAttemptAt, now)))
+          .returning({ id: whatsappFlows.id });
+        if (!claimed) continue;
         try {
           if (!deps.onboarding) throw new Error('core-api drafts are not configured');
           await deps.onboarding.discard(flow.draftRef!);
           done += 1;
         } catch {
-          next = new Date(now.getTime() + DISCARD_RETRY_MS);
+          continue;
         }
         await db
           .update(whatsappFlows)
-          .set({ nextAttemptAt: next, updatedAt: clock.now() })
+          .set({ nextAttemptAt: null, updatedAt: clock.now() })
           .where(eq(whatsappFlows.id, flow.id));
       }
       return done;

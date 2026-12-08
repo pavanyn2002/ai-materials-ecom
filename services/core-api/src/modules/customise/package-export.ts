@@ -3,7 +3,7 @@
 // `brand:config-package/1` file with its SHA-256. Never a secret, personal data, a statutory value
 // or a record (A7, A8); environment-specific items only when asked; what is left out is listed
 // with the reason.
-import { AppError, newId } from '@platform/kernel';
+import { AppError, istDate, newId } from '@platform/kernel';
 import { inArray } from 'drizzle-orm';
 import { needsTwo as settingNeedsTwo } from '../settings';
 import type { ItemActor } from './activation-rules';
@@ -192,7 +192,7 @@ export function createPackageExport(deps: PackageDeps) {
       left: left.length,
       sha256,
     });
-    const day = now.toISOString().slice(0, 10).replaceAll('-', '');
+    const day = istDate(now).replaceAll('-', '');
     return {
       fileName: `config-${release.environment}-${day}-v${pkg.manifest.packageVersion}.json`,
       sha256,

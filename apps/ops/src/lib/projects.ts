@@ -74,6 +74,8 @@ export interface ExceptionRow {
   city: string;
   service: string;
   vendorOrgId: string | null;
+  /** The vendor's legal name where the viewer may read the network (FI-15); else the id shows. */
+  vendorName?: string | undefined;
   milestone: string;
   due: string;
   amount: string;
@@ -148,6 +150,16 @@ export const MILESTONE_STATUS: Record<string, { label: string; tone: Tone }> = {
   refunded: { label: 'Refunded', tone: 'neutral' },
   superseded: { label: 'Replaced by a change', tone: 'neutral' },
 };
+
+/**
+ * Whether a milestone's money is moving without anyone acting (FI-07): approved and waiting for
+ * its release to land, or a part settlement or a refund under way. The project page reads itself
+ * again while one shows.
+ */
+export const milestoneInFlight = (milestone: { status: string }): boolean =>
+  milestone.status === 'approved' ||
+  milestone.status === 'settling' ||
+  milestone.status === 'refunding';
 
 /** A milestone status in words; an unknown one as itself. */
 export const milestoneStatus = (status: string) =>

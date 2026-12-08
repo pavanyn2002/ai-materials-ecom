@@ -49,7 +49,8 @@ export default async function MachinePage({
   const customer = await requireCustomer(machinePath(id));
   const api = coreApi(customer.token);
   const read = await api.GET('/v1/rentals/equipment/{id}', { params: { path: { id } } });
-  if (!read.data) notFound();
+  if (read.response.status === 404 || read.response.status === 403) notFound();
+  if (!read.data) throw new Error(`machine failed with HTTP ${read.response.status}`);
   const machine = read.data;
   // Only the ask form's own fields, as text, are read from the query.
   const asked: Record<string, string> = {};

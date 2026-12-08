@@ -17,6 +17,7 @@ import {
   type Column,
   type Tone,
 } from '../../../../components/kit';
+import { NameOrId } from '../../../../components/person';
 import { WorkQueue, type QueueView } from '../../../../components/work-queue';
 import type { CsvColumn } from '../../../../lib/csv';
 import type { RetryAction } from '../../../../lib/finance';
@@ -29,6 +30,8 @@ export interface PayoutRow {
   tone: Tone;
   holdId: string;
   payeeRef: string;
+  /** The payee's legal name where the page could read it; null: the id is shown (FI-07). */
+  payeeName: string | null;
   payeeKind: string;
   amount: string;
   attempts: number;
@@ -38,6 +41,7 @@ export interface PayoutRow {
   /** SVC-8: one Finance person asks to retry, a second approves. */
   retry: RetryAction;
   retryRequestedBy: string | null;
+  retryRequestedByName: string | null;
   retryRequested: string | null;
   transferRef: string | null;
   /** The bank's own reference for the credit, where the aggregator reported one (FG-12 M3). */
@@ -56,7 +60,7 @@ const columns: Column<PayoutRow>[] = [
   {
     key: 'payee',
     header: 'Payee',
-    render: (row) => <code className={CODE}>{row.payeeRef}</code>,
+    render: (row) => <NameOrId id={row.payeeRef} name={row.payeeName} />,
   },
   { key: 'reason', header: 'Failure', render: (row) => row.failureCode ?? '—' },
   { key: 'created', header: 'Created', render: (row) => row.created, width: '11rem' },
@@ -67,6 +71,7 @@ const csv: CsvColumn<PayoutRow>[] = [
   { header: 'Payout', value: (row) => row.id },
   { header: 'State', value: (row) => row.statusLabel },
   { header: 'Payee', value: (row) => row.payeeRef },
+  { header: 'Payee name', value: (row) => row.payeeName },
   { header: 'Payee kind', value: (row) => row.payeeKind },
   { header: 'Hold', value: (row) => row.holdId },
   { header: 'Amount', value: (row) => row.amount },
@@ -143,7 +148,12 @@ function Retry({ row }: { row: PayoutRow }) {
         title="Approve the retry"
         hint={
           <>
-            Asked by <code className={CODE}>{row.retryRequestedBy}</code>
+            Asked by{' '}
+            {row.retryRequestedBy ? (
+              <NameOrId id={row.retryRequestedBy} name={row.retryRequestedByName} />
+            ) : (
+              'someone in Finance'
+            )}
             {row.retryRequested ? `, ${row.retryRequested}` : ''}. The payout is sent to the payee
             again through the aggregator.
           </>
@@ -188,7 +198,7 @@ function Preview({ row }: { row: PayoutRow }) {
             label: 'Payee',
             value: (
               <>
-                <code className={CODE}>{row.payeeRef}</code> ({row.payeeKind})
+                <NameOrId id={row.payeeRef} name={row.payeeName} /> ({row.payeeKind})
               </>
             ),
           },

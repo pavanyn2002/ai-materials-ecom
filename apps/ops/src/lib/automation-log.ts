@@ -271,15 +271,16 @@ export function taskDue(dueAt: string, now: Date): { text: string; overdue: bool
     : { text: `Due in ${span}`, overdue: false };
 }
 
-/** Who a task is for, in words. */
+/** Who a task is for, in words: a named person by name where one is known, else by id. */
 export const taskFor = (
   t: Pick<OpsTask, 'assigneeUserId' | 'assigneePermission' | 'city'>,
   me: string,
+  names: ReadonlyMap<string, string> = new Map(),
 ): string =>
   t.assigneeUserId
     ? t.assigneeUserId === me
       ? 'You'
-      : t.assigneeUserId
+      : (names.get(t.assigneeUserId) ?? t.assigneeUserId)
     : `Anyone with ${t.assigneePermission}${t.city ? ` in ${t.city}` : ''}`;
 
 /** Ops' record pages a task can link to. */

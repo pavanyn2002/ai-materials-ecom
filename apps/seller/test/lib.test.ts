@@ -61,7 +61,31 @@ describe('money and counts', () => {
 describe('paths and messages', () => {
   it('send a seller back only inside Seller Hub', () => {
     expect(safeNext('/offers/cpi_1')).toBe('/offers/cpi_1');
-    for (const bad of ['//evil.example', 'https://evil.example', '/sign-in', '/a?b', null, '']) {
+    // A page's own short query comes back with it (the payout month, a filter).
+    expect(safeNext('/payouts?month=2026-10')).toBe('/payouts?month=2026-10');
+    expect(safeNext('/offers?status=active&page=2')).toBe('/offers?status=active&page=2');
+    for (const bad of [
+      '//evil.example',
+      '/\\evil',
+      '/\\evil.example',
+      '\\\\evil.example',
+      'https://evil.example',
+      '/x?next=http://evil',
+      '/x?next=//evil.example',
+      '/x?next=\\evil',
+      '/x//y',
+      '/x?a=b#c',
+      '/x?a=b?c',
+      '/x?a=<script>',
+      '/x?a=b c',
+      '/x@evil.example',
+      `/x?a=${'b'.repeat(301)}`,
+      '/sign-in',
+      '/sign-in?next=/offers',
+      'offers',
+      null,
+      '',
+    ]) {
       expect(safeNext(bad), String(bad)).toBe('/');
     }
     expect(withQuery('/offers', { notice: 'offer_saved', error: undefined })).toBe(

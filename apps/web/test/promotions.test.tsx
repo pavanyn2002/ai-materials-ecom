@@ -49,6 +49,8 @@ type CartView = import('../src/lib/storefront/cart-view').CartView;
 type Checkout = import('../src/lib/account/orders').Checkout;
 
 const NOW = new Date('2026-10-17T06:00:00.000Z');
+/** A money row's value: the amount kept on one line (`figures`), never split in a narrow column. */
+const dd = (amount: string) => `<dd><span class="whitespace-nowrap">${amount}</span></dd>`;
 const ULID = (c: string) => c.repeat(26);
 const FESTIVE = {
   promotionId: `prm_${ULID('1')}`,
@@ -183,21 +185,21 @@ describe('the discount', () => {
         <DiscountRows promotions={[FESTIVE]} discountPaise="47200" />
       </dl>,
     );
-    expect(one).toContain('<dt>Festive tiles (DIWALI10)</dt><dd>−₹472</dd>');
+    expect(one).toContain(`<dt>Festive tiles (DIWALI10)</dt>${dd('−₹472')}`);
     expect(one).not.toContain('Discount in all');
     const two = renderToStaticMarkup(
       <dl>
         <DiscountRows promotions={[FIRST, FESTIVE]} discountPaise={57200n} />
       </dl>,
     );
-    expect(two).toContain('<dt>First order</dt><dd>−₹100</dd>');
-    expect(two).toContain('<dt>Discount in all</dt><dd>−₹572</dd>');
+    expect(two).toContain(`<dt>First order</dt>${dd('−₹100')}`);
+    expect(two).toContain(`<dt>Discount in all</dt>${dd('−₹572')}`);
     const unnamed = renderToStaticMarkup(
       <dl>
         <DiscountRows promotions={[]} discountPaise="100" />
       </dl>,
     );
-    expect(unnamed).toContain('<dt>Discount</dt><dd>−₹1</dd>');
+    expect(unnamed).toContain(`<dt>Discount</dt>${dd('−₹1')}`);
     expect(renderToStaticMarkup(<DiscountRows promotions={[]} discountPaise="0" />)).toBe('');
   });
 });
@@ -285,22 +287,22 @@ describe('an order with a promotion', () => {
     const html = renderToStaticMarkup(
       <CheckoutTotals brand={shippedBrand} checkout={checkout('paid', 59000n)} />,
     );
-    expect(html).toContain('<dt>Total</dt><dd>₹5,900</dd>');
-    expect(html).toContain('<dt>Festive tiles (DIWALI10)</dt><dd>−₹590</dd>');
-    expect(html).toContain('<dt>You paid</dt><dd>₹5,310</dd>');
+    expect(html).toContain(`<dt>Total</dt>${dd('₹5,900')}`);
+    expect(html).toContain(`<dt>Festive tiles (DIWALI10)</dt>${dd('−₹590')}`);
+    expect(html).toContain(`<dt>You paid</dt>${dd('₹5,310')}`);
     expect(html).toContain(`${shippedBrand.names.product} paid ₹590 of it to the sellers`);
     const unpaid = renderToStaticMarkup(
       <CheckoutTotals brand={shippedBrand} checkout={checkout('pending_payment', 59000n)} />,
     );
-    expect(unpaid).toContain('<dt>To pay</dt><dd>₹5,310</dd>');
+    expect(unpaid).toContain(`<dt>To pay</dt>${dd('₹5,310')}`);
   });
 
   it('shows only the totals without one', () => {
     const html = renderToStaticMarkup(
       <CheckoutTotals brand={shippedBrand} checkout={checkout('paid')} />,
     );
-    expect(html).toContain('<dt>Delivery with GST</dt><dd>₹236</dd>');
-    expect(html).toContain('<dt>Total</dt><dd>₹5,900</dd>');
+    expect(html).toContain(`<dt>Delivery with GST</dt>${dd('₹236')}`);
+    expect(html).toContain(`<dt>Total</dt>${dd('₹5,900')}`);
     expect(html).not.toContain('You paid');
     expect(html).not.toContain(`${shippedBrand.names.product} paid`);
   });
@@ -317,9 +319,9 @@ describe('an order with a promotion', () => {
       />,
     );
     expect(html).toContain(
-      `<dt>Discount, paid by ${shippedBrand.names.product}</dt><dd>−₹590</dd>`,
+      `<dt>Discount, paid by ${shippedBrand.names.product}</dt>${dd('−₹590')}`,
     );
-    expect(html).toContain('<dt>You paid for this part</dt><dd>₹5,310</dd>');
+    expect(html).toContain(`<dt>You paid for this part</dt>${dd('₹5,310')}`);
     expect(html).toContain('Cancel and refund ₹5,310');
     expect(shopMoneySentence(shopOrder({ status: 'pending_payment', money }), 'en')).toBe(
       '₹5,310 to pay. Kaveri Supplies sees the order once it is paid.',
@@ -332,7 +334,7 @@ describe('an order with a promotion', () => {
     const plain = renderToStaticMarkup(
       <SellerOrderSection brand={shippedBrand} now={NOW} order={shopOrder()} />,
     );
-    expect(plain).toContain('<dt>Paid for this part</dt><dd>₹5,900</dd>');
+    expect(plain).toContain(`<dt>Paid for this part</dt>${dd('₹5,900')}`);
     expect(plain).not.toContain('Discount, paid by');
   });
 });

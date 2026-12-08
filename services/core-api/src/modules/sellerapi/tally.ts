@@ -19,7 +19,7 @@ import {
   type PreviewRow,
   type StockRow,
 } from './tally-import-rules';
-import { ledgersOf, vouchersOf, type ExportPart, type Ledgers } from './tally-vouchers';
+import { ledgersOf, releaseKey, vouchersOf, type ExportPart, type Ledgers } from './tally-vouchers';
 import { tallyEnvelope } from './tally-xml';
 
 /** A period of at most this many days (§4.3). */
@@ -69,12 +69,25 @@ export function monthsBetween(from: string, to: string): string[] {
   return months;
 }
 
-/** One statement from several months': releases and payouts each once. */
-function mergeStatements(list: readonly TallyStatement[]): TallyStatement {
+/**
+ * The statement months an export reads: the period's, and with payouts the month before too. A
+ * statement lists payouts by the month they were made, and a payout made just before the period
+ * and settled in it is the period's Receipt (§6.1: payouts settled in the period).
+ */
+export function statementMonths(from: string, to: string, payouts: boolean): string[] {
+  const months = monthsBetween(from, to);
+  if (!payouts) return months;
+  const [year, month] = from.split('-').map(Number) as [number, number];
+  const before = month === 1 ? `${year - 1}-12` : `${year}-${String(month - 1).padStart(2, '0')}`;
+  return [before, ...months];
+}
+
+/** One statement from several months': each release (a hold's part releases apart) and payout once. */
+export function mergeStatements(list: readonly TallyStatement[]): TallyStatement {
   const releases = new Map<string, TallyStatement['releases'][number]>();
   const payouts = new Map<string, TallyStatement['payouts'][number]>();
   for (const s of list) {
-    for (const r of s.releases) releases.set(r.holdId, r);
+    for (const r of s.releases) releases.set(releaseKey(r), r);
     for (const p of s.payouts) payouts.set(p.id, p);
   }
   return { releases: [...releases.values()], payouts: [...payouts.values()] };
@@ -166,7 +179,7 @@ export function createTally(deps: { db: Db; clock: Clock; ports: SellerApiPorts 
         parts.has('deductions') || parts.has('payouts')
           ? mergeStatements(
               await Promise.all(
-                monthsBetween(period.from, period.to).map((m) =>
+                statementMonths(period.from, period.to, parts.has('payouts')).map((m) =>
                   ports.tally.statement(sellerOrgId, m),
                 ),
               ),
@@ -286,6 +299,8 @@ export function createTally(deps: { db: Db; clock: Clock; ports: SellerApiPorts 
         const done = new Set(((row.results ?? []) as ApplyResult[]).map((r) => r.line));
         return updates.every((u) => done.has(u.line));
       };
+      let claimedHere = false;
+      let recorded = 0;
       if (current.status === 'previewed') {
         if (current.expiresAt <= clock.now()) {
           throw new AppError(
@@ -302,6 +317,7 @@ export function createTally(deps: { db: Db; clock: Clock; ports: SellerApiPorts 
           )
           .returning();
         // Another request claimed it a moment ago: what is left is resumed below.
+        claimedHere = claimed !== undefined;
         current = claimed ?? (await importOf(sellerOrgId, id));
       } else if (finished(current)) {
         throw new AppError('INVALID_TRANSITION', 409, 'This import was already applied.');
@@ -333,15 +349,25 @@ export function createTally(deps: { db: Db; clock: Clock; ports: SellerApiPorts 
             message: error.message,
           };
         }
-        // Progress per row: a resumed apply skips what is recorded here.
-        await db
+        // Progress per row: a resumed apply skips what is recorded here. A row another apply of
+        // this import recorded meanwhile keeps that one result.
+        const written = await db
           .update(sellerapiTallyImports)
           .set({
             results: sql`coalesce(${sellerapiTallyImports.results}, '[]'::jsonb) || ${JSON.stringify([result])}::jsonb`,
           })
-          .where(eq(sellerapiTallyImports.id, id));
+          .where(
+            and(
+              eq(sellerapiTallyImports.id, id),
+              sql`not (coalesce(${sellerapiTallyImports.results}, '[]'::jsonb) @> ${JSON.stringify([{ line: row.line }])}::jsonb)`,
+            ),
+          )
+          .returning({ id: sellerapiTallyImports.id });
+        recorded += written.length;
       }
       const done2 = await importOf(sellerOrgId, id);
+      // Two applies at once: the one that recorded nothing answers the import and says no more.
+      if (recorded === 0 && !claimedHere) return done2;
       const results = (done2.results ?? []) as ApplyResult[];
       const refused = results.find((r) => r.outcome === 'failed');
       await ports.syncs.record(db, sellerOrgId, 'tally', refused ? { code: refused.code! } : null);

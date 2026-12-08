@@ -2,7 +2,7 @@
 // be offered to a lender (E2 to E9), the request's state machine, whether a consent stands (L3),
 // the checks a lender's key fact statement must pass before it is shown (L4), what an acceptance
 // needs, and when the lender is owed a status update under the consent. Pure.
-import { AppError, stateMachine } from '@platform/kernel';
+import { AppError, istDate, stateMachine } from '@platform/kernel';
 
 export const INVOICE_REQUEST_STATUSES = [
   'submitted',
@@ -210,13 +210,22 @@ export function kfsProblems(
   const advance = BigInt(kfs.advancePaise);
   if (advance <= 0n || advance > invoicePaise)
     problems.push('the advance is not within the invoice');
-  if (kfs.repayOn <= now.toISOString().slice(0, 10)) {
+  if (kfs.repayOn <= istDate(now)) {
     problems.push('the repayment day is not after today');
   }
   if (kfs.coolingOffDays < minCoolingOffDays) problems.push('the cooling-off period is too short');
   if (!kfs.grievanceOfficer.trim()) problems.push('no grievance officer is named');
   return problems;
 }
+
+/**
+ * §4: the invoice's date and its payout's day as the lender is told them: India's dates, as the
+ * invoice prints its own (an invoice issued before 05:30 IST is not the day before's).
+ */
+export const lenderDays = (invoicedAt: Date, releaseAt: Date) => ({
+  invoicedOn: istDate(invoicedAt),
+  releaseOn: istDate(releaseAt),
+});
 
 export const coolingOffEndsAt = (disbursedAt: Date, days: number) =>
   new Date(disbursedAt.getTime() + days * DAY_MS);

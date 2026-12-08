@@ -11,6 +11,7 @@ import Link from 'next/link';
 import { Suspense, type ReactNode } from 'react';
 import { AccountStrip } from '../../../components/account/account-strip';
 import { INBOX_PATH, InboxLink } from '../../../components/account/inbox-link';
+import { KeptInput } from '../../../components/account/kept-input';
 import { ReferralNotice } from '../../../components/account/referral-notice';
 import { SiteShell } from '../../../components/site-chrome';
 import { accountNav } from '../../../i18n/messages/account-nav';
@@ -106,6 +107,10 @@ export default async function AccountLayout({ children }: { children: ReactNode 
         />
         <Suspense fallback={null}>
           <ReferralNotice />
+        </Suspense>
+        {/* What was typed into a refused form goes back into it (lib/account/kept-input.ts). */}
+        <Suspense fallback={null}>
+          <KeptInput />
         </Suspense>
         {children}
       </main>

@@ -1,12 +1,16 @@
 import { formatInr, Money } from '@platform/kernel';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { CODE, Muted, OpsHead, Page } from '../../../../components/ds';
+import { Muted, OpsHead, Page } from '../../../../components/ds';
 import { Flash, one, type SearchParams } from '../../../../components/flash';
 import { Button, Card, Input, TableScroll } from '../../../../components/kit';
+import { NameOrId } from '../../../../components/person';
 import { istDay } from '../../../../lib/finance';
 import { rupees } from '../../../../lib/money';
+import { calendarDay } from '../../../../lib/orders';
+import type { Names } from '../../../../lib/people';
 import { can, payments, requireStaff, type Staff } from '../../../../lib/server';
+import { peopleNames } from '../../../../lib/staff-names';
 import { importSettlement, runReconciliation } from './actions';
 import { ReconciliationQueue, type BreakRow } from './queue';
 
@@ -30,6 +34,9 @@ const dateTime = new Intl.DateTimeFormat('en-IN', {
   timeZone: 'Asia/Kolkata',
 });
 
+/** How many of the latest runs the page lists. */
+const LATEST_RUNS = 10;
+
 /** Approved write-off entries (F11) a break can be written off against, newest first. */
 async function writeOffs(staff: Staff) {
   if (!can(staff, 'finance:reconciliation:resolve') || !can(staff, 'ledger:entry:read')) return [];
@@ -44,7 +51,7 @@ async function writeOffs(staff: Staff) {
   );
 }
 
-function RunsTable({ runs }: { runs: Run[] }) {
+function RunsTable({ runs, names }: { runs: Run[]; names: Names }) {
   if (runs.length === 0) return <Muted className="px-5 py-4">No runs yet.</Muted>;
   return (
     <TableScroll label="Latest reconciliation runs">
@@ -72,7 +79,7 @@ function RunsTable({ runs }: { runs: Run[] }) {
         <tbody>
           {runs.map((run) => (
             <tr key={run.id}>
-              <td>{run.runDate}</td>
+              <td>{calendarDay(run.runDate)}</td>
               <td data-align="end">{rupees(run.ledgerFundsAtPa.amountPaise)}</td>
               <td data-align="end">
                 {run.paEscrowBalance ? rupees(run.paEscrowBalance.amountPaise) : 'Not reported'}
@@ -80,7 +87,7 @@ function RunsTable({ runs }: { runs: Run[] }) {
               <td data-align="end">{rupees(run.trialBalancePaise)}</td>
               <td data-align="end">{run.breaksFound}</td>
               <td>
-                <code className={CODE}>{run.startedBy}</code>
+                <NameOrId id={run.startedBy} name={names.get(run.startedBy)} />
               </td>
               <td>{dateTime.format(new Date(run.finishedAt))}</td>
             </tr>
@@ -169,6 +176,12 @@ export default async function ReconciliationPage({ searchParams }: { searchParam
   ]);
   if (!res.data) throw new Error(`breaks: HTTP ${res.response.status}`);
   if (!runs.data) throw new Error(`runs: HTTP ${runs.response.status}`);
+  const latestRuns = runs.data.runs.slice(0, LATEST_RUNS);
+  // Who started each run, by name where the viewer may read names (FI-15); it never rejects.
+  const names = await peopleNames(
+    staff,
+    latestRuns.map((r) => r.startedBy),
+  );
   const now = new Date();
   const rows: BreakRow[] = res.data.breaks
     .map((b) => ({
@@ -201,7 +214,7 @@ export default async function ReconciliationPage({ searchParams }: { searchParam
       <div className="grid min-w-0 grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         <RunForms staff={staff} now={now} />
         <Card title="Latest runs" flush>
-          <RunsTable runs={runs.data.runs.slice(0, 10)} />
+          <RunsTable runs={latestRuns} names={names} />
         </Card>
       </div>
     </Page>

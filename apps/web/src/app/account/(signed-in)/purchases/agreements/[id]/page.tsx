@@ -75,7 +75,8 @@ export default async function AgreementPage({
       params: { path: { orgId: acting.id } },
     }),
   ]);
-  if (!read.data) notFound();
+  if (read.response.status === 404 || read.response.status === 403) notFound();
+  if (!read.data) throw new Error(`rate agreement failed with HTTP ${read.response.status}`);
   const agreement = read.data;
   const placeOf = new Map((addresses.data?.addresses ?? []).map((a) => [a.id, a]));
   const sites = (contexts.data?.contexts ?? []).filter(

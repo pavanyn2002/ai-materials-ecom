@@ -27,6 +27,11 @@ const Env = z.object({
    * them; the real providers' pages replace them after procurement.
    */
   PAYMENTS_URL: z.url().optional(),
+  /**
+   * Where vendors reach Pro: the mock signing page sends a vendor back there. Unset, it is the
+   * brand's Pro domain for this environment; an install on other addresses (a demo) names its own.
+   */
+  PRO_URL: z.url().optional(),
   MOCK_ESIGN_WEBHOOK_SECRET: z.string().min(24).optional(),
   MOCK_PAYMENTS_WEBHOOK_SECRET: z.string().min(24).optional(),
   /** Shared with the CMS, which calls /api/revalidate when content is published (C4). */

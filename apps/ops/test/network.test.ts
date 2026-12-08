@@ -16,6 +16,7 @@ import {
   overrideReasonOf,
   PARTY_STATUS,
   PARTY_VIEWS,
+  payoutAccountInFlight,
   partyRow,
   PROFESSION_LABEL,
   scopedChecks,
@@ -251,6 +252,20 @@ describe('trade buyers (trade-accounts.md)', () => {
     expect(tierOf('none')).toBeNull();
     expect(tierOf('')).toBeUndefined();
     expect(tierOf('Gold Tier')).toBeUndefined();
+  });
+
+  it('reads the party again only while its payout account waits to be activated (FI-07)', () => {
+    const states = [
+      'none',
+      'created',
+      'activated',
+      'needs_clarification',
+      'suspended',
+      'outdated',
+    ] as const;
+    expect(states.filter((payoutStatus) => payoutAccountInFlight({ payoutStatus }))).toEqual([
+      'created',
+    ]);
   });
 
   it('explains a tier Pricing does not hold, and the tier change', () => {

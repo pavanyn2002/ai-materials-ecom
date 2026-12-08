@@ -16,6 +16,8 @@ import {
   isQuarter,
   isRef,
   namedLines,
+  payoutInFlight,
+  refundInFlight,
   istDay,
   istDayStart,
   istQuarter,
@@ -216,6 +218,22 @@ describe('form checks', () => {
     expect(isEntryKind('gift')).toBe(false);
     expect(isIdempotencyKey('3f2c1b9e-8a7d-4c6b-9e5f-1a2b3c4d5e6f')).toBe(true);
     expect(isIdempotencyKey('not-a-key')).toBe(false);
+  });
+
+  it('reads the screen again only while a payout or a refund is on its way (FI-07)', () => {
+    const inFlight = (statuses: string[], test: (row: { status: string }) => boolean) =>
+      statuses.filter((status) => test({ status }));
+    expect(inFlight(['pending', 'instructed', 'settled', 'failed'], payoutInFlight)).toEqual([
+      'pending',
+      'instructed',
+    ]);
+    // A refund waiting for a second approver waits for a person, so it does not poll.
+    expect(
+      inFlight(
+        ['awaiting_approval', 'requested', 'instructed', 'completed', 'failed', 'rejected'],
+        refundInFlight,
+      ),
+    ).toEqual(['requested', 'instructed']);
   });
 
   it('names statuses, and shows an unknown one as itself', () => {

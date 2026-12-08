@@ -6,6 +6,7 @@
 // an automation sends reaches nobody else. Without a block, no lead is made. Pure.
 
 import { partOn, productOn, type Edition } from '@platform/kernel';
+import type { SeedService } from './modules/catalogue';
 
 /** Every demo email's domain: reserved, never delivered. */
 export const DEMO_EMAIL_DOMAIN = 'demo.example';
@@ -14,6 +15,66 @@ export const DEMO_LEADS = 40;
 export const MAX_DEMO_LEADS = 1_000;
 /** The default seed number: the same staging data on every run. */
 export const DEMO_SEED = 20_261_027;
+/** The demo's default commission: 10%, as the smoke run's vendor rule. Never seeded in production. */
+export const DEMO_COMMISSION_BPS = 1_000;
+/**
+ * The GST rate on the demo's services: 18%, as works contracts and the smoke run's tiling. Demo
+ * data, not tax advice: production's rates are Ops' own, and never come from here.
+ */
+export const DEMO_SERVICE_GST_BPS = 1_800;
+/**
+ * The demo's starter services (Projects), so a customer can ask for one on a fresh install. Each
+ * is under a trade the trades migration seeds, with the SAC code of its kind of work (9954,
+ * construction services: 995474 floor and wall tiling, 995473 painting, 995462 water plumbing)
+ * and a work item or two for quotes and rate cards. Tiling's first item is the smoke run's own,
+ * so the two agree on one database. No vendor and no person is seeded: those are real sign-ups.
+ */
+export const DEMO_SERVICES: readonly SeedService[] = [
+  {
+    code: 'tiling',
+    name: 'Tiling',
+    trade: 'tiling',
+    sacCode: '995474',
+    description: 'Floor and wall tiling for homes: laying, grouting and finishing (demo data).',
+    workItems: [
+      { name: 'Floor tiling, labour only', unit: 'sqft', includesMaterials: false },
+      { name: 'Wall tiling, labour only', unit: 'sqft', includesMaterials: false },
+    ],
+  },
+  {
+    code: 'painting',
+    name: 'Painting',
+    trade: 'painting',
+    sacCode: '995473',
+    description: 'Interior and exterior painting, with putty and primer (demo data).',
+    workItems: [
+      { name: 'Interior wall painting, with materials', unit: 'sqft', includesMaterials: true },
+      { name: 'Interior wall painting, labour only', unit: 'sqft', includesMaterials: false },
+    ],
+  },
+  {
+    code: 'plumbing',
+    name: 'Plumbing',
+    trade: 'plumbing',
+    sacCode: '995462',
+    description: 'Water supply and drainage work in kitchens and bathrooms (demo data).',
+    workItems: [
+      { name: 'Plumbing point, labour only', unit: 'point', includesMaterials: false },
+      { name: 'Plumber visit', unit: 'visit', includesMaterials: false },
+    ],
+  },
+];
+
+/** The SAC rates the services need before they can be made (SAC_RATE_MISSING): one per code. */
+export function demoServiceTaxRates(
+  services: readonly Pick<SeedService, 'sacCode'>[] = DEMO_SERVICES,
+): { code: string; rateBps: number }[] {
+  return [...new Set(services.map((s) => s.sacCode))].map((code) => ({
+    code,
+    rateBps: DEMO_SERVICE_GST_BPS,
+  }));
+}
+
 /** A phone block: +91 and a mobile's first seven digits; each lead adds three. */
 export const PHONE_BLOCK = /^\+91[6-9]\d{6}$/;
 
@@ -35,12 +96,18 @@ export function demoSeedRefusal(env: {
 
 /**
  * What the demo seed makes in an edition (docs/design/editions.md §2.2, E7): the shop's starting
- * categories and freight's GST rate (Materials: products, logistics) and the stage templates
- * (Projects) only where the edition has them; the cities, approval policies and leads in every one.
+ * categories and freight's GST rate (Materials: products, logistics), and the starter services
+ * with their SAC rates and the stage templates (Projects), only where the edition has them; the
+ * cities, approval policies and leads in every one.
  */
-export function demoSeedParts(edition: Edition): { shop: boolean; stageTemplates: boolean } {
+export function demoSeedParts(edition: Edition): {
+  shop: boolean;
+  services: boolean;
+  stageTemplates: boolean;
+} {
   return {
     shop: partOn(edition, 'catalogue.products') && partOn(edition, 'logistics'),
+    services: partOn(edition, 'catalogue.services'),
     stageTemplates: productOn(edition, 'projects'),
   };
 }

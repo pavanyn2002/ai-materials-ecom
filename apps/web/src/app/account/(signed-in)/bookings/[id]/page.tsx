@@ -21,6 +21,7 @@ import { getLocale, getT } from '../../../../../i18n/server';
 import {
   CANCEL_REASON,
   changeable,
+  isCall,
   MOVE_DAYS,
   MOVES_SHOWN,
 } from '../../../../../lib/account/bookings';
@@ -73,7 +74,7 @@ export default async function BookingPage({
         title={bookingLabel(booking.type, locale) ?? t('booking')}
         meta={moment(booking.startsAt)}
       >
-        {booking.joinUrl && booking.status === 'confirmed' ? (
+        {isCall(booking.type) && booking.joinUrl && booking.status === 'confirmed' ? (
           <a href={booking.joinUrl} className={cta('signal', 'md')}>
             {t('join')}
           </a>

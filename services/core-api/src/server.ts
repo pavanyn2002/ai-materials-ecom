@@ -99,6 +99,7 @@ const serviceToken = serviceTokenProvider({
 const mediaStore = s3MediaStore({
   bucket: config.MEDIA_BUCKET,
   publicBaseUrl: config.MEDIA_PUBLIC_BASE_URL,
+  signingEndpoint: config.MEDIA_SIGNING_ENDPOINT,
 });
 // shortcut: the mock is the only verification adapter until D17 procurement picks a provider;
 // config.ts refuses it in production.

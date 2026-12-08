@@ -27,7 +27,7 @@ import {
   SOURCES,
 } from '../../../../lib/crm';
 import { moment } from '../../../../lib/orders';
-import { can, coreApi, requireStaff } from '../../../../lib/server';
+import { can, coreApi, edition, requireStaff } from '../../../../lib/server';
 import { peopleNames } from '../../../../lib/staff-names';
 import { ResponseBadge, StageBadge } from '../badges';
 import {
@@ -63,7 +63,8 @@ export default async function LeadPage({
   if (!LEAD_ID.test(id)) notFound();
   const query = await searchParams;
   const api = coreApi(staff.token);
-  const readsProjects = can(staff, 'projects:read');
+  // Projects are not in every edition: where they are off, the lead has none to read.
+  const readsProjects = can(staff, 'projects:read') && (await edition()).parts.projects;
   const [res, agentList, projectList] = await Promise.all([
     api.GET('/admin/crm/leads/{id}', { params: { path: { id } } }),
     api.GET('/admin/crm/agents'),
@@ -76,8 +77,13 @@ export default async function LeadPage({
   if (!res.data) throw new Error(`crm lead: HTTP ${res.response.status}`);
   const { lead, activities } = res.data;
   const agents = agentList.data?.agents ?? [];
-  // Agents by name, and anyone else in the timeline (an admin, a second agent) by name too.
-  const others = await peopleNames(staff, [lead.assignedTo, ...activities.map((a) => a.actor)]);
+  // Agents by name, and anyone else in the timeline (an admin, a second agent) by name too; the
+  // lead's customer account as well (FI-15).
+  const others = await peopleNames(staff, [
+    lead.assignedTo,
+    lead.userId,
+    ...activities.map((a) => a.actor),
+  ]);
   const names = new Map([...others, ...agentNames(agents)]);
   const canManage = can(staff, 'crm:manage');
   const open = isOpenStage(lead.status);
@@ -136,6 +142,7 @@ export default async function LeadPage({
           {readsProjects && (
             <LeadProjectsCard
               lead={lead}
+              customerName={lead.userId ? names.get(lead.userId) : undefined}
               projects={projectList?.data?.projects ?? null}
               canStart={canManage && can(staff, 'projects:manage')}
             />

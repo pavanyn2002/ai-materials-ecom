@@ -91,6 +91,57 @@ describe('return paths (W4)', () => {
     expect(paths.returnPath(null)).toBe('/account/projects');
   });
 
+  it('returns to the cart or the shop page the visitor signed in from', () => {
+    for (const good of [
+      '/cart',
+      '/cart?cart=sample_removed',
+      '/products',
+      '/products/vitrified-floor-tile',
+      '/products/vitrified-floor-tile?sku=TIL-800&quantity=4',
+      '/categories/tiles',
+      '/search?q=cement+50kg',
+      '/compare',
+    ]) {
+      expect(paths.safeNext(good)).toBe(good);
+    }
+    expect(paths.signInPath('/cart')).toBe('/account/sign-in?next=%2Fcart');
+  });
+
+  it('refuses anything that could leave the site or carry text into a page', () => {
+    for (const bad of [
+      '//evil.example',
+      '/\\evil.example',
+      '\\\\evil.example',
+      '/cart?next=http://x',
+      '/cart?next=//evil.example',
+      '/cart/../account',
+      '/cart//evil.example',
+      '/cart\\@evil.example',
+      '/cart#//evil.example',
+      '/cart?cart=<script>',
+      '/cart?a=b c',
+      '/cart\n',
+      '/cart\n/evil',
+      '/products/../../evil',
+      '/products/Tile_One',
+      '/products/a/b',
+      '/products/tile?x=javascript:alert(1)',
+      '/products/tile?back=https://evil.example',
+      '/products//evil.example',
+      'javascript:alert(1)',
+      'http://evil.example/cart',
+      'cart',
+      ' /cart',
+      '/cartx',
+      '/pay/x',
+      `/cart?${'a'.repeat(700)}`,
+      '',
+      null,
+    ]) {
+      expect(paths.safeNext(bad)).toBe('/account/projects');
+    }
+  });
+
   it('adds a notice and builds the sign-in link', () => {
     expect(paths.withNotice('/account/jobs/1', 'paid')).toBe('/account/jobs/1?notice=paid');
     expect(paths.withNotice('/account/jobs/1?a=b', 'paid')).toBe('/account/jobs/1?a=b&notice=paid');

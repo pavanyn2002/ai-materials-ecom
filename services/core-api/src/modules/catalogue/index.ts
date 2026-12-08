@@ -44,6 +44,7 @@ export {
   catalogueWorkItems,
 } from './schema';
 export { seedCatalogue, SEED_CATEGORIES } from './seeds';
+export { seedServices, type SeedService } from './seed-services';
 export { AttributeDefSchema, cardOut } from './dto';
 export * from './settings';
 export {
@@ -55,5 +56,6 @@ export {
   type ProductInput,
   type Variant,
 } from './service';
+export { cataloguePersonalData } from './personal-data';
 // Approval processes (adaptability.md §6.2, R3-26).
 export { PROPOSAL_ACCEPT } from './proposals';

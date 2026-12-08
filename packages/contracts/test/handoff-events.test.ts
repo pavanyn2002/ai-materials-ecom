@@ -157,6 +157,13 @@ describe('handoff links (messaging.md M7)', () => {
     expect(
       appLink(domains, { kind: 'rental_booking', bookingId: 'rqb_1', audience: 'renter' }),
     ).toBe('https://brand.example/account/rentals/rqb_1');
+    // A vendor's team hires and buys from Pro.
+    expect(
+      appLink(domains, { kind: 'rental_booking', bookingId: 'rqb_1', audience: 'vendor_renter' }),
+    ).toBe('https://pro.brand.example/machines/rqb_1');
+    expect(appLink(domains, { kind: 'vendor_checkout', checkoutId: 'chk_1' })).toBe(
+      'https://pro.brand.example/purchases/chk_1',
+    );
     expect(
       appLink(domains, { kind: 'rental_booking', bookingId: 'rqb_1', audience: 'owner' }),
     ).toBe('https://seller.brand.example/rentals/bookings/rqb_1');
@@ -175,5 +182,21 @@ describe('handoff links (messaging.md M7)', () => {
     expect(appLink(domains, { kind: 'vendor_snags', projectId: 'prj_1' })).toBe(
       'https://pro.brand.example/projects/prj_1/snags',
     );
+  });
+
+  it('open an order in Ops for staff, and an invitation in the app that lists it (FI-13)', () => {
+    expect(appLink(domains, { kind: 'staff_materials_order', orderId: 'mto_1' })).toBe(
+      'https://ops.brand.example/queues/materials-orders/mto_1',
+    );
+    expect(appLink(domains, { kind: 'staff_marketplace_order', orderId: 'mto_1' })).toBe(
+      'https://ops.brand.example/marketplace/orders/mto_1',
+    );
+    const invitation = (orgKind: 'household' | 'vendor' | 'seller' | 'trade_buyer' | 'platform') =>
+      appLink(domains, { kind: 'invitation', orgKind });
+    expect(invitation('vendor')).toBe('https://pro.brand.example/setup');
+    expect(invitation('seller')).toBe('https://seller.brand.example/account');
+    expect(invitation('trade_buyer')).toBe('https://brand.example/account/trade');
+    expect(invitation('household')).toBe('https://brand.example/account/projects');
+    expect(invitation('platform')).toBe('https://brand.example/account/projects');
   });
 });

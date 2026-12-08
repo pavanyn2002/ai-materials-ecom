@@ -47,7 +47,8 @@ import {
   ewayBillText,
   orderStatus,
   RETURN_REASON_TEXT,
-  RETURN_TEXT,
+  returnText,
+  returnTitle,
   SELLER_ORDER_ID,
   SHIPMENT_TEXT,
   shipTo,
@@ -244,7 +245,7 @@ function IssuePanel({
   const c = order.claim;
   const asked: Fact[] = r
     ? [
-        { key: 'state', label: 'State', value: RETURN_TEXT[r.status] ?? r.status },
+        { key: 'state', label: 'State', value: returnText(r) },
         {
           key: 'reason',
           label: 'Reason',
@@ -275,7 +276,7 @@ function IssuePanel({
     p.url ? [{ id: p.id, url: p.url }] : [],
   );
   return (
-    <Panel id="issue" title={r ? 'Return' : 'Damage claim'}>
+    <Panel id="issue" title={r ? returnTitle(r) : 'Damage claim'}>
       <Facts items={[...asked, ...wrote]} />
       {photos.length > 0 ? (
         <PhotoStrip
@@ -338,34 +339,42 @@ export default async function SellerOrderPage({
     hubSettings(),
     tdsSection(),
     // TD-06: the buyer's purchase order, when a business bought it; the page stands without it.
-    coreApi(seller.token).GET('/v1/orgs/{orgId}/seller-orders/{id}/purchase-order', {
-      params: { path: { orgId: seller.org.id, id } },
-    }),
+    coreApi(seller.token)
+      .GET('/v1/orgs/{orgId}/seller-orders/{id}/purchase-order', at)
+      .catch(() => null),
     orderFulfilment(seller, id),
     // TD-10: parts sent and what the buyer received; the page stands without it.
-    coreApi(seller.token).GET('/v1/orgs/{orgId}/seller-orders/{id}/receiving', {
-      params: { path: { orgId: seller.org.id, id } },
-    }),
+    coreApi(seller.token)
+      .GET('/v1/orgs/{orgId}/seller-orders/{id}/receiving', at)
+      .catch(() => null),
     // TD-11: the order's returns and credits; the page stands without them.
-    coreApi(seller.token).GET('/v1/orgs/{orgId}/seller-orders/{id}/returns', {
-      params: { path: { orgId: seller.org.id, id } },
-    }),
+    coreApi(seller.token)
+      .GET('/v1/orgs/{orgId}/seller-orders/{id}/returns', at)
+      .catch(() => null),
     // TD-19: the handovers, the buyer's pickup booking and the vehicle check of the order; each
     // is left out when it cannot be read.
-    coreApi(seller.token).GET('/v1/orgs/{orgId}/seller-orders/{id}/handovers', at),
+    coreApi(seller.token)
+      .GET('/v1/orgs/{orgId}/seller-orders/{id}/handovers', at)
+      .catch(() => null),
     order.deliveryMode === 'pickup'
-      ? coreApi(seller.token).GET('/v1/orgs/{orgId}/seller-orders/{id}/pickup-booking', at)
+      ? coreApi(seller.token)
+          .GET('/v1/orgs/{orgId}/seller-orders/{id}/pickup-booking', at)
+          .catch(() => null)
       : Promise.resolve(null),
     // Only when asked (the panel's form): each check counts against the hourly limit.
     checkable && query.vehicleCheck === '1'
-      ? coreApi(seller.token).POST('/v1/orgs/{orgId}/seller-orders/{id}/vehicle-check', {
-          ...at,
-          body: vehicleFrom(query.vehicleClass, null),
-        })
+      ? coreApi(seller.token)
+          .POST('/v1/orgs/{orgId}/seller-orders/{id}/vehicle-check', {
+            ...at,
+            body: vehicleFrom(query.vehicleClass, null),
+          })
+          .catch(() => null)
       : Promise.resolve(null),
     // TD-12: where the order's money stands, for the owners (org:money:read); left out else.
     seller.isOwner
-      ? coreApi(seller.token).GET('/v1/orgs/{orgId}/seller-orders/{id}/payout', at)
+      ? coreApi(seller.token)
+          .GET('/v1/orgs/{orgId}/seller-orders/{id}/payout', at)
+          .catch(() => null)
       : Promise.resolve(null),
     // TD-15: its invoices and the buyer's match, for an order bought under a purchase order.
     coreApi(seller.token)
@@ -373,7 +382,9 @@ export default async function SellerOrderPage({
       .catch(() => null),
     // TD-24: its own stop on a shared trip, when the carrier delivers it; left out unread.
     order.deliveryMode === 'platform'
-      ? coreApi(seller.token).GET('/v1/orgs/{orgId}/seller-orders/{id}/shared-trip', at)
+      ? coreApi(seller.token)
+          .GET('/v1/orgs/{orgId}/seller-orders/{id}/shared-trip', at)
+          .catch(() => null)
       : Promise.resolve(null),
     // TD-30: how the buyer chose it to come, and an ask to change it; left out unread.
     coreApi(seller.token)
@@ -390,7 +401,7 @@ export default async function SellerOrderPage({
       .then((r) => r.data?.debitNotes ?? null)
       .catch(() => null),
   ]);
-  const purchaseOrder = purchase.data?.purchaseOrder ?? null;
+  const purchaseOrder = purchase?.data?.purchaseOrder ?? null;
   const status = orderStatus(order);
   const own = order.deliveryMode === 'seller';
   const atCounter = order.deliveryMode === 'pickup';
@@ -443,7 +454,7 @@ export default async function SellerOrderPage({
             check={vehicle?.data?.check ?? null}
             canCheckVehicle={checkable}
             booking={booked?.data?.booking ?? null}
-            handovers={handed.data?.handovers ?? []}
+            handovers={handed?.data?.handovers ?? []}
             canReportPickup={atCounter && order.status === 'dispatched'}
           />
           {certificates ? <CertificatesPanel view={certificates} isOwner={seller.isOwner} /> : null}
@@ -456,7 +467,7 @@ export default async function SellerOrderPage({
               isOwner={seller.isOwner}
             />
           ) : null}
-          {receiving.data && own && order.status !== 'paid' ? (
+          {receiving?.data && own && order.status !== 'paid' ? (
             <PartsPanel view={receiving.data} status={order.status} isOwner={seller.isOwner} />
           ) : null}
           {order.return || order.claim ? (
@@ -466,7 +477,7 @@ export default async function SellerOrderPage({
               supportPhone={brand.support.phone}
             />
           ) : null}
-          {returned.data ? (
+          {returned?.data ? (
             <ReturnsPanel view={returned.data} lines={order.lines} isOwner={seller.isOwner} />
           ) : null}
           {purchaseOrder && matching?.data ? (

@@ -1,7 +1,8 @@
 'use client';
 import Link from 'next/link';
-import { CODE, Facts, ROW_LINK } from '../../../components/ds';
+import { Facts, ROW_LINK } from '../../../components/ds';
 import { Badge, EmptyState, SlaBadge, buttonLink, type Column } from '../../../components/kit';
+import { NameOrId } from '../../../components/person';
 import { WorkQueue, type QueueView } from '../../../components/work-queue';
 import type { CsvColumn } from '../../../lib/csv';
 import { CHANNELS, DESK_VIEWS, KINDS, STATUSES, TEAMS, type TicketRow } from '../../../lib/support';
@@ -10,7 +11,7 @@ const Deadline = ({ row }: { row: TicketRow }) =>
   row.sla ? <SlaBadge state={row.sla.state} due={row.sla.label} /> : <span>None</span>;
 
 const Customer = ({ row }: { row: TicketRow }) =>
-  row.customerId ? <code className={CODE}>{row.customerId}</code> : <>Unknown caller</>;
+  row.customerId ? <NameOrId id={row.customerId} name={row.customerName} /> : <>Unknown caller</>;
 
 const Status = ({ row }: { row: TicketRow }) => (
   <Badge tone={STATUSES[row.status].tone}>{STATUSES[row.status].label}</Badge>

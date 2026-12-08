@@ -47,6 +47,17 @@ describe('two-person decisions', () => {
     );
   });
 
+  it('names the asker where a name was read, and leaves the id to show where none was (FI-07)', () => {
+    const names = new Map([[ASKER, 'Asha Rao']]);
+    expect(decisionRow(decision, OTHER, true, undefined, names)).toMatchObject({
+      requestedBy: ASKER,
+      requestedByName: 'Asha Rao',
+    });
+    // Finance may read no names: the map is empty, or the read failed and none was passed.
+    expect(decisionRow(decision, OTHER, true, undefined, new Map()).requestedByName).toBeNull();
+    expect(decisionRow(decision, OTHER, true).requestedByName).toBeNull();
+  });
+
   it('finds a subject’s pending request', () => {
     expect(bySubject([decision]).get(decision.subjectId)).toBe(decision);
     expect(bySubject([]).size).toBe(0);

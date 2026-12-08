@@ -82,7 +82,29 @@ export const RETURN_TEXT: Record<string, string> = {
   withdrawn: 'Withdrawn by the buyer',
 };
 
+/**
+ * A shortfall credit (returns.md R2) has no goods to collect, so its first two states read
+ * without a pickup; the later ones read as a return's do.
+ */
+const SHORTFALL_TEXT: Record<string, string> = {
+  requested: 'The buyer asked for a credit for goods that never arrived; waiting to be agreed',
+  received: 'Agreed; the buyer’s refund is next',
+};
+
+type ReturnFacts = Pick<NonNullable<SellerOrder['return']>, 'kind' | 'status'>;
+
+/** What the buyer asked for, as a title: a return, or a credit with nothing to send back. */
+export const returnTitle = (r: Pick<ReturnFacts, 'kind'>) =>
+  r.kind === 'shortfall' ? 'Shortfall credit' : 'Return';
+
+/** A return's or a shortfall credit's state in the seller's words. */
+export const returnText = (r: ReturnFacts) =>
+  (r.kind === 'shortfall' ? SHORTFALL_TEXT[r.status] : undefined) ??
+  RETURN_TEXT[r.status] ??
+  r.status;
+
 export const RETURN_REASON_TEXT: Record<string, string> = {
+  not_delivered: 'Never arrived',
   damaged: 'Arrived damaged',
   defective: 'Defective',
   wrong_item: 'Wrong item sent',
@@ -117,6 +139,19 @@ export const ORDER_GROUPS = [
   { key: 'closed', label: 'Closed', statuses: ['released', 'refunding', 'refunded', 'cancelled'] },
 ] as const;
 
+/**
+ * How many orders of each kind core-api lists (commerce/seller-orders.ts and commerce/orders.ts,
+ * listForSeller): open ones first, then the newest, with no further page. A list that comes back
+ * this long may be missing older closed orders, and the page says so.
+ */
+export const ORDERS_CAP = 200;
+
+/** What the page says under a list that came back full; nothing for a shorter one. */
+export const cappedNote = (count: number, what: string): string | null =>
+  count >= ORDERS_CAP
+    ? `Showing ${ORDERS_CAP} ${what}: those still open first, then the newest. Older closed ones are not listed.`
+    : null;
+
 /** The queue in its groups, each in core-api's order (those to accept first, by `acceptBy`). */
 export function groupOrders<T extends { status: SellerOrderStatus }>(orders: readonly T[]) {
   return ORDER_GROUPS.map((group) => ({
@@ -146,8 +181,11 @@ export function allowedSteps(order: SellerOrder, now: Date, isOwner: boolean) {
       pickup &&
       (order.status === 'confirmed' ||
         (order.status === 'dispatched' && order.counterPickup?.state === 'not_issued')),
+    // A shortfall credit has no goods to come back, and core-api refuses the step for one.
     returnReceived:
-      ownReturn && (order.return?.status === 'requested' || order.return?.status === 'picked_up'),
+      ownReturn &&
+      order.return?.kind !== 'shortfall' &&
+      (order.return?.status === 'requested' || order.return?.status === 'picked_up'),
     returnReplaced: ownReturn && order.return?.status === 'replacing',
   };
   if (isOwner) return steps;

@@ -1,6 +1,7 @@
 // The installable site (public-site.md W6): a manifest a browser accepts for installing, a service
 // worker and manifest the CSP allows, and an offline shell that holds nothing personal.
 import { readFileSync } from 'node:fs';
+import { partsOf } from '@platform/kernel';
 import { describe, expect, it } from 'vitest';
 import { OFFLINE_SHELL, PAPER, webManifest } from '../src/lib/pwa';
 import { config, contentSecurityPolicy } from '../src/proxy';
@@ -20,6 +21,22 @@ describe('the installable site', () => {
     expect(manifest.shortcuts?.map((s) => s.url)).toContain('/quick-jobs');
   });
 
+  it('opens and offers only what the edition has (editions.md §4.4)', () => {
+    const view = (edition: 'materials' | 'projects') => ({ edition, parts: partsOf(edition) });
+    const materials = webManifest('en', undefined, view('materials'));
+    expect(materials.start_url).toBe('/account/orders');
+    expect(materials.shortcuts?.map((s) => s.url)).toEqual(['/account/orders']);
+    const projects = webManifest('hi', undefined, view('projects'));
+    expect(projects.start_url).toBe('/account/projects');
+    expect(projects.shortcuts?.map((s) => s.url)).toEqual([
+      '/account/projects',
+      '/account/jobs',
+      '/hi/quick-jobs',
+    ]);
+    // Combined, as before editions.
+    expect(webManifest('en').shortcuts).toHaveLength(3);
+  });
+
   it('lets the service worker and the manifest load under the CSP', () => {
     const csp = contentSecurityPolicy('n', false);
     expect(csp).toContain("worker-src 'self'");
@@ -33,7 +50,7 @@ describe('the installable site', () => {
     expect(worker).toContain("startsWith('/_next/static/')");
     // Navigations go to the network, falling back to the offline page; only build assets are put.
     expect(worker).toContain(
-      "event.respondWith(fetch(request).catch(() => caches.match('/offline')))",
+      "event.respondWith(fromNetwork(request).catch(() => caches.match('/offline')))",
     );
     expect(worker.match(/cache\.put\(/g)).toHaveLength(1);
     expect(worker.indexOf('cache.put(')).toBeGreaterThan(worker.indexOf('if (isBuildAsset('));
@@ -41,7 +58,9 @@ describe('the installable site', () => {
     // keeps its Sec-Fetch headers: the worker returns before answering it.
     expect(worker).toContain("url.pathname.startsWith('/api/')");
     expect(worker.indexOf('if (isRouteHandler(new URL(request.url))) return;')).toBeLessThan(
-      worker.indexOf("event.respondWith(fetch(request).catch(() => caches.match('/offline')))"),
+      worker.indexOf(
+        "event.respondWith(fromNetwork(request).catch(() => caches.match('/offline')))",
+      ),
     );
   });
 

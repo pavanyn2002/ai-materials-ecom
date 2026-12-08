@@ -24,6 +24,7 @@ import {
   TextArea,
 } from '../../../../../components/kit';
 import { Facts } from '../../../../../components/order-parts';
+import { NameOrId } from '../../../../../components/person';
 import {
   attentionText,
   canRetry,
@@ -36,6 +37,7 @@ import {
 } from '../../../../../lib/data-requests';
 import { moment } from '../../../../../lib/orders';
 import { can, coreApi, requireStaff } from '../../../../../lib/server';
+import { peopleNames } from '../../../../../lib/staff-names';
 import { rejectDataRequest, retryDataRequest } from './actions';
 
 export const metadata: Metadata = { title: 'Data request' };
@@ -159,6 +161,9 @@ export default async function DataRequestPage({
   if (res.response.status === 404) notFound();
   if (!res.data) throw new Error(`data request: HTTP ${res.response.status}`);
   const { request, parts, trail } = res.data;
+  // The customer by name where the viewer may read names (FI-15); it never rejects, and the id
+  // shows instead.
+  const names = await peopleNames(staff, [request.userId]);
   const status = DATA_REQUEST_STATUS[request.status];
   const held = heldLines(request);
   return (
@@ -203,9 +208,7 @@ export default async function DataRequestPage({
               rows={[
                 [
                   'Customer',
-                  <code key="c" className={CODE}>
-                    {request.userId}
-                  </code>,
+                  <NameOrId key="c" id={request.userId} name={names.get(request.userId)} />,
                 ],
                 ['Opened', moment(request.createdAt)],
                 ['Confirmed with a code', moment(request.verifiedAt)],

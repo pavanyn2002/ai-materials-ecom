@@ -257,6 +257,17 @@ describe('an order', () => {
     expect(lender).not.toContain('Pay ₹5,900');
   });
 
+  it('offers no payment for an order placed on the supplier’s credit while it is confirmed', () => {
+    const onCredit = renderToStaticMarkup(
+      <CheckoutPayment checkout={{ ...checkout('pending_payment'), payWith: 'supplier_credit' }} />,
+    );
+
+    expect(onCredit).toContain('Placed on your supplier’s credit');
+    expect(onCredit).toContain('We are confirming it with the supplier');
+    expect(onCredit).not.toContain('Pay ₹5,900');
+    expect(onCredit).not.toContain('Waiting for you');
+  });
+
   it('shows a delivered part with its tracking, money, papers and what can be done now', () => {
     const html = renderToStaticMarkup(
       <SellerOrderSection

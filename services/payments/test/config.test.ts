@@ -41,6 +41,14 @@ describe('loadConfig', () => {
     expect(() => loadConfig(staging)).toThrow(/RECONCILE_TODAY/);
   });
 
+  it('takes MOCK_AUTO_CONFIRM with the mock aggregator only', () => {
+    expect(loadConfig(env).MOCK_AUTO_CONFIRM).toBe(false);
+    expect(loadConfig({ ...env, MOCK_AUTO_CONFIRM: 'true' }).MOCK_AUTO_CONFIRM).toBe(true);
+    expect(() =>
+      loadConfig({ ...env, PAYMENTS_PROVIDER: 'razorpay', MOCK_AUTO_CONFIRM: 'true' }),
+    ).toThrow(/MOCK_AUTO_CONFIRM/);
+  });
+
   it('refuses the mock aggregator in production and needs its webhook secret', () => {
     expect(loadConfig(env).PAYMENTS_PROVIDER).toBe('mock');
     expect(() => loadConfig({ ...env, NODE_ENV: 'production' })).toThrow(

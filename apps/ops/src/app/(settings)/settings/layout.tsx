@@ -7,8 +7,9 @@
 // staff member sees Approvals alone (their approval steps, requests and delegations, R3-27).
 import type { Metadata } from 'next';
 import { SearchBar } from '@brand/site-ui';
-import type { ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import { ConsoleBrand, ConsoleUser } from '../../../components/console-user';
+import { KeptInput } from '../../../components/kept-input';
 import { can, requireStaff, themePreference } from '../../../lib/server';
 import { areasOf } from '../../../lib/settings';
 import { registry } from './data';
@@ -25,6 +26,10 @@ export default async function SettingsLayout({ children }: { children: ReactNode
   const { definitions } = readsSettings ? await registry(staff.token) : { definitions: [] };
   return (
     <>
+      {/* What was typed into a refused form goes back into it (lib/kept-input.ts). */}
+      <Suspense fallback={null}>
+        <KeptInput />
+      </Suspense>
       <a href="#main" className="skip-link">
         Skip to content
       </a>

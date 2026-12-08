@@ -20,10 +20,11 @@ import {
   cn,
   hubCta,
 } from '../../../components/ds';
-import { hubSettings, sellerOrders } from '../../../lib/api';
+import { edition, hubSettings, projectOrders, sellerOrders } from '../../../lib/api';
 import { monthOf, nextMonth, previousMonth, thisMonth } from '../../../lib/csv';
 import { day, moment, rupees } from '../../../lib/format';
 import { payoutText } from '../../../lib/money';
+import { releaseHref } from '../../../lib/payout';
 import { coreApi, requireSeller } from '../../../lib/session';
 import type { StatementView } from '../../../lib/statement';
 
@@ -104,10 +105,13 @@ function Releases({
   s,
   month,
   shopIds,
+  projectIds,
 }: {
   s: StatementView;
   month: string;
   shopIds: ReadonlySet<string>;
+  /** The project orders read; null where the install has none (editions.md §5 L11). */
+  projectIds: ReadonlySet<string> | null;
 }) {
   return (
     <ListCard id="releases" title={`Released in ${monthName(month)}`}>
@@ -130,31 +134,33 @@ function Releases({
               </tr>
             </thead>
             <tbody>
-              {s.releases.map((r) => (
-                <tr key={r.holdId}>
-                  <td className={TABLE.td}>
-                    <Link
-                      href={
-                        shopIds.has(r.purposeRef)
-                          ? `/seller-orders/${r.purposeRef}`
-                          : `/orders/${r.purposeRef}`
-                      }
-                      className={ROW_LINK}
-                    >
-                      {moment(r.releasedAt)}
-                    </Link>
-                  </td>
-                  <td className={cn(TABLE.td, TABLE.num)}>{rupees(r.gross.amountPaise)}</td>
-                  <td className={cn(TABLE.td, TABLE.num)}>
-                    {rupees(BigInt(r.commission.amountPaise) + BigInt(r.commissionGst.amountPaise))}
-                  </td>
-                  <td className={cn(TABLE.td, TABLE.num)}>{rupees(r.tcs.amountPaise)}</td>
-                  <td className={cn(TABLE.td, TABLE.num)}>{rupees(r.tds.amountPaise)}</td>
-                  <td className={cn(TABLE.td, TABLE.num, 'font-semibold')}>
-                    {rupees(r.net.amountPaise)}
-                  </td>
-                </tr>
-              ))}
+              {s.releases.map((r) => {
+                const href = releaseHref(r, shopIds, projectIds);
+                return (
+                  <tr key={r.holdId}>
+                    <td className={TABLE.td}>
+                      {href ? (
+                        <Link href={href} className={ROW_LINK}>
+                          {moment(r.releasedAt)}
+                        </Link>
+                      ) : (
+                        moment(r.releasedAt)
+                      )}
+                    </td>
+                    <td className={cn(TABLE.td, TABLE.num)}>{rupees(r.gross.amountPaise)}</td>
+                    <td className={cn(TABLE.td, TABLE.num)}>
+                      {rupees(
+                        BigInt(r.commission.amountPaise) + BigInt(r.commissionGst.amountPaise),
+                      )}
+                    </td>
+                    <td className={cn(TABLE.td, TABLE.num)}>{rupees(r.tcs.amountPaise)}</td>
+                    <td className={cn(TABLE.td, TABLE.num)}>{rupees(r.tds.amountPaise)}</td>
+                    <td className={cn(TABLE.td, TABLE.num, 'font-semibold')}>
+                      {rupees(r.net.amountPaise)}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </TableBox>
@@ -222,14 +228,19 @@ export default async function PayoutsPage({ searchParams }: { searchParams: Sear
       </Page>
     );
   }
-  const [statement, orders, settings] = await Promise.all([
+  const [statement, orders, settings, { parts }] = await Promise.all([
     coreApi(seller.token).GET('/v1/orgs/{orgId}/network/statement', {
       params: { path: { orgId: seller.org.id }, query: { month } },
     }),
     sellerOrders(seller).catch(() => []),
     hubSettings(),
+    edition(),
   ]);
   const shopIds = new Set(orders.map((o) => o.id));
+  // Project orders come from a customer's project (editions.md §5 L11): Combined only.
+  const projectIds = parts['link.projectMaterials']
+    ? new Set((await projectOrders(seller).catch(() => [])).map((o) => o.id))
+    : null;
   const coming = orders
     .filter((o) => o.status === 'delivered' && o.releaseAt)
     .sort((a, b) => Date.parse(a.releaseAt!) - Date.parse(b.releaseAt!));
@@ -254,7 +265,7 @@ export default async function PayoutsPage({ searchParams }: { searchParams: Sear
       ) : (
         <>
           <Totals s={s} month={month} />
-          <Releases s={s} month={month} shopIds={shopIds} />
+          <Releases s={s} month={month} shopIds={shopIds} projectIds={projectIds} />
           <PayoutsMade s={s} month={month} />
           <SetOffs s={s} />
         </>

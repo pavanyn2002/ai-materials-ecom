@@ -198,3 +198,24 @@ export function offerBody(
     },
   };
 }
+
+/** The most pages one list reads: a list this long is a fault, not a catalogue. */
+const PAGES_MAX = 100;
+
+/**
+ * Every row of a list the API answers by pages: follows each page's `nextCursor` until none, so
+ * a seller with more offers than one page holds sees them all. A cursor that repeats ends it.
+ */
+export async function everyPage<T>(
+  read: (cursor: string | undefined) => Promise<{ rows: readonly T[]; nextCursor: string | null }>,
+): Promise<T[]> {
+  const all: T[] = [];
+  let cursor: string | undefined;
+  for (let page = 0; page < PAGES_MAX; page += 1) {
+    const { rows, nextCursor } = await read(cursor);
+    all.push(...rows);
+    if (!nextCursor || nextCursor === cursor) break;
+    cursor = nextCursor;
+  }
+  return all;
+}

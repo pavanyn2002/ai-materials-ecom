@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { AutoRefresh } from '../../../../../components/auto-refresh';
 import {
   CODE,
   Facts,
@@ -16,16 +17,21 @@ import {
 } from '../../../../../components/ds';
 import { Flash, one, type SearchParams } from '../../../../../components/flash';
 import { Badge, Card, EmptyState, TableScroll } from '../../../../../components/kit';
+import { NameOrId } from '../../../../../components/person';
 import {
   holdSplit,
   HOLD_STATUS,
+  payoutInFlight,
   PAYOUT_STATUS,
+  refundInFlight,
   REFUND_STATUS,
   statusOf,
 } from '../../../../../lib/finance';
 import { rupees } from '../../../../../lib/money';
 import { moment } from '../../../../../lib/orders';
+import { partyNames } from '../../../../../lib/party-names';
 import { can, payments, requireStaff } from '../../../../../lib/server';
+import { peopleNames } from '../../../../../lib/staff-names';
 import { DisputeForm, RefundForm } from './forms';
 
 export const metadata: Metadata = { title: 'Hold' };
@@ -105,6 +111,20 @@ export default async function HoldPage({
   const canClear = can(staff, 'finance:hold:clear_dispute');
   const canDispute = canRaise || (canClear && hold.disputes.length > 0);
   const invoices = invoicesRes?.data?.invoices ?? [];
+  const payouts = payoutsRes.data.payouts;
+  // The customer, who asked for and approved each refund, and the businesses paid or invoiced, by
+  // name where the viewer may read names (FI-07). Neither read rejects; an id shows without one.
+  const [people, parties] = await Promise.all([
+    peopleNames(staff, [
+      hold.customerRef,
+      ...hold.refunds.flatMap((r) => [r.requestedBy, r.approvedBy]),
+      ...invoices.map((i) => i.recipientRef),
+    ]),
+    payouts.length > 0 || invoices.length > 0 ? partyNames(staff) : new Map<string, string>(),
+  ]);
+  const nameOf = (id: string) => people.get(id) ?? parties.get(id);
+  // A payout or a refund at the aggregator finishes by itself: read the page again until it does.
+  const moneyMoving = payouts.some(payoutInFlight) || hold.refunds.some(refundInFlight);
   const promotedFacts = split.promoted
     ? [
         {
@@ -133,7 +153,11 @@ export default async function HoldPage({
       ]
     : [];
   const facts = [
-    { key: 'customer', label: 'Customer', value: <Id>{hold.customerRef}</Id> },
+    {
+      key: 'customer',
+      label: 'Customer',
+      value: <NameOrId id={hold.customerRef} name={nameOf(hold.customerRef)} />,
+    },
     { key: 'amount', label: 'Amount', value: rupees(hold.amount.amountPaise) },
     {
       key: 'refunded',
@@ -191,6 +215,7 @@ export default async function HoldPage({
         }
       />
       <Flash notice={one(query.notice)} error={one(query.error)} />
+      {moneyMoving && <AutoRefresh />}
       {/* The hold and its money, and what can be done to it beside them. */}
       <div className={RECORD_LAYOUT}>
         <div className={RECORD_COLUMN}>
@@ -232,9 +257,15 @@ export default async function HoldPage({
                           </td>
                           <td>{refund.reason}</td>
                           <td>
-                            <Id>{refund.requestedBy}</Id>
+                            <NameOrId id={refund.requestedBy} name={nameOf(refund.requestedBy)} />
                           </td>
-                          <td>{refund.approvedBy ? <Id>{refund.approvedBy}</Id> : '—'}</td>
+                          <td>
+                            {refund.approvedBy ? (
+                              <NameOrId id={refund.approvedBy} name={nameOf(refund.approvedBy)} />
+                            ) : (
+                              '—'
+                            )}
+                          </td>
                           <td>{moment(refund.createdAt)}</td>
                           <td data-align="end">{rupees(refund.amount.amountPaise)}</td>
                           {split.promoted && (
@@ -249,7 +280,7 @@ export default async function HoldPage({
             )}
           </Card>
           <Card title="Payouts" flush>
-            {payoutsRes.data.payouts.length === 0 ? (
+            {payouts.length === 0 ? (
               <NoRows>No payouts: the hold has not been released.</NoRows>
             ) : (
               <TableScroll label={`Payouts of ${hold.id}`}>
@@ -267,7 +298,7 @@ export default async function HoldPage({
                     </tr>
                   </thead>
                   <tbody>
-                    {payoutsRes.data.payouts.map((payout) => {
+                    {payouts.map((payout) => {
                       const s = statusOf(PAYOUT_STATUS, payout.status);
                       return (
                         <tr key={payout.id}>
@@ -276,7 +307,7 @@ export default async function HoldPage({
                             {payout.failureCode && <> {payout.failureCode}</>}
                           </td>
                           <td>
-                            <Id>{payout.payeeRef}</Id>
+                            <NameOrId id={payout.payeeRef} name={nameOf(payout.payeeRef)} />
                           </td>
                           <td>{payout.attempts}</td>
                           <td>{when(payout.settledAt)}</td>
@@ -315,7 +346,10 @@ export default async function HoldPage({
                           <td>{invoice.number}</td>
                           <td>{INVOICE_KIND[invoice.kind] ?? invoice.kind}</td>
                           <td>
-                            <Id>{invoice.recipientRef}</Id>
+                            <NameOrId
+                              id={invoice.recipientRef}
+                              name={nameOf(invoice.recipientRef)}
+                            />
                           </td>
                           <td>{moment(invoice.issuedAt)}</td>
                           <td data-align="end">{rupees(invoice.total.amountPaise)}</td>

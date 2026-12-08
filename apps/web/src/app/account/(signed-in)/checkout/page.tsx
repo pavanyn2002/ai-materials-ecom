@@ -1085,7 +1085,10 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Sea
   const [cart, addresses, open, emi, cartCredit, cartTransfer, cartDeposit] = await Promise.all([
     // core-api prices only the locations its cart offers; any other asked is ignored there.
     myCart(customer.token, addressId ?? undefined, asked, siteId ?? undefined, shared, ways),
-    identity(customer.token).GET('/v1/me/addresses'),
+    // A failed read is told apart below: never shown as "no saved addresses".
+    identity(customer.token)
+      .GET('/v1/me/addresses')
+      .catch(() => null),
     coreApi(customer.token).GET('/v1/checkouts'),
     // financing.md §4: the no-cost EMI plans for this order, priced for this address.
     priced
@@ -1139,7 +1142,10 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Sea
       c.status === 'pending_payment' && Date.parse(c.expiresAt) > now && CHECKOUT_ID.test(c.id),
   );
   if (cart && cart.lines.length === 0 && !waiting) redirect('/cart');
-  const saved = addresses.data?.addresses ?? [];
+  const saved = addresses?.data?.addresses ?? [];
+  // The saved addresses could not be read: said so where the address is chosen, since the list
+  // would look empty and an address chosen before would silently be gone.
+  const addressesUnavailable = !addresses?.data;
   // P6: the business's sites, for a member who places its purchases. A site core-api would not
   // price the cart for (not the business's, closed, without an address) is never shown as chosen.
   const business = cart?.buyer
@@ -1177,13 +1183,20 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Sea
       {waiting ? null : !cart ? (
         <Notice tone="danger">{t('cartUnavailable')}</Notice>
       ) : !address ? (
-        <SiteStep
-          saved={saved}
-          preferred={preferred}
-          wantsNew={query.step === 'new'}
-          business={business?.name ?? null}
-          sites={business?.sites ?? []}
-        />
+        <>
+          {addressesUnavailable ? (
+            <Notice tone="danger" data-slot="addresses-unavailable">
+              {t('addressesUnavailable')}
+            </Notice>
+          ) : null}
+          <SiteStep
+            saved={saved}
+            preferred={preferred}
+            wantsNew={query.step === 'new'}
+            business={business?.name ?? null}
+            sites={business?.sites ?? []}
+          />
+        </>
       ) : (
         <PayStep
           cart={cart}

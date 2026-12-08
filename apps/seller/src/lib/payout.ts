@@ -148,3 +148,22 @@ export function recoveryLine(r: PayoutView['recoveries'][number]): string {
       ? `${rupees(r.amountPaise)} owed back for a return: settled${r.reference ? ` (${r.reference})` : ''}`
       : `${rupees(r.amountPaise)} owed back for a return: waived`;
 }
+
+/**
+ * Where a released payout's row leads: the shop order it paid, or the project order, whose page
+ * only an install with both products has (editions.md §5 L11; `projectIds` null where it has
+ * none). The order lists Seller Hub reads hold the newest orders only, so an order in neither is
+ * not guessed at: with project orders in the install it may be either, and the wrong page is not
+ * found. Without them every order's release is a shop order's. Null where there is no page: the
+ * row is then read, not opened.
+ */
+export const releaseHref = (
+  release: { purpose: string; purposeRef: string },
+  shopIds: ReadonlySet<string>,
+  projectIds: ReadonlySet<string> | null,
+): string | null => {
+  const ref = release.purposeRef;
+  if (shopIds.has(ref)) return `/seller-orders/${ref}`;
+  if (projectIds?.has(ref)) return `/orders/${ref}`;
+  return projectIds === null && release.purpose === 'order' ? `/seller-orders/${ref}` : null;
+};

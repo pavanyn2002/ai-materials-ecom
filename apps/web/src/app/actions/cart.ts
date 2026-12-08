@@ -17,6 +17,7 @@ import {
   CART_COOKIE,
   CART_DAYS,
   cartQuantity,
+  cartRefusalCode,
   decodeGuestCart,
   encodeGuestCart,
   OFFER_ID,
@@ -92,8 +93,7 @@ async function setForCustomer(token: string, wanted: Wanted): Promise<string | n
   });
   if (response.status === 401) return null;
   if (response.ok) return 'added';
-  const code = errorCode(error);
-  return code === 'GENERIC' ? 'failed' : code;
+  return cartRefusalCode(errorCode(error));
 }
 
 /** From the buy box: the quantity of this offer (the winner unless another was chosen). */

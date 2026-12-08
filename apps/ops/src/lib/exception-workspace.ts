@@ -197,13 +197,17 @@ const detailText = (value: string | number | null | undefined) =>
 const lower = (words: string) => words.charAt(0).toLowerCase() + words.slice(1);
 
 /** One history entry in words: what happened and, where it says, the step or how it closed. */
-export function historyWords(entry: ExceptionHistoryEntry, me: string): string {
+export function historyWords(
+  entry: ExceptionHistoryEntry,
+  me: string,
+  names: ReadonlyMap<string, string> = new Map(),
+): string {
   const label = ACTION_LABEL[entry.action];
   const d = entry.detail;
   if (entry.action === 'assigned' || entry.action === 'reassigned') {
     const to = detailText(d.to);
     const reason = detailText(d.reason);
-    const who = to ? ownerWords(to, me) : 'someone';
+    const who = to ? ownerWords(to, me, names) : 'someone';
     return `${label}: now ${who === 'You' ? 'yours' : who}${reason ? `, because “${reason}”` : ''}.`;
   }
   if (entry.action === 'responded') {
@@ -223,16 +227,19 @@ export function historyWords(entry: ExceptionHistoryEntry, me: string): string {
   return `${label}.`;
 }
 
-/** Who acted, in words. */
+/** Who acted, in words: the staff member by name where one is known, else by id. */
 export const actorWords = (
   entry: Pick<ExceptionHistoryEntry, 'actorType' | 'actorId'>,
   me: string,
+  names: ReadonlyMap<string, string> = new Map(),
 ) =>
   entry.actorType === 'system' || entry.actorType === 'service'
     ? 'The system'
     : entry.actorId === me
       ? 'You'
-      : (entry.actorId ?? 'Someone');
+      : entry.actorId
+        ? (names.get(entry.actorId) ?? entry.actorId)
+        : 'Someone';
 
 // ---- The step forms ----
 

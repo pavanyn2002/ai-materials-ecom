@@ -134,7 +134,7 @@ export function Panel({
       )}
     >
       <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-        <div className="flex flex-col gap-1">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
           <Heading
             id={`${id}-title`}
             className={cn(
@@ -146,7 +146,8 @@ export function Panel({
           </Heading>
           {lede ? <p className="text-ink-muted text-sm leading-relaxed">{lede}</p> : null}
         </div>
-        {action ? <div className="shrink-0">{action}</div> : null}
+        {/* Never more than 60% of the row: a wide action wraps and the heading keeps its words. */}
+        {action ? <div className="shrink-0 sm:max-w-[60%]">{action}</div> : null}
       </div>
       {children}
     </section>
@@ -572,13 +573,13 @@ export function ListCard({
     >
       {title ? (
         <div className="border-border flex flex-col gap-1 border-b px-5 py-4 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-          <div className="flex flex-col gap-1">
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
             <h2 id={headingId} className="text-ink text-lg leading-snug font-semibold">
               {title}
             </h2>
             {lede ? <p className="text-ink-muted text-sm leading-relaxed">{lede}</p> : null}
           </div>
-          {action ? <div className="shrink-0">{action}</div> : null}
+          {action ? <div className="shrink-0 sm:max-w-[60%]">{action}</div> : null}
         </div>
       ) : null}
       {toolbar ? (

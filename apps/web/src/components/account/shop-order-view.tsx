@@ -76,6 +76,7 @@ import {
   Breakdown,
   Disclosure,
   Facts,
+  figures,
   Muted,
   NEXT_TEXT,
   NEXT_TITLE,
@@ -149,34 +150,34 @@ export function CheckoutTotals({
       <Breakdown slot="order-totals">
         <div>
           <dt>{t('goodsWithGst')}</dt>
-          <dd>{rupees(totals.goodsPaise)}</dd>
+          <dd>{figures(rupees(totals.goodsPaise))}</dd>
         </div>
         <div>
           <dt>{t('deliveryWithGst')}</dt>
-          <dd>{rupees(BigInt(totals.freightPaise) + BigInt(totals.freightGstPaise))}</dd>
+          <dd>{figures(rupees(BigInt(totals.freightPaise) + BigInt(totals.freightGstPaise)))}</dd>
         </div>
         <div>
           <dt>{t('total')}</dt>
-          <dd>{rupees(totals.totalPaise)}</dd>
+          <dd>{figures(rupees(totals.totalPaise))}</dd>
         </div>
         <DiscountRows promotions={checkout.promotions} discountPaise={totals.discountPaise} />
         {BigInt(totals.installationPaise) > 0n ? (
           <div>
             <dt>{t('installationWithGst')}</dt>
-            <dd>{rupees(totals.installationPaise)}</dd>
+            <dd>{figures(rupees(totals.installationPaise))}</dd>
           </div>
         ) : null}
         {checkout.deposit || discounted || BigInt(totals.installationPaise) > 0n ? (
           <div data-total="">
             <dt>{checkout.status === 'paid' ? t('youPaid') : t('toPay')}</dt>
-            <dd>{rupees(payNow(checkout))}</dd>
+            <dd>{figures(rupees(payNow(checkout)))}</dd>
           </div>
         ) : null}
         {checkout.deposit ? (
           // TD-16 (partial-payments.md §6): what the sellers' parts owed after the deposit.
           <div>
             <dt>{t('balanceLater')}</dt>
-            <dd>{rupees(checkout.deposit.balancePaise)}</dd>
+            <dd>{figures(rupees(checkout.deposit.balancePaise))}</dd>
           </div>
         ) : null}
       </Breakdown>
@@ -275,6 +276,19 @@ export function CheckoutPayment({
       </NextStep>
     );
   }
+  if (checkout.payWith === 'supplier_credit') {
+    // supplier-credit (D4, SC1): placed on the supplier's own credit and paid to the supplier
+    // directly, so nothing is collected here and no payment is offered while it is confirmed.
+    return (
+      <NextStep tone="safe" labelledBy="pay-title" label={t('supplierCreditLabel')}>
+        <h2 id="pay-title" className={NEXT_TITLE}>
+          {t('supplierCreditTitle')}
+        </h2>
+        <p className={NEXT_TEXT}>{t('supplierCreditBody')}</p>
+        <CancelCheckout checkout={checkout} />
+      </NextStep>
+    );
+  }
   if (checkout.payWith === 'bank_transfer') {
     // material-bank-transfer.md §6 (TD-13): the account and its rules are on the transfer page,
     // read from core-api each time it is opened.
@@ -366,23 +380,23 @@ function Money({ order, brand }: { order: ShopOrder; brand: BrandConfig }) {
       <Breakdown slot="order-money" className="max-w-md">
         <div>
           <dt>{t('goodsWithGst')}</dt>
-          <dd>{rupees(order.money.goodsPaise)}</dd>
+          <dd>{figures(rupees(order.money.goodsPaise))}</dd>
         </div>
         {freight > 0n ? (
           <div>
             <dt>{t('deliveryWithGst')}</dt>
-            <dd>{rupees(freight)}</dd>
+            <dd>{figures(rupees(freight))}</dd>
           </div>
         ) : null}
         {promotion > 0n ? (
           <div data-slot="discount">
             <dt>{t('discountPaidBy', { brand: brand.names.product })}</dt>
-            <dd>{rupees(-promotion)}</dd>
+            <dd>{figures(rupees(-promotion))}</dd>
           </div>
         ) : null}
         <div data-total="">
           <dt>{promotion > 0n ? t('youPaidPart') : t('paidPart')}</dt>
-          <dd>{rupees(customerPaise(order.money))}</dd>
+          <dd>{figures(rupees(customerPaise(order.money)))}</dd>
         </div>
       </Breakdown>
       <Muted>{shopMoneySentence(order, requestLocale())}</Muted>

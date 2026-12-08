@@ -2,7 +2,8 @@
 // first-response deadline, then the rest by latest change; each shows its latest activity.
 // Server-rendered; a plain table in the kit's TableScroll, flush in the inbox's list card.
 import Link from 'next/link';
-import { CODE, ROW_LINK } from '../../../components/ds';
+import { NameOrId } from '../../../components/person';
+import { ROW_LINK } from '../../../components/ds';
 import { Badge, TableScroll } from '../../../components/kit';
 import { followUpDue, leadTitle, serviceLabel, SOURCES, type StaffLead } from '../../../lib/crm';
 import { moment } from '../../../lib/orders';
@@ -108,7 +109,7 @@ export function InboxTable({
               </td>
               <td>
                 {lead.assignedTo ? (
-                  (agents.get(lead.assignedTo) ?? <code className={CODE}>{lead.assignedTo}</code>)
+                  <NameOrId id={lead.assignedTo} name={agents.get(lead.assignedTo)} />
                 ) : (
                   <span className={MUTED}>Unassigned</span>
                 )}

@@ -102,7 +102,7 @@ export {
   type Promotion,
   type Redemption,
 } from './promotion-schema';
-export { seedTaxRates } from './seed';
+export { seedDefaultCommission, seedTaxRates } from './seed';
 export {
   BAND_PERCENTILES,
   cityKey,

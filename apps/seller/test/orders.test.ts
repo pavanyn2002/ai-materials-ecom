@@ -7,6 +7,7 @@ import { payoutText, releaseLines, releaseNotes } from '../src/lib/money';
 import {
   acceptWindow,
   allowedSteps,
+  cappedNote,
   DELIVERY_TEXT,
   deliveryFrom,
   dispatchFrom,
@@ -14,10 +15,14 @@ import {
   groupOrders,
   ORDER_STATUS,
   orderStatus,
+  ORDERS_CAP,
   projectSteps,
   promiseBounds,
   promisedDateFrom,
   reasonFrom,
+  RETURN_REASON_TEXT,
+  returnText,
+  returnTitle,
   shipTo,
   type SellerOrder,
 } from '../src/lib/orders';
@@ -139,6 +144,13 @@ describe('an order in the seller’s words', () => {
       ['closed', ['d']],
     ]);
   });
+
+  it('says under a full list that older closed orders are not listed', () => {
+    expect(cappedNote(199, 'shop orders')).toBeNull();
+    expect(cappedNote(ORDERS_CAP, 'shop orders')).toBe(
+      'Showing 200 shop orders: those still open first, then the newest. Older closed ones are not listed.',
+    );
+  });
 });
 
 describe('what an order offers the seller', () => {
@@ -215,6 +227,38 @@ describe('what an order offers the seller', () => {
         true,
       ).returnReceived,
     ).toBe(true);
+    // A shortfall credit has no goods to come back: core-api refuses the step (NOTHING_TO_COLLECT).
+    const credit = (status: Return['status']): Return => ({
+      ...ret(status),
+      kind: 'shortfall',
+      reason: 'not_delivered',
+    });
+    for (const deliveryMode of ['seller', 'pickup'] as const) {
+      for (const status of ['requested', 'picked_up'] as const) {
+        expect(
+          allowedSteps(
+            order({ deliveryMode, status: 'returning', return: credit(status) }),
+            NOW,
+            true,
+          ).returnReceived,
+          `${deliveryMode} ${status}`,
+        ).toBe(false);
+      }
+    }
+  });
+
+  it('words a shortfall credit without a pickup, and a return as before', () => {
+    expect(returnTitle({ kind: 'return' })).toBe('Return');
+    expect(returnTitle({ kind: 'shortfall' })).toBe('Shortfall credit');
+    expect(returnText({ kind: 'return', status: 'requested' })).toMatch(/pickup is booked/);
+    expect(returnText({ kind: 'return', status: 'received' })).toBe('Back with you');
+    for (const status of ['requested', 'received'] as const) {
+      expect(returnText({ kind: 'shortfall', status })).not.toMatch(/pickup|back with you/i);
+    }
+    expect(returnText({ kind: 'shortfall', status: 'requested' })).toMatch(/never arrived/);
+    // Later states read as a return's do.
+    expect(returnText({ kind: 'shortfall', status: 'refunded' })).toBe('Refunded to the buyer');
+    expect(RETURN_REASON_TEXT.not_delivered).toBe('Never arrived');
   });
 
   it('readies a store pickup once accepted, and again only if the buyer’s code was never sent', () => {

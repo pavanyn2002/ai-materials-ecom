@@ -2,6 +2,7 @@
 // compute.ts; this file reads and appends the effective-dated configuration they run on.
 import { auditLog, writeAudit } from '@platform/db-kit';
 import { AppError, newId, type Clock } from '@platform/kernel';
+import type { Logger } from '@platform/kernel/logger';
 import type { Db } from '@platform/outbox';
 import { and, desc, eq, inArray, lte, sql } from 'drizzle-orm';
 import { ruleDraftKey, type PreviewGate } from '../customise';
@@ -77,6 +78,7 @@ export function createPricingService({
   clock,
   settings,
   previewGate,
+  logger,
 }: {
   db: Db;
   clock: Clock;
@@ -87,6 +89,8 @@ export function createPricingService({
    * preview of that exact rule; unset (tools, unit tests), none is asked for.
    */
   previewGate?: PreviewGate | undefined;
+  /** The alarm for a missing commission rule: the caller is refused (422), Ops must still hear. */
+  logger?: Pick<Logger, 'error'> | false | undefined;
 }) {
   type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
 
@@ -184,9 +188,12 @@ export function createPricingService({
     ): Promise<PricingRule & { rateBps: number }> {
       const rule = await resolveRule('commission', scopes, at);
       if (!rule || rule.rateBps === null) {
+        if (logger) logger.error({ scopes }, 'commission rule missing');
         throw new AppError(
           'PRICING_RULE_MISSING',
-          500,
+          // Configuration for staff to add, not a fault of the service: refused (422) as a
+          // missing HSN rate is at checkout, and alarmed in the log.
+          422,
           `No commission rule for ${scopes.join(', ')}.`,
         );
       }
@@ -211,7 +218,7 @@ export function createPricingService({
         .where(and(eq(taxRates.code, code), lte(taxRates.effectiveFrom, at)))
         .orderBy(desc(taxRates.effectiveFrom))
         .limit(1);
-      if (!row) throw new AppError('TAX_RATE_MISSING', 500, `No GST rate for code ${code}.`);
+      if (!row) throw new AppError('TAX_RATE_MISSING', 422, `No GST rate for code ${code}.`);
       return row;
     },
 

@@ -14,6 +14,8 @@ export interface InviteMessage {
   kind: ContactKind;
   to: string;
   orgName: string;
+  /** The organisation's kind, which decides the app the invitee accepts in. */
+  orgKind: 'household' | 'vendor' | 'seller' | 'trade_buyer' | 'platform';
   role: string;
   inviterName: string | null;
   /** The invitation's life, `identity.invites.ttl_days` as Identity applied it. */

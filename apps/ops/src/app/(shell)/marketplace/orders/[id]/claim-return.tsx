@@ -16,6 +16,7 @@ import {
 } from '../../../../../lib/marketplace';
 import { rupees } from '../../../../../lib/money';
 import type { ClaimReview } from '../../../../../lib/orders';
+import type { Names } from '../../../../../lib/people';
 import {
   approveClaimReject,
   declineClaimReject,
@@ -34,11 +35,20 @@ const CLAIM_ACTIONS = {
   decline: declineClaimReject,
 };
 
-export function ClaimCard({ order, review }: { order: SellerOrder; review: ClaimReview | null }) {
+export function ClaimCard({
+  order,
+  review,
+  names,
+}: {
+  order: SellerOrder;
+  review: ClaimReview | null;
+  /** Staff by user id, where the viewer may read names; else the ids show. */
+  names?: Names;
+}) {
   if (!order.claim) return null;
   return (
     <Card title="Damage claim">
-      <ClaimFacts order={order} />
+      <ClaimFacts order={order} names={names} />
       <ClaimDecision order={order} review={review} actions={CLAIM_ACTIONS} />
     </Card>
   );

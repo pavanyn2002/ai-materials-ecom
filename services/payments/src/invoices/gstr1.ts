@@ -82,6 +82,17 @@ export function registrationTables(gstin: string, docs: readonly Gstr1Doc[], thr
 
 export type Gstr1Registration = ReturnType<typeof registrationTables>;
 
+/**
+ * Whether a document is the report's for `gstin` (none: every registration's): a platform document
+ * of that registration, or a supplier's in its state, as Table 14 reads them.
+ */
+export const inReportOf =
+  (gstin: string | undefined) => (r: Pick<Invoice, 'issuerRef' | 'issuerGstin'>) =>
+    !gstin ||
+    (r.issuerRef === null
+      ? r.issuerGstin === gstin
+      : r.issuerGstin.slice(0, 2) === gstin.slice(0, 2));
+
 export function createGstr1(deps: {
   db: Db;
   clock: Clock;
@@ -112,8 +123,9 @@ export function createGstr1(deps: {
       const waiting = (r: Invoice) =>
         r.einvoiceStatus === 'pending' || r.einvoiceStatus === 'failed';
       const platform = rows.filter((r) => r.issuerRef === null);
-      // FG-06: a supplier's document waiting for its IRN is left out of Table 14 and counted too.
-      const awaitingIrn = rows.filter(waiting).length;
+      // FG-06: a supplier's document waiting for its IRN is left out of Table 14 and counted too;
+      // with `gstin`, only the documents this registration's report would hold.
+      const awaitingIrn = rows.filter((r) => waiting(r) && inReportOf(gstin)(r)).length;
       const issued = platform.filter((r) => !waiting(r));
       const mine = (r: Invoice) => !gstin || r.issuerGstin === gstin;
 

@@ -230,6 +230,20 @@ describe('request proxy', () => {
       proxy(request('/api/articles', { method: 'POST', origin: 'https://evil.example' })).status,
     ).toBe(200);
   });
+
+  it('takes its own address from CMS_URL behind a reverse proxy', () => {
+    // The proxy ends TLS and passes the request on over plain HTTP.
+    vi.stubEnv('CMS_URL', 'https://cms.example.org');
+    const write = (origin: string) =>
+      proxy(request('/api/articles', { method: 'POST', cookie: true, origin }));
+    try {
+      expect(write('https://cms.example.org').status).toBe(200);
+      expect(write('http://cms.test').status).toBe(403);
+      expect(write('https://evil.example').status).toBe(403);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });
 
 describe('configuration', () => {

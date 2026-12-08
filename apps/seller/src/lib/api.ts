@@ -10,6 +10,7 @@ import { notFound } from 'next/navigation';
 import { editionFromSettings, hubSettingsFrom, tdsSectionFrom } from './public-settings';
 import { ERRORS } from './messages';
 import { sellerInvitations, type Invitation } from './account';
+import { everyPage } from './offers';
 import { coreApi, identity, type Seller } from './session';
 import type {
   AdCampaignView,
@@ -117,14 +118,16 @@ const stockSyncsFor = cache(
 );
 export const stockSyncs = (seller: Seller) => stockSyncsFor(seller.token, seller.org.id);
 
-const offersFor = cache(async (token: string, orgId: string): Promise<OfferView[]> => {
-  const res = await coreApi(token).GET('/v1/orgs/{orgId}/offers', {
-    params: { path: { orgId }, query: {} },
-  });
-  if (!res.data) throw new CoreApiUnavailable('offers', res.response.status);
-  return res.data.offers;
-});
-/** Every offer of the seller (at most 500, offers.md §4); pages filter them. */
+const offersFor = cache(async (token: string, orgId: string): Promise<OfferView[]> =>
+  everyPage(async (cursor) => {
+    const res = await coreApi(token).GET('/v1/orgs/{orgId}/offers', {
+      params: { path: { orgId }, query: cursor ? { cursor } : {} },
+    });
+    if (!res.data) throw new CoreApiUnavailable('offers', res.response.status);
+    return { rows: res.data.offers, nextCursor: res.data.nextCursor };
+  }),
+);
+/** Every offer of the seller, page after page (offers.md §4); the screens filter them. */
 export const offers = (seller: Seller) => offersFor(seller.token, seller.org.id);
 
 const transfersFor = cache(async (token: string, orgId: string): Promise<TransfersView> => {

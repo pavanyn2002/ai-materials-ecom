@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   cartNotice,
   cartQuantity,
+  cartRefusalCode,
   decodeGuestCart,
   encodeGuestCart,
   MAX_GUEST_LINES,
@@ -17,6 +18,7 @@ import {
 } from '../src/lib/storefront/cart';
 import {
   canCheckOut,
+  cartReadOf,
   canPay,
   cartGroups,
   deliveryText,
@@ -108,6 +110,17 @@ describe('the guest cart cookie', () => {
     expect(cartNotice('guest_full', 'en')).toContain('20');
     expect(cartNotice('nonsense', 'en')).toBeNull();
     expect(cartNotice(undefined, 'en')).toBeNull();
+  });
+
+  it('says a refusal it has no words for as failed, never as nothing', () => {
+    expect(cartRefusalCode('CART_FULL')).toBe('CART_FULL');
+    expect(cartRefusalCode('NOT_OFFERED')).toBe('NOT_OFFERED');
+    // A server error or an item gone has no words of its own: the cart would have said nothing.
+    expect(cartRefusalCode('INTERNAL')).toBe('failed');
+    expect(cartRefusalCode('NOT_FOUND')).toBe('failed');
+    // A refusal is never told as an add.
+    expect(cartRefusalCode('added')).toBe('failed');
+    expect(cartNotice(cartRefusalCode('INTERNAL'), 'en')).not.toBeNull();
   });
 });
 
@@ -343,4 +356,23 @@ describe('the cart as shown', () => {
     expect(guestLinePrice({ offerId: null, quantity: 1 }, { ...box, winner: null })).toBeNull();
     expect(guestLinePrice({ offerId: null, quantity: 1 }, null)).toBeNull();
   });
+});
+
+describe('reading the customer’s cart', () => {
+  const cart = { lines: [] } as unknown as CartView;
+
+  it('is the cart when core-api answers with one, even an empty one', () => {
+    expect(cartReadOf(cart, 200)).toEqual({ state: 'ok', cart });
+  });
+
+  it.each([401, 403])('shows the visitor’s own cart when the session is refused (%i)', (status) => {
+    expect(cartReadOf(undefined, status)).toEqual({ state: 'signed_out' });
+  });
+
+  it.each([500, 502, 503, 429, null])(
+    'is unavailable, never an empty cart, when core-api fails (%s)',
+    (status) => {
+      expect(cartReadOf(undefined, status)).toEqual({ state: 'unavailable' });
+    },
+  );
 });

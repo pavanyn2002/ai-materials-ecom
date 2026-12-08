@@ -6,7 +6,13 @@
 import { newId } from '@platform/kernel';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { catalogueProducts, catalogueVariants, commercePriceItems } from './schema';
+import { cataloguePersonalData } from '../src/modules/catalogue';
+import {
+  catalogueProductRequests,
+  catalogueProducts,
+  catalogueVariants,
+  commercePriceItems,
+} from './schema';
 import { SELLER } from './commerce-fixtures';
 import { startHarness, type Harness } from './harness';
 import { marketplaceFixtures, SELLER_TWO } from './marketplace-fixtures';
@@ -165,6 +171,48 @@ describe('missing-product requests (DL11)', () => {
       (await h.client('outsider').GET('/v1/catalogue/product-requests')).data!.requests,
     ).toEqual([]);
     expect((await customer.GET('/admin/catalogue/product-requests', {})).response.status).toBe(403);
+  });
+
+  it('exports a person’s requests and deletes them on erasure, nobody else’s (data-rights.md §6)', async () => {
+    const row = (id: string, customerId: string, name: string) => ({
+      id,
+      customerId,
+      name,
+      description: 'For the guest bathroom',
+      link: 'https://maker.example/p/1',
+      status: 'open' as const,
+      createdAt: new Date('2026-12-01T10:00:00Z'),
+    });
+    await h.service.db
+      .insert(catalogueProductRequests)
+      .values([
+        row('cpr_a1', 'usr_asker', 'Anti-skid tile'),
+        row('cpr_a2', 'usr_asker', 'Brass tap'),
+        row('cpr_b1', 'usr_other', 'Teak door'),
+      ]);
+    const part = cataloguePersonalData({ db: h.service.db });
+    expect(part.name).toBe('core-api.catalogue');
+    const records = await part.export('usr_asker');
+    expect(records['productRequests']).toHaveLength(2);
+    expect(records['packageQuotes']).toEqual([]);
+    expect(records['productRequests']![0]).toMatchObject({
+      id: 'cpr_a1',
+      name: 'Anti-skid tile',
+      description: 'For the guest bathroom',
+    });
+    expect(JSON.stringify(records)).not.toContain('Teak door');
+    expect(await part.blockers('usr_asker')).toEqual([]);
+
+    const context = { requestId: 'prq_1', at: new Date() };
+    expect(await part.erase('usr_asker', context)).toEqual({
+      deleted: { productRequests: 2 },
+      detached: {},
+      held: [],
+    });
+    // Idempotent, and the other person's request is untouched.
+    expect((await part.erase('usr_asker', context)).deleted).toEqual({ productRequests: 0 });
+    const left = await h.service.db.select().from(catalogueProductRequests);
+    expect(left.map((r) => r.id)).toEqual(['cpr_b1']);
   });
 
   it('keeps a person to the open requests allowed', async () => {

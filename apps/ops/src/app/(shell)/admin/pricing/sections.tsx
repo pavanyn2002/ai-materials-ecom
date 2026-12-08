@@ -5,9 +5,11 @@
 import type { ReactNode } from 'react';
 import { CODE, HINT } from '../../../../components/ds';
 import { Badge, Button, Input, Select, TableScroll } from '../../../../components/kit';
+import { NameOrId } from '../../../../components/person';
 import { DIALOG_FORM, DialogActions } from '../../../../components/route-dialog';
 import { rupees } from '../../../../lib/money';
 import { moment } from '../../../../lib/orders';
+import type { Names } from '../../../../lib/people';
 import {
   effectiveStates,
   percent,
@@ -294,7 +296,16 @@ export function TradeTierForm({ closeHref }: { closeHref: string }) {
   );
 }
 
-export function VolumeRulesTable({ rules, now }: { rules: VolumeRule[]; now: Date }) {
+export function VolumeRulesTable({
+  rules,
+  now,
+  names,
+}: {
+  rules: VolumeRule[];
+  now: Date;
+  /** Staff by user id, where the viewer may read names; else the ids show. */
+  names?: Names;
+}) {
   const states = effectiveStates(rules, (r) => r.tier, now);
   return (
     <VersionTable
@@ -314,7 +325,7 @@ export function VolumeRulesTable({ rules, now }: { rules: VolumeRule[]; now: Dat
           <td data-align="end">{rupees(rule.minSpendPaise)}</td>
           <td>{moment(rule.effectiveFrom)}</td>
           <td>
-            <code className={CODE}>{rule.createdBy}</code>
+            <NameOrId id={rule.createdBy} name={names?.get(rule.createdBy)} />
           </td>
           <td>
             <State state={states[i]!} />

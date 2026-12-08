@@ -77,6 +77,23 @@ export const brand: BrandConfig = BrandConfig.parse(brandConfig);
 
 export const domainsFor = (environment: BrandEnvironment) => brand.domains[environment];
 
+/** One environment's addresses: each app's, the API's and the assets'. */
+export type BrandDomains = BrandConfig['domains'][BrandEnvironment];
+
+/**
+ * An environment's addresses with a deployment's own laid over them (FI-13): an install on other
+ * addresses (behind a reverse proxy, on a customer's domains) names them in its services'
+ * settings, and every link it sends then opens there. An address left unset or empty stays the
+ * brand's. Pure: the caller reads its own settings and passes them in.
+ */
+export function domainsWith(
+  environment: BrandEnvironment,
+  overrides: Partial<Record<keyof BrandDomains, string | undefined>>,
+): BrandDomains {
+  const set = Object.entries(overrides).filter(([, value]) => Boolean(value));
+  return { ...brand.domains[environment], ...Object.fromEntries(set) };
+}
+
 /** Where a brand asset lives in an environment: `<assets domain>/brand/<file>`. */
 export const assetUrl = (key: AssetKey, environment: BrandEnvironment) =>
   `${brand.domains[environment].assets}/brand/${brand.assets[key]}`;

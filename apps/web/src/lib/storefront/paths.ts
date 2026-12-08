@@ -10,6 +10,13 @@ const SHARED_CART_PATH = /^\/c\/[A-Za-z0-9_-]{43}$/;
 const BOARD_PAGE_PATH =
   /^\/account\/boards\/brd_[0-9A-HJKMNP-TV-Z]{26}(\?[A-Za-z0-9=&_.%+~,-]{0,400})?$/;
 
+/**
+ * Whether a path is one of the shop's own pages (a product, a category, the search, the compare
+ * page, the boards), with a query of plain values at most: the pages a visitor may be brought back
+ * to after signing in from them.
+ */
+export const isShopPage = (path: string): boolean => !path.includes('//') && SHOP_PATH.test(path);
+
 /** Where a shop form returns to: one of the shop's pages, else the shop's front. */
 export function shopReturnPath(value: unknown): string {
   const path = typeof value === 'string' ? value : '';

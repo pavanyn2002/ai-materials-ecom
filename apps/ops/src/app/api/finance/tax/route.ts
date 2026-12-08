@@ -16,11 +16,11 @@ import {
   tdsCsv,
   tdsFileName,
 } from '../../../../lib/tax';
+import { ownUrl } from '../../../../lib/own-url';
 
 const NO_STORE = { 'cache-control': 'no-store' };
 
-const back = (request: NextRequest, error: string) =>
-  NextResponse.redirect(new URL(`/finance/tax?error=${error}`, request.url));
+const back = (error: string) => NextResponse.redirect(ownUrl(`/finance/tax?error=${error}`));
 
 const csv = (body: string, fileName: string) =>
   new NextResponse(body, {
@@ -33,7 +33,7 @@ const csv = (body: string, fileName: string) =>
 
 export async function GET(request: NextRequest) {
   const staff = await staffOrNull();
-  if (!staff) return NextResponse.redirect(new URL('/login', request.url));
+  if (!staff) return NextResponse.redirect(ownUrl('/login'));
   if (!can(staff, 'payments:tax:read')) {
     return new NextResponse('Your role cannot read tax reports.', {
       status: 403,
@@ -44,26 +44,26 @@ export async function GET(request: NextRequest) {
   const api = payments(staff.token);
   if (params.get('report') === 'gstr8') {
     const month = params.get('month') ?? '';
-    if (!isMonth(month)) return back(request, 'month');
+    if (!isMonth(month)) return back('month');
     // One state's return when asked (cities.md C6).
     const state = params.get('state');
     const res = await api.GET('/v1/tax/gstr8', {
       params: { query: { month, ...(isStateCode(state) ? { state } : {}) } },
     });
-    if (!res.data) return back(request, errorCode(res.error));
+    if (!res.data) return back(errorCode(res.error));
     return csv(gstr8Csv(res.data), gstr8FileName(month, isStateCode(state) ? state : null));
   }
   // FG-05 (gst-documents.md §5): one table of the platform's GSTR-1 input, one registration or all.
   if (params.get('report') === 'gstr1') {
     const month = params.get('month') ?? '';
     const table = params.get('table');
-    if (!isMonth(month)) return back(request, 'month');
-    if (!isGstr1Table(table)) return back(request, 'form');
+    if (!isMonth(month)) return back('month');
+    if (!isGstr1Table(table)) return back('form');
     const gstin = params.get('gstin');
     const res = await api.GET('/v1/tax/gstr1', {
       params: { query: { month, ...(isGstin(gstin) ? { gstin } : {}) } },
     });
-    if (!res.data) return back(request, errorCode(res.error));
+    if (!res.data) return back(errorCode(res.error));
     return csv(
       gstr1Csv(res.data, table),
       gstr1FileName(month, table, isGstin(gstin) ? gstin : null),
@@ -72,12 +72,12 @@ export async function GET(request: NextRequest) {
   if (params.get('report') === 'tds') {
     const fy = params.get('fy') ?? '';
     const quarter = params.get('quarter') ?? '';
-    if (!isFinancialYear(fy) || !isQuarter(quarter)) return back(request, 'quarter');
+    if (!isFinancialYear(fy) || !isQuarter(quarter)) return back('quarter');
     const res = await api.GET('/v1/tax/tds-194o', {
       params: { query: { fy, quarter: Number(quarter) } },
     });
-    if (!res.data) return back(request, errorCode(res.error));
+    if (!res.data) return back(errorCode(res.error));
     return csv(tdsCsv(res.data), tdsFileName(fy, Number(quarter)));
   }
-  return back(request, 'form');
+  return back('form');
 }

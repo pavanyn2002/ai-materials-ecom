@@ -6,6 +6,7 @@ import type { Logger } from '@platform/kernel/logger';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { auditLog, holds, payouts, reconciliationBreaks } from '../src/db/schema';
 import { SYSTEM } from '../src/holds/shared';
+import { createSubMerchantService } from '../src/releases/submerchants';
 import { runJobsOnce } from '../src/jobs';
 import {
   createReconciliationService,
@@ -118,6 +119,55 @@ describe('sub-merchant personal data (SVC-13)', () => {
     expect((await onboard({ ...body, legalName: 'Other' })).error?.error.code).toBe(
       'SUBMERCHANT_EXISTS',
     );
+  });
+});
+
+describe('a demo on the mock aggregator (MOCK_AUTO_CONFIRM)', () => {
+  it('activates an account as it is opened, and says so once', async () => {
+    // The mock has no KYC desk: without the switch the account waits for a webhook only scripts send.
+    const waiting = await onboard(kyc(VENDOR, 'registered'));
+    expect(waiting.data?.status).toBe('created');
+    await h.reset();
+
+    const demo = createSubMerchantService({
+      db: h.service.db,
+      clock: h.clock,
+      provider: h.provider,
+      keys: KEYS,
+      mockAutoConfirm: true,
+    });
+    const opened = await demo.onboard(kyc(VENDOR, 'registered'), SYSTEM);
+    expect(opened.status).toBe('activated');
+    expect(opened.activatedAt).not.toBeNull();
+    // The same request again returns the account; Vendor Network is told once.
+    expect((await demo.onboard(kyc(VENDOR, 'registered'), SYSTEM)).id).toBe(opened.id);
+    const told = (await eventTypes(h)).filter((type) => type.includes('submerchant'));
+    expect(told).toHaveLength(1);
+  });
+
+  it('has the mock announce an instructed payout as settled, only with the switch on', async () => {
+    const { createMockConfirmer } = await import('../src/mock-confirms');
+    const confirmer = (enabled: boolean) =>
+      createMockConfirmer({
+        db: h.service.db,
+        clock: h.clock,
+        provider: h.provider,
+        webhooks: h.services.webhooks,
+        enabled,
+      });
+    await activePayee(h, VENDOR);
+    const { hold } = await fundedHold(h, 11_800_000n);
+    await releaseHold(h, 'svc-projects', hold.id, WORKED);
+    await runJobsOnce(h.services);
+    const statuses = async () =>
+      (await h.service.db.select({ status: payouts.status }).from(payouts)).map((p) => p.status);
+    expect(await statuses()).toContain('instructed');
+    expect(await confirmer(false).confirmInstructed()).toBe(0);
+    expect(await statuses()).toContain('instructed');
+    expect(await confirmer(true).confirmInstructed()).toBeGreaterThan(0);
+    expect(await statuses()).not.toContain('instructed');
+    // Said once: a second run finds nothing left to announce.
+    expect(await confirmer(true).confirmInstructed()).toBe(0);
   });
 });
 

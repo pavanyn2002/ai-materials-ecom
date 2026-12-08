@@ -116,12 +116,24 @@ export function registerInternalRoutes(
       : [];
     const localeOf = (userId: string) =>
       languages.find((row) => row.id === userId)?.locale ?? 'en-IN';
+    // The kinds of organisation each person works in: Comms links a message into their app.
+    const memberOf = userIds.length
+      ? await deps.db
+          .selectDistinct({ userId: memberships.userId, kind: organisations.kind })
+          .from(memberships)
+          .innerJoin(organisations, eq(organisations.id, memberships.orgId))
+          .where(and(inArray(memberships.userId, userIds), eq(memberships.status, 'active')))
+          .orderBy(asc(organisations.kind))
+      : [];
+    const orgKindsOf = (userId: string) =>
+      memberOf.filter((row) => row.userId === userId).map((row) => row.kind as string);
     return targets.map((t) => ({
       ref: t.ref,
       userId: t.userId,
       email: first(t.userId, 'email') ?? workEmail(t.userId),
       phone: first(t.userId, 'phone'),
       locale: localeOf(t.userId),
+      orgKinds: orgKindsOf(t.userId),
     }));
   }
 
@@ -148,6 +160,8 @@ export function registerInternalRoutes(
                 phone: z.string().nullable(),
                 /** The person's language tag (`en-IN`, `hi-IN`, `kn-IN`). */
                 locale: z.string(),
+                /** The kinds of organisation the person is an active member of, in order. */
+                orgKinds: z.array(z.string()),
               }),
             ),
           }),

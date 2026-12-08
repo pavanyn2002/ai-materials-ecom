@@ -11,6 +11,7 @@ import {
   brandValue,
   brandWith,
   domainsFor,
+  domainsWith,
   fetchBrand,
   fitsBrandField,
   sameColours,
@@ -30,6 +31,24 @@ function gstinCheckDigit(first14: string): string {
 describe('brand config', () => {
   it('parses the shipped brand unchanged and exposes domains per environment', () => {
     expect(brand).toEqual(brandConfig);
+    expect(domainsFor('development').web).toBe('http://localhost:3000');
+  });
+
+  it("lays a deployment's own addresses over the brand's, and keeps the rest (FI-13)", () => {
+    expect(domainsWith('staging', {})).toEqual(domainsFor('staging'));
+    expect(
+      domainsWith('development', {
+        web: 'https://demo.example.org',
+        pro: undefined,
+        seller: '',
+        ops: 'https://ops.demo.example.org',
+      }),
+    ).toEqual({
+      ...domainsFor('development'),
+      web: 'https://demo.example.org',
+      ops: 'https://ops.demo.example.org',
+    });
+    // The brand's own record is never changed.
     expect(domainsFor('development').web).toBe('http://localhost:3000');
   });
 

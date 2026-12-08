@@ -236,8 +236,23 @@ describe('recipients for message delivery', () => {
       body: { refs: [userId, org.data?.id as string] },
     });
     expect(res.data?.recipients).toEqual([
-      { ref: userId, userId, email: null, phone: '+919900000000', locale: 'kn-IN' },
-      { ref: org.data?.id, userId, email: null, phone: '+919900000000', locale: 'kn-IN' },
+      {
+        ref: userId,
+        userId,
+        email: null,
+        phone: '+919900000000',
+        locale: 'kn-IN',
+        // The kinds of organisation the person works in: Comms links a message into their app.
+        orgKinds: ['vendor'],
+      },
+      {
+        ref: org.data?.id,
+        userId,
+        email: null,
+        phone: '+919900000000',
+        locale: 'kn-IN',
+        orgKinds: ['vendor'],
+      },
     ]);
   });
 
@@ -253,11 +268,11 @@ describe('recipients for message delivery', () => {
       (await h.client(token).POST('/internal/recipients', { body: { refs: [userId] } })).data
         ?.recipients;
     expect(await recipients()).toEqual([
-      { ref: userId, userId, email: 'asha@example.in', phone: null, locale: 'en-IN' },
+      { ref: userId, userId, email: 'asha@example.in', phone: null, locale: 'en-IN', orgKinds: [] },
     ]);
     await h.service.db.update(staff).set({ status: 'disabled' }).where(eq(staff.userId, userId));
     expect(await recipients()).toEqual([
-      { ref: userId, userId, email: null, phone: null, locale: 'en-IN' },
+      { ref: userId, userId, email: null, phone: null, locale: 'en-IN', orgKinds: [] },
     ]);
   });
 
@@ -329,7 +344,7 @@ describe('recipients for message delivery', () => {
     const unknownOrg = await resolve(['org_01M4T000000000000000000000']);
 
     expect(users.data?.recipients).toEqual([
-      { ref: userId, userId, email: null, phone: '+919900000000', locale: 'en-IN' },
+      { ref: userId, userId, email: null, phone: '+919900000000', locale: 'en-IN', orgKinds: [] },
     ]);
     expect(unknownOrg.data?.recipients).toEqual([]);
   });

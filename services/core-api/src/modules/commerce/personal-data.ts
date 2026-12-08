@@ -44,7 +44,9 @@
 // - supplier credit (supplier-credit.md D14, TD-17): the free text a person wrote on a credit
 //   account: a payment's reference and note (by the supplier's member who recorded it) and the reason it
 //   was reversed, a buyer's flag note and an over-limit request's note and decision reason become "[erased]"; the
-//   amounts, days and who did what by id stay, as the two businesses' accounting record.
+//   amounts, days and who did what by id stay, as the two businesses' accounting record;
+// - price watches and alerts: delete (only the person uses them); an order's transport, its
+//   changes and a shared trip: exported, kept with the order (watch-transport-personal-data.ts).
 // Amounts never change.
 // Blocks erasure: an order not released, refunded or cancelled; a checkout waiting for payment;
 // an open or accepted claim; a return not settled or withdrawn; an RFQ open or being ordered; a
@@ -85,6 +87,7 @@ import { ownedBy } from './boq-owners';
 import { commerceBoqCorrections, commerceBoqImports } from './schema-boqs';
 import { commerceBoqSubstitutions } from './schema-substitutions';
 import { deleteVoiceConfirmations, voiceConfirmationsOf } from './voice-personal-data';
+import { deletePriceWatches, watchesAndTransportOf } from './watch-transport-personal-data';
 import {
   commerceOrderExceptions,
   commerceOrderExtras,
@@ -841,12 +844,13 @@ export function commercePersonalData(deps: { db: Db; clock: Clock }): PersonalDa
     name: 'core-api.commerce',
 
     async export(userId): Promise<PersonalRecords> {
-      const [saved, orders, rest] = await Promise.all([
+      const [saved, orders, rest, watched] = await Promise.all([
         exportSaved(userId),
         exportOrders(userId),
         exportRest(userId),
+        watchesAndTransportOf(db, userId),
       ]);
-      return { ...saved, ...orders, ...rest };
+      return { ...saved, ...orders, ...rest, ...watched };
     },
 
     blockers: (userId) => blockersOf(userId),
@@ -855,11 +859,12 @@ export function commercePersonalData(deps: { db: Db; clock: Clock }): PersonalDa
       db.transaction(async (tx) => {
         const carts = await deleteCarts(tx, userId);
         const saved = await deleteSaved(tx, userId);
+        const watches = await deletePriceWatches(tx, userId);
         const shared = await detachSharedCarts(tx, userId, context.at);
         const orders = await detachOrders(tx, userId);
         const words = await detachWords(tx, userId);
         return {
-          deleted: { ...carts, ...saved },
+          deleted: { ...carts, ...saved, ...watches },
           detached: { 'shared carts': shared, ...orders, ...words },
           held: await holds(tx, userId),
         };

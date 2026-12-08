@@ -667,7 +667,7 @@ import {
   type StatementTemplate,
 } from './statements';
 export { logisticsDelivery, offerLeadDays, type MarketplaceLogistics } from './logistics-port';
-export { reservationRef } from './checkouts';
+export { payAgainTerms, reservationRef } from './checkouts';
 export { orderRefund, wantedDates, type Spend } from './procurement';
 // Seller analytics' pure rules (docs/design/seller-analytics.md).
 export * as insightRules from './insights-rules';

@@ -172,8 +172,14 @@ export default async function MarketplaceOrderPage({
   const creditAccountId = money?.buyer.supplierCredit?.accountId ?? null;
   const [credit, names] = await Promise.all([
     creditAccountId ? creditOf(staff, creditAccountId) : null,
-    // The customer and each note's author by name rather than by id.
-    peopleNames(staff, [order.customerId, ...(notes ?? []).map((n) => n.createdBy)]),
+    // The customer, each note's author and whoever asked for and decided a claim's rejection, by
+    // name rather than by id.
+    peopleNames(staff, [
+      order.customerId,
+      ...(notes ?? []).map((n) => n.createdBy),
+      order.claimRejectRequest?.requestedBy,
+      order.claimDecidedBy,
+    ]),
   ]);
   const status = MARKETPLACE_STATUS[order.status];
   const canManage = can(staff, 'commerce:manage');
@@ -203,7 +209,7 @@ export default async function MarketplaceOrderPage({
           <ExceptionsCard exceptions={exceptions} />
           <LinesCard order={order} />
           <SampleFeesCard order={order} />
-          <ClaimCard order={order} review={review} />
+          <ClaimCard order={order} review={review} names={names} />
           <ReturnCard order={order} canManage={canManage} />
           <ReturnsCard
             order={order}

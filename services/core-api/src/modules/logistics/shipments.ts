@@ -443,9 +443,10 @@ export function createShipments(deps: {
               expiresAt: pickupCodeExpiry(pickupDate, today),
             })
           : undefined;
-      return db.transaction(async (tx) => {
+      const outcome = await db.transaction(async (tx) => {
         const current = await store.lock(tx, id);
-        if (current.status === 'cancelled') SHIPMENT.assert('cancelled', 'booked');
+        // Cancelled while the carrier booked: that booking is cancelled below, after the commit.
+        if (current.status === 'cancelled') return null;
         if (current.status !== 'quoted') return current;
         const row = await store.move(
           tx,
@@ -496,10 +497,16 @@ export function createShipments(deps: {
         );
         return row;
       });
+      if (outcome) return outcome;
+      // The shipment was cancelled before it was booked: the booking just made must not stay live
+      // at the carrier (§3: a cancelled shipment has no pickup). Best effort; the refusal stands.
+      await carrier(() => provider.cancel(booking.providerRef)).catch(() => undefined);
+      SHIPMENT.assert('cancelled', 'booked');
+      return store.get(id); // not reached: a cancelled shipment is never booked
     },
 
     /** §3: before pickup only; a booked one is cancelled at the carrier first. */
-    async cancel(id: string, reason: string, actor: Actor): Promise<Shipment> {
+    cancel: async function cancel(id: string, reason: string, actor: Actor): Promise<Shipment> {
       const shipment = await store.get(id);
       if (shipment.status === 'cancelled') return shipment;
       const pickedUp = () =>
@@ -508,15 +515,15 @@ export function createShipments(deps: {
       // pickup-otp.md P6: the carrier says it has the goods but the code is not in yet; its
       // updates are held, so the shipment still reads booked. Settle the code first.
       if (await collectedUnconfirmed(shipment)) throw pickedUp();
-      if (shipment.status === 'booked' && shipment.providerRef) {
-        const ref = shipment.providerRef;
-        await carrier(() => carrierOf(shipment).cancel(ref));
-      }
-      return db.transaction(async (tx) => {
+      const cancelledRef = shipment.status === 'booked' ? shipment.providerRef : null;
+      if (cancelledRef) await carrier(() => carrierOf(shipment).cancel(cancelledRef));
+      const outcome = await db.transaction(async (tx) => {
         const current = await store.lock(tx, id);
         if (current.status === 'cancelled') return current;
         if (current.status !== 'quoted' && current.status !== 'booked') throw pickedUp();
         if (await collectedUnconfirmed(current, tx)) throw pickedUp();
+        // Booked meanwhile (read as quoted above): cancel that booking at the carrier first.
+        if (current.status === 'booked' && current.providerRef !== cancelledRef) return null;
         const row = await store.move(
           tx,
           current,
@@ -528,6 +535,8 @@ export function createShipments(deps: {
         await store.publish(tx, ShipmentCancelledV1, eventBase(row), actor.requestId);
         return row;
       });
+      // Read again: now booked, so this pass cancels the booking at the carrier.
+      return outcome ?? cancel(id, reason, actor);
     },
   };
 }

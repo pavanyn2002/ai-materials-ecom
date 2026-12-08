@@ -73,6 +73,12 @@ export const istDate = (at: Date) =>
   new Date(at.getTime() + IST_OFFSET_MS).toISOString().slice(0, 10);
 /** The first instant of an IST day. */
 export const istDayStart = (date: string) => new Date(Date.parse(`${date}T00:00:00+05:30`));
+/**
+ * Where a run of `runDate` looks back to: the end of its IST day less the lookback, never now, so a
+ * day run again later (or run late) reads the lines its own window holds.
+ */
+export const lookbackStart = (runDate: string, lookbackDays: number) =>
+  new Date(istDayStart(runDate).getTime() + DAY_MS - lookbackDays * DAY_MS);
 
 export function createReconciliationService(deps: {
   db: Db;
@@ -249,20 +255,16 @@ export function createReconciliationService(deps: {
   }
 
   /** Lines the aggregator reported that the ledger cannot explain, or explains differently. */
-  async function checkLines(tx: Tx, runId: string): Promise<number> {
+  async function checkLines(tx: Tx, runId: string, runDate: string): Promise<number> {
     let found = 0;
+    const from = lookbackStart(runDate, await days('finance.reconciliation.lookback_days'));
     const lines = await tx
       .select()
       .from(settlementLines)
       .where(
         and(
           sql`${settlementLines.lineType} <> 'settlement'`,
-          gte(
-            settlementLines.occurredAt,
-            new Date(
-              clock.now().getTime() - (await days('finance.reconciliation.lookback_days')) * DAY_MS,
-            ),
-          ),
+          gte(settlementLines.occurredAt, from),
         ),
       )
       .orderBy(asc(settlementLines.createdAt));
@@ -667,7 +669,7 @@ export function createReconciliationService(deps: {
         const runId = earlier?.id ?? newId('rr');
         const startedAt = clock.now();
         let breaks = await announceOthers(tx, runId);
-        breaks += await checkLines(tx, runId);
+        breaks += await checkLines(tx, runId, runDate);
         breaks += await checkLedger(tx, runId, runDate);
         breaks += await checkWaitingPayouts(tx, runId);
         breaks += await checkSubscriptionCharges(tx, runId, runDate);

@@ -546,6 +546,19 @@ export function createStock(deps: {
       const offer = await lockOffer(tx, found.offerId);
       // An offer no longer tracked has no counts to put them back into.
       if (!offer.stockTracked) return;
+      // A sale's units go back once: a second caller (two warranty-undo runs racing) finds the
+      // first's movement under the offer's lock and puts nothing back.
+      const [done] = await tx
+        .select({ id: commerceStockMovements.id })
+        .from(commerceStockMovements)
+        .where(
+          and(
+            eq(commerceStockMovements.reservationId, found.id),
+            eq(commerceStockMovements.kind, 'restocked'),
+          ),
+        )
+        .limit(1);
+      if (done) return;
       const after = await move(
         tx,
         offer,

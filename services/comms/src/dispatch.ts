@@ -31,6 +31,12 @@ export const MAX_ATTEMPTS = BACKOFF_MS.length + 1;
 const BREAKER_WAIT_MS = 60_000;
 const SEND_TIMEOUT_MS = 10_000;
 const BATCH = 50;
+/**
+ * How long a claimed delivery is held for the instance that claimed it. Every attempt sets its
+ * next time itself; this only matters when the instance dies mid-send, and it outlasts a staff
+ * list's sends at their timeout.
+ */
+export const CLAIM_MS = 15 * 60_000;
 
 type Delivery = typeof channelDeliveries.$inferSelect;
 /** One target's send: accepted, gone (forgotten), resting behind its breaker, or failed. */
@@ -318,6 +324,27 @@ export function createDispatcher(deps: DispatcherDeps) {
     return { outcome: 'sent', providerMessageId };
   }
 
+  /**
+   * Takes a due delivery for this instance, or finds another took it first. Every Comms instance
+   * runs the job over the same queue; without the claim each would send the same message. The
+   * conditional update is atomic: of two instances, only one sees the row still queued and due.
+   */
+  async function claim(delivery: Delivery): Promise<Delivery | undefined> {
+    const now = clock.now();
+    const [claimed] = await db
+      .update(channelDeliveries)
+      .set({ nextAttemptAt: new Date(now.getTime() + CLAIM_MS) })
+      .where(
+        and(
+          eq(channelDeliveries.id, delivery.id),
+          eq(channelDeliveries.status, 'queued'),
+          lte(channelDeliveries.nextAttemptAt, now),
+        ),
+      )
+      .returning();
+    return claimed;
+  }
+
   async function process(delivery: Delivery): Promise<Outcome['status']> {
     const outcome = await attempt(delivery);
     const now = clock.now();
@@ -429,7 +456,9 @@ export function createDispatcher(deps: DispatcherDeps) {
         .limit(BATCH);
       let settled = 0;
       for (const { delivery } of due) {
-        if ((await process(delivery)) !== 'retry') settled += 1;
+        const claimed = await claim(delivery);
+        if (!claimed) continue;
+        if ((await process(claimed)) !== 'retry') settled += 1;
       }
       return settled;
     },

@@ -14,6 +14,7 @@ import {
 } from '../../../../../lib/languages';
 import { errorCode } from '../../../../../lib/messages';
 import { can, coreApi, staffOrNull } from '../../../../../lib/server';
+import { ownUrl } from '../../../../../lib/own-url';
 
 const NO_STORE = { 'cache-control': 'no-store' };
 
@@ -34,7 +35,7 @@ async function endonymOf(token: string, code: string): Promise<string | undefine
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ code: string }> }) {
   const staff = await staffOrNull();
-  if (!staff) return NextResponse.redirect(new URL('/login', request.url));
+  if (!staff) return NextResponse.redirect(ownUrl('/login'));
   if (!can(staff, 'customise:read')) {
     return new NextResponse('Your role cannot read translation packs.', {
       status: 403,
@@ -47,7 +48,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   }
   const format = request.nextUrl.searchParams.get('format') === 'json' ? 'json' : 'csv';
   const back = (error: string) =>
-    NextResponse.redirect(new URL(`/settings/languages/${code}?error=${error}`, request.url));
+    NextResponse.redirect(ownUrl(`/settings/languages/${code}?error=${error}`));
   let pack: PackBody | null;
   try {
     const listed = await coreApi(staff.token).GET('/admin/customise/items', {

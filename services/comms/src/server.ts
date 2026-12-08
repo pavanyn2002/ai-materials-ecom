@@ -7,7 +7,6 @@ import {
 } from '@aws-sdk/client-secrets-manager';
 import { SESv2Client } from '@aws-sdk/client-sesv2';
 import { SQSClient } from '@aws-sdk/client-sqs';
-import { domainsFor } from '@brand/config';
 import { remoteAuthenticator, serviceTokenProvider } from '@platform/authz';
 import { createCoreApiClient } from '@platform/contracts/clients/core-api';
 import { createServiceDb } from '@platform/db-kit';
@@ -44,7 +43,7 @@ import { createCommsSettings } from './settings';
 import { smtpEmailChannel } from './smtp';
 import { httpSns } from './sns';
 import { createPublicSettingsCache } from './template-settings';
-import { loadConfig } from './config';
+import { appDomains, loadConfig } from './config';
 import { handleTemplateEvent, syncTemplates } from './read-model';
 import { createSealer } from './seal';
 import { senderAdapters } from './sender-adapters';
@@ -52,6 +51,8 @@ import { environmentSenders } from './senders';
 import { createWhatsappBot, type CataloguePort, type OnboardingPort } from './whatsapp-bot';
 
 const config = loadConfig();
+// Where every link in a message opens: this deployment's app addresses (FI-13).
+const domains = appDomains(config);
 const logger = createLogger({ service: SERVICE_NAME, level: config.LOG_LEVEL });
 logger.info({ platformEdition: config.PLATFORM_EDITION }, 'deployment edition');
 const telemetry = startTelemetry(telemetryFromEnv(SERVICE_NAME));
@@ -260,7 +261,7 @@ const catalogue: CataloguePort = {
     return data.trades.map((t) => ({ code: t.code, name: t.name }));
   },
 };
-const whatsappFlows = { onboarding, catalogue, domains: domainsFor(config.APP_ENV) };
+const whatsappFlows = { onboarding, catalogue, domains };
 // The job loop's own view of the flows: hand-overs and the sweep.
 const bot =
   config.COMMS_DATA_KEY && messaging.whatsapp
@@ -322,7 +323,7 @@ const app = await buildApp({
   settings: publicSettings.values,
   register: settings,
   whatsappFlows,
-  domains: domainsFor(config.APP_ENV),
+  domains,
   logger,
 });
 
@@ -342,9 +343,10 @@ const notifier = createNotifier({
   brandName: brand.productName,
   resolver,
   channels: vapid ? ['email', 'sms', 'whatsapp', 'push'] : ['email', 'sms', 'whatsapp'],
-  domains: domainsFor(config.APP_ENV),
+  domains,
   registered,
   settings,
+  edition: config.PLATFORM_EDITION,
   onLanguageFailed: (templateKey, err) =>
     logger.warn({ err, templateKey }, 'language template unusable; its readers get English'),
 });
@@ -360,7 +362,7 @@ const dispatcher = createDispatcher({
   settings: publicSettings.values,
   logger,
   register: settings,
-  domains: domainsFor(config.APP_ENV),
+  domains,
 });
 const jobs = new AbortController();
 const jobsDone = runUntilAborted({

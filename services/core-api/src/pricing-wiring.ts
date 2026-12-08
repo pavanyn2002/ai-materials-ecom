@@ -32,6 +32,7 @@ export function pricingCore({ deps, m }: Wiring): PricingCoreModules {
     db: deps.db,
     clock: deps.clock,
     settings: deps.settings,
+    logger: deps.logger,
     // A6 (adaptability.md §10.2): a commission or platform-fee rule after a preview of it.
     previewGate: createPreviewGate(deps.clock),
   });

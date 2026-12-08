@@ -5,7 +5,7 @@
 // notification names that template, so the dispatcher and the provider registration follow it.
 import { MessageContent, type AppDomains, type KnownEvent } from '@platform/contracts';
 import { DEFAULT_LOCALE, parseLanguageCode } from '@platform/contracts/locales';
-import { AppError, newId, type Clock } from '@platform/kernel';
+import { AppError, newId, type Clock, type Edition } from '@platform/kernel';
 import type { Tx } from '@platform/outbox';
 import { validateVariables } from '@platform/templating';
 import { channelDeliveries, notifications, type ChannelKind } from './db/schema';
@@ -17,7 +17,7 @@ import { linkAppOf } from './in-app';
 import { pushAppOf } from './push-devices';
 import { approvedRegistration } from './registrations';
 import { isList, type Recipient, type RecipientResolver } from './recipients';
-import { routesFor } from './routing';
+import { routesFor, variablesFor } from './routing';
 import { textNow, type LiveText } from './brand';
 import { shippedCommsSettings, type CommsSettings } from './settings';
 
@@ -47,6 +47,8 @@ export interface NotifierDeps {
    * English, and this says so. Defaults to nothing.
    */
   onLanguageFailed?: ((templateKey: string, error: unknown) => void) | undefined;
+  /** The edition (editions.md): a link into another app only where it has the page. */
+  edition?: Edition | undefined;
 }
 
 export function createNotifier(deps: NotifierDeps) {
@@ -164,9 +166,15 @@ export function createNotifier(deps: NotifierDeps) {
             content,
             unregistered,
           } = await inLanguage(userId ? people.find((p) => p.userId === userId)?.locale : null);
+          // The link by who reads it: a vendor's team opens its hires and purchases in Pro.
+          const variables = variablesFor(
+            route,
+            userId ? people.find((p) => p.userId === userId)?.orgKinds : null,
+            deps.edition,
+          );
           const off = userId ? await channelsOff(tx, userId, content.category) : new Set();
           // Push goes only to someone with a device for the app the link opens (pwa.md A2).
-          const pushApp = pushAppOf(route.variables['link'], deps.domains);
+          const pushApp = pushAppOf(variables['link'], deps.domains);
           const browsers = userId ? (await subscriptionsOf(tx, userId, pushApp)).length : 0;
           const usable = (Object.keys(content.channels) as ChannelKind[]).filter(
             (channel) =>
@@ -196,12 +204,12 @@ export function createNotifier(deps: NotifierDeps) {
               category: content.category,
               templateKey: picked.templateKey,
               templateVersion: picked.version,
-              payload: route.variables,
+              payload: variables,
               dedupeKey: `${event.id}:${route.templateKey}:${ref}`,
               sourceEventId: event.id,
               status: channels.length ? 'created' : 'suppressed',
               // Which app's inbox lists it (TP-17), kept after the variables are purged.
-              app: linkAppOf(route.variables['link'], deps.domains),
+              app: linkAppOf(variables['link'], deps.domains),
               createdAt: now,
               updatedAt: now,
             })

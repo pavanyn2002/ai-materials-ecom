@@ -8,6 +8,7 @@ import { notFound } from 'next/navigation';
 import { CODE, Facts, OpsHead, Page, RECORD_COLUMN } from '../../../../../components/ds';
 import { Flash, one, type SearchParams } from '../../../../../components/flash';
 import { Badge, Button, Card, Input, Select, TextArea } from '../../../../../components/kit';
+import { NameOrId } from '../../../../../components/person';
 import { rupees, rupeesInput } from '../../../../../lib/money';
 import { moment } from '../../../../../lib/orders';
 import {
@@ -19,6 +20,7 @@ import {
   type Dispute,
   type RentalRecord,
 } from '../../../../../lib/rentals';
+import { partyNames } from '../../../../../lib/party-names';
 import { can, coreApi, requireStaff } from '../../../../../lib/server';
 import { decideRentalDispute } from '../actions';
 
@@ -29,7 +31,7 @@ const OUTCOMES = (['renter', 'owner', 'split'] as const).map((value) => ({
   label: OUTCOME[value],
 }));
 
-function BookingCard({ booking }: { booking: Booking }) {
+function BookingCard({ booking, ownerName }: { booking: Booking; ownerName: string | undefined }) {
   const d = booking.deposit;
   return (
     <Card title="The booking">
@@ -43,7 +45,7 @@ function BookingCard({ booking }: { booking: Booking }) {
           {
             key: 'owner',
             label: 'Owner',
-            value: <code className={CODE}>{booking.ownerOrgId}</code>,
+            value: <NameOrId id={booking.ownerOrgId} name={ownerName} />,
           },
           { key: 'from', label: 'From (IST)', value: moment(booking.startsAt) },
           { key: 'until', label: 'Until (IST)', value: moment(booking.endsAt) },
@@ -200,9 +202,14 @@ export default async function RentalBookingPage({
   if (!can(staff, 'commerce:read')) notFound();
   const [{ id }, query] = await Promise.all([params, searchParams]);
   if (!BOOKING_ID.test(id)) notFound();
-  const read = await coreApi(staff.token)
-    .GET('/admin/rentals/bookings/{id}', { params: { path: { id } } })
-    .catch(() => null);
+  // Businesses by legal name where the viewer may read the network (FI-15); the read never
+  // rejects, and the ids show instead.
+  const [read, parties] = await Promise.all([
+    coreApi(staff.token)
+      .GET('/admin/rentals/bookings/{id}', { params: { path: { id } } })
+      .catch(() => null),
+    partyNames(staff),
+  ]);
   if (read?.response.status === 404) notFound();
   const detail = read?.data;
   const state = detail ? BOOKING_STATE[detail.booking.status] : null;
@@ -219,7 +226,10 @@ export default async function RentalBookingPage({
         <p role="alert">The booking did not load. Refresh the page in a moment.</p>
       ) : (
         <div className={RECORD_COLUMN}>
-          <BookingCard booking={detail.booking} />
+          <BookingCard
+            booking={detail.booking}
+            ownerName={parties.get(detail.booking.ownerOrgId)}
+          />
           {detail.dispute ? (
             <DisputeCard
               booking={detail.booking}

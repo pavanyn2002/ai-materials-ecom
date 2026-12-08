@@ -8,7 +8,12 @@ import { notFound, redirect } from 'next/navigation';
 import { accountMockProviders } from '../../../../i18n/messages/account-mock-providers';
 import { getT } from '../../../../i18n/server';
 import { rupees } from '../../../../lib/account/format';
-import { mockPaymentsEnabled, postCapture, returnPath } from '../../../../lib/mock-providers';
+import {
+  mockPaymentsEnabled,
+  postCapture,
+  returnPath,
+  vendorPaidReturn,
+} from '../../../../lib/mock-providers';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT(accountMockProviders);
@@ -31,13 +36,16 @@ async function pay(form: FormData) {
   'use server';
   const orderRef = String(form.get('orderRef') ?? '');
   const amount = String(form.get('amount') ?? '');
-  const back = returnPath(String(form.get('return') ?? ''));
+  const requested = String(form.get('return') ?? '');
+  // A vendor who paid from Pro goes back there; anyone else to the customer area.
+  const pro = vendorPaidReturn(requested);
+  const back = pro ?? returnPath(requested);
   if (!mockPaymentsEnabled() || !ORDER.test(orderRef) || !AMOUNT.test(amount)) notFound();
   const emi = planOf(String(form.get('emi') ?? ''));
   if (!(await postCapture(orderRef, amount, emi))) {
     redirect(`/pay/mock/${orderRef}?amount=${amount}&error=1&return=${encodeURIComponent(back)}`);
   }
-  redirect(`${back}?notice=paid`);
+  redirect(pro ?? `${back}?notice=paid`);
 }
 
 export default async function MockCheckoutPage({
@@ -53,7 +61,7 @@ export default async function MockCheckoutPage({
   if (!mockPaymentsEnabled() || !ORDER.test(orderRef) || !AMOUNT.test(query.amount ?? '')) {
     notFound();
   }
-  const back = returnPath(query.return);
+  const back = vendorPaidReturn(query.return) ?? returnPath(query.return);
   const emi = planOf(query.emi);
   return (
     <MockProviderPanel

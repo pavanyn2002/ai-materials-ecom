@@ -24,6 +24,7 @@ import {
   requireStaff,
   settingInForce,
 } from '../../../../lib/server';
+import { peopleNames } from '../../../../lib/staff-names';
 import { wholeValue, wholeValues } from '../../../../lib/settings';
 import { soonestDay } from '../../../../lib/levy-rates';
 import { LeviesTable, LevyRateForm, LevyRatesTable } from './levies';
@@ -133,6 +134,11 @@ export default async function PricingPage({ searchParams }: { searchParams: Sear
       // The rates list is not public; config:read holders (every pricing:manage holder) read it.
       canManage && can(staff, 'config:read') ? settingInForce(staff.token, GST_RATES_KEY) : null,
     ]);
+  // Who added each volume rule, by name where the viewer may read names (FI-15); it never rejects.
+  const names = await peopleNames(
+    staff,
+    (volumeRules?.data?.rules ?? []).map((r) => r.createdBy),
+  );
   const loadError =
     rules.error ?? taxRates.error ?? levies.error ?? tiers?.error ?? volumeRules?.error;
   const tds = {
@@ -198,7 +204,7 @@ export default async function PricingPage({ searchParams }: { searchParams: Sear
     id: 'volume-rules',
     title: 'Trade tiers by volume',
     lede: 'Each day a verified trade business whose 90-day spend meets a rule moves up to its tier, if that tier’s default discount is larger. Tiers are never lowered by a rule.',
-    table: <VolumeRulesTable rules={volumeRules?.data?.rules ?? []} now={now} />,
+    table: <VolumeRulesTable rules={volumeRules?.data?.rules ?? []} now={now} names={names} />,
     empty: 'No volume rules. Businesses keep the tier Ops give them.',
     count: volumeRules?.data?.rules.length ?? 0,
     add: {

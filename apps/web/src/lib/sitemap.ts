@@ -11,6 +11,7 @@ import {
 } from '@platform/contracts/content';
 import { policyPath, POLICY_SLUGS } from '@platform/contracts/policies';
 import type { MetadataRoute } from 'next';
+import { COMBINED, pathOn, type EditionView } from './edition';
 import { eventPath } from './storefront/paths';
 
 interface Doc {
@@ -64,7 +65,15 @@ export const SITE_PAGES = [
 
 const cityId = (city: Locality['city']) => (typeof city === 'object' && city ? city.id : city);
 
-export function sitemapEntries(siteUrl: string, input: SitemapInput): MetadataRoute.Sitemap {
+/**
+ * `view` is the edition in force: a page of a product the install leaves out is not listed (it
+ * answers not found), and the place pages only where the install has services.
+ */
+export function sitemapEntries(
+  siteUrl: string,
+  input: SitemapInput,
+  view: EditionView = COMBINED,
+): MetadataRoute.Sitemap {
   const entry = (path: string, updatedAt: string, priority: number) => ({
     url: new URL(path, siteUrl).toString(),
     lastModified: updatedAt,
@@ -79,7 +88,8 @@ export function sitemapEntries(siteUrl: string, input: SitemapInput): MetadataRo
       ),
     ),
   );
-  const served = input.cities.filter((city) => city.served);
+  // The `[city]` pages have no prefix of their own: they are the services' (lib/edition.ts).
+  const served = view.parts['catalogue.services'] ? input.cities.filter((city) => city.served) : [];
   const places = served.flatMap((city) => {
     const localities = input.localities.filter((l) => cityId(l.city) === city.id);
     const later = (a: string, b: string) => (a > b ? a : b);
@@ -132,5 +142,5 @@ export function sitemapEntries(siteUrl: string, input: SitemapInput): MetadataRo
     ...pages,
     ...events,
     ...places,
-  ];
+  ].filter((e) => pathOn(view, new URL(e.url).pathname));
 }

@@ -19,6 +19,12 @@ export const LICENCE_STATUS: Record<OpsLicence['status'], { label: string; tone:
   verified: { label: 'Verified', tone: 'success' },
   rejected: { label: 'Rejected', tone: 'danger' },
 };
+/**
+ * Whether the party's payout account is created at the aggregator and not yet activated (FI-07):
+ * activation arrives by itself, so the party page reads itself again until it does.
+ */
+export const payoutAccountInFlight = (party: Pick<OpsParty, 'payoutStatus'>): boolean =>
+  party.payoutStatus === 'created';
 export type PartyStatus = OpsParty['status'];
 export type PartyKind = OpsParty['kind'];
 export type Decision = 'approve' | 'return' | 'reject' | 'suspend' | 'reinstate';

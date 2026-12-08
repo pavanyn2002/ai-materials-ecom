@@ -12,6 +12,11 @@ export interface Recipient {
   phone: string | null;
   /** The person's language tag from Identity (R3-02); staff lists have none (English). */
   locale?: string | null | undefined;
+  /**
+   * The kinds of organisation the person is an active member of (`vendor`, `seller`, …), from
+   * Identity: a link that differs by app is chosen by it (routing.ts `variablesFor`).
+   */
+  orgKinds?: string[] | null | undefined;
 }
 
 export interface RecipientResolver {

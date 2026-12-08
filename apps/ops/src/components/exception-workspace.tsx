@@ -48,11 +48,14 @@ function DeadlineCell({ e, now }: { e: OrderExceptionView; now: Date }) {
 export function ExceptionQueue({
   rows,
   me,
+  names,
   now,
   filtered,
 }: {
   rows: readonly OrderExceptionView[];
   me: string;
+  /** Owners by user id, where the viewer may read names; else the ids show. */
+  names?: ReadonlyMap<string, string>;
   now: Date;
   filtered: boolean;
 }) {
@@ -101,7 +104,8 @@ export function ExceptionQueue({
                   <code className={CODE}>{e.orderId}</code>
                   <p className={cn(HINT, 'mt-1')}>{e.sellerName}</p>
                 </td>
-                <td>{ownerWords(e.ownerId, me)}</td>
+                {/* The id stays on hover for whoever needs to search it. */}
+                <td title={e.ownerId ?? undefined}>{ownerWords(e.ownerId, me, names)}</td>
                 <td>{NEXT_STEP_LABEL[e.nextStep]}</td>
                 <td>
                   <DeadlineCell e={e} now={now} />
@@ -182,14 +186,23 @@ export function ExceptionRecord({
 }
 
 /** Its history, oldest first, as written. */
-export function ExceptionHistory({ e, me }: { e: ExceptionDetail; me: string }) {
+export function ExceptionHistory({
+  e,
+  me,
+  names,
+}: {
+  e: ExceptionDetail;
+  me: string;
+  /** Staff by user id, where the viewer may read names; else the ids show. */
+  names?: ReadonlyMap<string, string>;
+}) {
   return (
     <ol className="flex flex-col gap-3 text-sm" aria-label="History">
       {e.actions.map((entry) => (
         <li key={entry.seq} data-slot="exception-history" className="flex flex-col">
-          <span>{historyWords(entry, me)}</span>
-          <span className={HINT}>
-            {actorWords(entry, me)} · {moment(entry.at)}
+          <span>{historyWords(entry, me, names)}</span>
+          <span className={HINT} title={entry.actorId ?? undefined}>
+            {actorWords(entry, me, names)} · {moment(entry.at)}
           </span>
         </li>
       ))}

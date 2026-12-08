@@ -163,3 +163,11 @@ export const cartNotice = (code: string | undefined, locale: Locale) =>
   hasKey(libShopCartNotices, code)
     ? translator(locale, libShopCartNotices)(code, { max: MAX_GUEST_LINES })
     : null;
+
+/**
+ * core-api's refusal of a cart line as the code the page says: its own words where we wrote
+ * some, else "failed". A code with no words (a server error, an item gone) would show nothing,
+ * and the press would seem to do nothing.
+ */
+export const cartRefusalCode = (code: string): string =>
+  code !== 'added' && code !== 'added_guest' && hasKey(libShopCartNotices, code) ? code : 'failed';

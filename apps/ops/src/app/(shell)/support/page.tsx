@@ -6,6 +6,7 @@ import { Flash, one, type SearchParams } from '../../../components/flash';
 import { buttonLink } from '../../../components/kit';
 import { byDeadline, ticketRow } from '../../../lib/support';
 import { can, coreApi, requireStaff } from '../../../lib/server';
+import { peopleNames } from '../../../lib/staff-names';
 import { SupportQueue } from './queue';
 
 export const metadata: Metadata = { title: 'Support desk' };
@@ -26,10 +27,20 @@ export default async function SupportDeskPage({ searchParams }: { searchParams: 
     }),
   );
   const now = new Date();
-  const rows = lists
+  const sorted = lists
     .flat()
     .map((ticket) => ticketRow(ticket, now, staff.userId))
     .sort(byDeadline);
+  // Customers by name where the viewer may read names (FI-15), the soonest deadlines first since
+  // only so many are looked up for a page; it never rejects, and the ids show instead.
+  const names = await peopleNames(
+    staff,
+    sorted.map((r) => r.customerId),
+  );
+  const rows = sorted.map((r) => ({
+    ...r,
+    customerName: r.customerId ? names.get(r.customerId) : undefined,
+  }));
   const breached = rows.filter((r) => r.breached && r.status !== 'resolved').length;
   const grievances = rows.filter((r) => r.kind === 'grievance' && r.status !== 'resolved').length;
   return (

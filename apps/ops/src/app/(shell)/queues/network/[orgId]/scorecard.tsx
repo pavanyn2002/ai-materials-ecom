@@ -14,7 +14,9 @@ import {
   TableScroll,
   TextArea,
 } from '../../../../../components/kit';
+import { NameOrId } from '../../../../../components/person';
 import { moment } from '../../../../../lib/orders';
+import type { Names } from '../../../../../lib/people';
 import {
   EXCLUSION_REASON,
   exclusionsInOrder,
@@ -136,10 +138,12 @@ function ExclusionList({
   orgId,
   exclusions,
   canManage,
+  names,
 }: {
   orgId: string;
   exclusions: readonly OpsExclusion[];
   canManage: boolean;
+  names: Names | undefined;
 }) {
   if (exclusions.length === 0) return <Muted>No record is left out.</Muted>;
   return (
@@ -149,7 +153,7 @@ function ExclusionList({
           <p>
             <strong>{INDICATOR_TEXT[x.indicator].label}</strong>:{' '}
             <code className={CODE}>{x.recordId}</code> · {EXCLUSION_REASON[x.reason]} ·{' '}
-            {moment(x.createdAt)} · <code className={CODE}>{x.createdBy}</code>
+            {moment(x.createdAt)} · <NameOrId id={x.createdBy} name={names?.get(x.createdBy)} />
             {x.revokedAt ? (
               <>
                 {' '}
@@ -181,8 +185,11 @@ export function ScorecardCard({
   exclusions,
   history,
   canManage,
+  names,
 }: {
   orgId: string;
+  /** Staff by user id, where the viewer may read names; else the ids show. */
+  names?: Names;
   scorecard: OpsScorecard;
   exclusions: readonly OpsExclusion[];
   history: readonly OpsHistoryPeriod[];
@@ -253,7 +260,7 @@ export function ScorecardCard({
       </TableScroll>
       <div className="flex flex-col gap-3">
         <h3 className={SUB_TITLE}>Records left out</h3>
-        <ExclusionList orgId={orgId} exclusions={exclusions} canManage={canManage} />
+        <ExclusionList orgId={orgId} exclusions={exclusions} canManage={canManage} names={names} />
       </div>
       <div className="flex flex-col gap-3">
         <h3 className={SUB_TITLE}>Monthly snapshots</h3>

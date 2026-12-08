@@ -3,7 +3,7 @@
 // cooldown and per-contact and per-IP limits are counted in Postgres.
 import { AppError, newId, type Clock } from '@platform/kernel';
 import type { Db, Tx } from '@platform/outbox';
-import { and, asc, desc, eq, gt, isNull } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, isNull, sql } from 'drizzle-orm';
 import { normaliseContact, type ContactKind } from '../contact';
 import { otpCode, type IdentityCrypto } from '../crypto';
 import { otpChallenges } from '../db/schema';
@@ -103,13 +103,14 @@ interface Deps {
 export function createChallenges({ db, crypto, clock, messenger, policy, testContacts }: Deps) {
   /** Number of challenges in the window and when the oldest one leaves it. */
   async function windowUsage(
+    tx: Tx,
     column: typeof otpChallenges.valueHash | typeof otpChallenges.ipHash,
     hash: string,
     windowMs: number,
     now: Date,
   ) {
     const since = new Date(now.getTime() - windowMs);
-    const rows = await db
+    const rows = await tx
       .select({ createdAt: otpChallenges.createdAt })
       .from(otpChallenges)
       .where(and(eq(column, hash), gt(otpChallenges.createdAt, since)))
@@ -137,29 +138,34 @@ export function createChallenges({ db, crypto, clock, messenger, policy, testCon
       const valueHash = crypto.lookupHash(`${input.kind}:${input.normalised}`);
       const ipHash = crypto.lookupHash(`ip:${context.ip}`);
 
-      const [latest] = await db
-        .select({ createdAt: otpChallenges.createdAt })
-        .from(otpChallenges)
-        .where(eq(otpChallenges.valueHash, valueHash))
-        .orderBy(desc(otpChallenges.createdAt))
-        .limit(1);
-      const sinceLatest = latest ? now.getTime() - latest.createdAt.getTime() : Infinity;
-      if (sinceLatest < policy.resendCooldownMs)
-        throw rateLimited(policy.resendCooldownMs - sinceLatest);
-
-      for (const [column, hash, limit] of [
-        [otpChallenges.valueHash, valueHash, policy.perIdentity],
-        [otpChallenges.ipHash, ipHash, policy.perIp],
-      ] as const) {
-        const usage = await windowUsage(column, hash, limit.windowMs, now);
-        if (usage.used >= limit.max) throw rateLimited(usage.freesAt - now.getTime());
-      }
-
       const challengeId = newId('otp');
       const isTest = testContacts?.values.has(input.normalised) ?? false;
       const code = isTest && testContacts ? testContacts.code : otpCode();
       const expiresAt = new Date(now.getTime() + policy.ttlMs);
       await db.transaction(async (tx) => {
+        // Requests for one contact, then for one address, take turns: the limits below and the
+        // "only the newest code" rule hold even when several arrive at once. A request that
+        // waited sees the one before it and is refused by the cooldown.
+        await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`otp:${valueHash}`}))`);
+        await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`otp:${ipHash}`}))`);
+        const [latest] = await tx
+          .select({ createdAt: otpChallenges.createdAt })
+          .from(otpChallenges)
+          .where(eq(otpChallenges.valueHash, valueHash))
+          .orderBy(desc(otpChallenges.createdAt))
+          .limit(1);
+        const sinceLatest = latest ? now.getTime() - latest.createdAt.getTime() : Infinity;
+        if (sinceLatest < policy.resendCooldownMs)
+          throw rateLimited(policy.resendCooldownMs - sinceLatest);
+
+        for (const [column, hash, limit] of [
+          [otpChallenges.valueHash, valueHash, policy.perIdentity],
+          [otpChallenges.ipHash, ipHash, policy.perIp],
+        ] as const) {
+          const usage = await windowUsage(tx, column, hash, limit.windowMs, now);
+          if (usage.used >= limit.max) throw rateLimited(usage.freesAt - now.getTime());
+        }
+
         // Only the newest code for a contact is valid.
         await tx
           .update(otpChallenges)

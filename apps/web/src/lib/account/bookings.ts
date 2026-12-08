@@ -15,6 +15,12 @@ export const MOVES_SHOWN = 60;
 const BOOKING_ID = /^bkg_[0-9A-HJKMNP-TV-Z]{26}$/;
 const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?Z$/;
 
+/**
+ * A booking held as a video call: only a consultation (core-api's scheduling rules). A site visit
+ * is in person, though its calendar invite carries a meeting link, so it offers no call to join.
+ */
+export const isCall = (type: string) => type === 'consult';
+
 /** A kind of booking the customer changes here. */
 export const changeableType = (type: string) => CHANGEABLE.has(type);
 

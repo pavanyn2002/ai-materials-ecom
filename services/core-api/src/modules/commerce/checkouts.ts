@@ -322,6 +322,24 @@ const PAYMENT_LAPSED: LapseCause = { reason: 'payment_lapsed', by: 'system', act
 /** A seller order line's stock hold: one per order and line, so a retry finds it (O6). */
 export const reservationRef = (orderId: string, lineNo: number) => `${orderId}:${lineNo}`;
 
+/**
+ * How a committed checkout's intent was opened, as Payments hashes it (marketplace-orders.md §5:
+ * `POST /v1/checkouts/:id/pay` replays the same intent): who pays it, and its EMI plan (financing.md
+ * §4), so paying again opens the very request the checkout did and is never refused as another.
+ */
+export function payAgainTerms(checkout: Pick<Checkout, 'payWith' | 'emiPlan'>) {
+  return {
+    // A trade credit checkout's account for its lender (TC4), as it was opened; a bank transfer's
+    // for its buyer (material-bank-transfer.md T1).
+    ...(checkout.payWith === 'trade_credit' ? { lender: true } : {}),
+    ...(checkout.payWith === 'bank_transfer' ? { bankTransfer: true } : {}),
+    ...(checkout.payWith === 'supplier_credit' ? { supplierCredit: true } : {}),
+    ...(checkout.emiPlan
+      ? { emi: { tenureMonths: checkout.emiPlan.tenureMonths, issuer: checkout.emiPlan.issuer } }
+      : {}),
+  };
+}
+
 const notFound = () => new AppError('NOT_FOUND', 404, 'No such order.');
 const emiPlanUnknown = () =>
   new AppError('EMI_PLAN_UNKNOWN', 422, 'That EMI plan is not offered for this amount now.');
@@ -1824,11 +1842,7 @@ export function createCheckouts(deps: {
         {
           customerRef: checkout.customerId,
           purposeRef: checkout.id,
-          // A trade credit checkout's account for its lender (TC4), as it was opened; a bank
-          // transfer's for its buyer (material-bank-transfer.md T1).
-          ...(checkout.payWith === 'trade_credit' ? { lender: true } : {}),
-          ...(checkout.payWith === 'bank_transfer' ? { bankTransfer: true } : {}),
-          ...(checkout.payWith === 'supplier_credit' ? { supplierCredit: true } : {}),
+          ...payAgainTerms(checkout),
           shares: [
             ...orders.map((o) => ({
               purposeRef: o.id,

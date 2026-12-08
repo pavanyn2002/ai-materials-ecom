@@ -110,7 +110,8 @@ export interface SyncResult {
   problems: OfferProblem[];
 }
 
-const OFFERS_SHOWN = 500;
+/** The most offers one answer lists; a seller's own list goes on from `offset` (routes-offers.ts). */
+export const OFFERS_SHOWN = 500;
 const LOW_STOCK_SHOWN = 200;
 
 const invalid = (problems: OfferProblem[]) =>
@@ -535,6 +536,9 @@ export function createOffers(deps: {
       lowStock?: boolean | undefined;
       variantIds?: readonly string[] | undefined;
       ids?: readonly string[] | undefined;
+      /** A seller's list by pages: rows to skip, and how many to answer (at most OFFERS_SHOWN + 1). */
+      offset?: number | undefined;
+      limit?: number | undefined;
     }): Promise<Offer[]> {
       if (filter.ids?.length === 0) return [];
       return db
@@ -564,8 +568,12 @@ export function createOffers(deps: {
           asc(commercePriceItems.id),
         )
         .limit(
-          filter.sellerOrgId || filter.variantIds || filter.ids ? OFFERS_SHOWN : LOW_STOCK_SHOWN,
-        );
+          filter.limit ??
+            (filter.sellerOrgId || filter.variantIds || filter.ids
+              ? OFFERS_SHOWN
+              : LOW_STOCK_SHOWN),
+        )
+        .offset(filter.offset ?? 0);
     },
 
     /**

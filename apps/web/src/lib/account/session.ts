@@ -49,15 +49,33 @@ export interface Customer {
   displayName: string | null;
 }
 
+/** Identity did not answer, or answered with an error: not the same as being signed out. */
+export class IdentityUnavailable extends Error {
+  constructor() {
+    super('IDENTITY_UNAVAILABLE');
+    // i18n-ignore: an error's name, for logs
+    this.name = 'IdentityUnavailable';
+  }
+}
+
 /**
- * The signed-in customer, once per request. Without a session (or with an expired one) the visitor
- * is sent to sign in and brought back to `next` afterwards.
+ * The signed-in customer, once per request. Without a session (or with one Identity no longer
+ * accepts: 401 or 403) the visitor is sent to sign in and brought back to `next` afterwards.
+ * Identity failing for a moment throws instead, so a hiccup never reads as a signed-out customer:
+ * the page's error boundary offers to try again, and an order is not placed half-way.
  */
 export const requireCustomer = cache(async (next: string): Promise<Customer> => {
   const token = await sessionToken();
   const signIn = signInPath(next);
   if (!token) redirect(signIn);
-  const me = await identity(token).GET('/v1/me');
-  if (!me.data) redirect(signIn);
+  const me = await identity(token)
+    .GET('/v1/me')
+    .catch(() => {
+      throw new IdentityUnavailable();
+    });
+  if (!me.data) {
+    if (me.response.status === 401 || me.response.status === 403) redirect(signIn);
+    throw new IdentityUnavailable();
+  }
   return { token, userId: me.data.user.id, displayName: me.data.user.displayName };
 });

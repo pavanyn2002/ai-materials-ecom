@@ -1,6 +1,7 @@
 import { DEFAULT_EDITION } from '@platform/kernel';
 import { describe, expect, it } from 'vitest';
-import { loadConfig } from '../src/config';
+import { domainsFor } from '@brand/config';
+import { appDomains, loadConfig } from '../src/config';
 
 const env = {
   DATABASE_URL: 'postgres://comms_rw:pw@localhost:5432/app',
@@ -13,6 +14,34 @@ const env = {
 const TOPIC = 'arn:aws:sns:ap-south-1:123456789012:ses-events';
 
 describe('loadConfig', () => {
+  it("builds links on the deployment's own app addresses, else the brand's (FI-13)", () => {
+    const unset = loadConfig(env);
+    expect(unset.WEB_URL).toBeUndefined();
+    expect(appDomains(unset)).toEqual(domainsFor('development'));
+    expect(appDomains(loadConfig({ ...env, APP_ENV: 'staging' }))).toEqual(domainsFor('staging'));
+
+    const set = loadConfig({
+      ...env,
+      WEB_URL: 'https://demo.example.org',
+      PRO_URL: 'https://pro.demo.example.org',
+      SELLER_URL: 'https://seller.demo.example.org',
+      OPS_URL: 'https://ops.demo.example.org',
+    });
+    expect(appDomains(set)).toEqual({
+      ...domainsFor('development'),
+      web: 'https://demo.example.org',
+      pro: 'https://pro.demo.example.org',
+      seller: 'https://seller.demo.example.org',
+      ops: 'https://ops.demo.example.org',
+    });
+    // One address alone is enough; the others stay the brand's.
+    expect(appDomains(loadConfig({ ...env, PRO_URL: 'https://pro.demo.example.org' }))).toEqual({
+      ...domainsFor('development'),
+      pro: 'https://pro.demo.example.org',
+    });
+    expect(() => loadConfig({ ...env, WEB_URL: 'not a url' })).toThrow(/WEB_URL/);
+  });
+
   it('reads the edition, the default when unset, and refuses anything else (editions.md E1)', () => {
     expect(loadConfig(env).PLATFORM_EDITION).toBe(DEFAULT_EDITION);
     expect(loadConfig({ ...env, PLATFORM_EDITION: 'projects' }).PLATFORM_EDITION).toBe('projects');

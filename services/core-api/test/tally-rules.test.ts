@@ -9,6 +9,7 @@ import {
   DEFAULT_LEDGERS,
   escapeXml,
   ledgersOf,
+  mergeStatements,
   monthsBetween,
   parseXml,
   previewRows,
@@ -18,6 +19,7 @@ import {
   readStockSummaryXml,
   rupees,
   splitGst,
+  statementMonths,
   tallyDate,
   tallyEnvelope,
   textOf,
@@ -94,6 +96,7 @@ const DOCS: ExportDocuments = {
         holdId: 'hold_01M4T00000000000000000001',
         purpose: 'order',
         purposeRef: 'mto_01M4T000000000000000000001',
+        part: null,
         releasedAt: at('2026-10-23T06:30:00.000Z'),
         commissionPaise: 50_000n,
         commissionGstPaise: 9_000n,
@@ -105,6 +108,7 @@ const DOCS: ExportDocuments = {
         holdId: 'hold_01M4T00000000000000000002',
         purpose: 'order',
         purposeRef: 'mto_01M4T000000000000000000009',
+        part: null,
         releasedAt: at('2026-09-20T06:30:00.000Z'),
         commissionPaise: 1n,
         commissionGstPaise: 0n,
@@ -271,6 +275,44 @@ describe('the Tally export against the fixture of what Tally accepts (T1)', () =
     expect(tallyDate(at('2027-03-31T18:30:00.000Z'))).toBe('20270401');
     expect(splitGst([3n, 5n], 8n)).toEqual({ cgst: 5n, sgst: 3n });
     expect(monthsBetween('2026-11-20', '2027-01-05')).toEqual(['2026-11', '2026-12', '2027-01']);
+  });
+
+  it('exports a hold’s part release and the release of its rest, from two months, each once', () => {
+    const rest = DOCS.statement!.releases[0]!;
+    const part = { ...rest, part: 1, releasedAt: at('2026-10-05T06:30:00.000Z'), tdsPaise: 1n };
+    const merged = mergeStatements([
+      { releases: [part], payouts: [] },
+      { releases: [rest, part], payouts: [] },
+    ]);
+    expect(merged.releases).toHaveLength(2);
+    const built = vouchersOf({ ...DOCS, statement: merged }, L);
+    expect(built.counts.deductions).toBe(2);
+    const read = checkTallyImport(tallyEnvelope(built.vouchers, null), tallyFormat());
+    expect(read.problems).toEqual([]);
+    const journals = read.vouchers.filter((v) => v.type === 'Journal').map((v) => v.remoteId);
+    expect(journals).toEqual([`${rest.holdId}:part-1`, rest.holdId]);
+  });
+
+  it('reads the month before the period for a payout made then and settled in it', () => {
+    expect(statementMonths('2026-10-01', '2026-10-31', false)).toEqual(['2026-10']);
+    expect(statementMonths('2026-10-01', '2026-10-31', true)).toEqual(['2026-09', '2026-10']);
+    expect(statementMonths('2027-01-01', '2027-02-10', true)).toEqual([
+      '2026-12',
+      '2027-01',
+      '2027-02',
+    ]);
+    // Made on 30 September, settled on 1 October: October's Receipt.
+    const madeBefore = {
+      id: 'pay_01M4T000000000000000000003',
+      amountPaise: 700n,
+      status: 'settled',
+      settledAt: at('2026-10-01T04:00:00.000Z'),
+    };
+    const statement = mergeStatements([
+      { releases: [], payouts: [madeBefore] },
+      { releases: [], payouts: [] },
+    ]);
+    expect(vouchersOf({ ...DOCS, statement }, L).counts.payouts).toBe(1);
   });
 });
 

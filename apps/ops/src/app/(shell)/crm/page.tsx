@@ -24,6 +24,7 @@ import {
   STAGES,
 } from '../../../lib/crm';
 import { can, coreApi, requireStaff } from '../../../lib/server';
+import { peopleNames } from '../../../lib/staff-names';
 import { InboxTable } from './inbox-table';
 import { LogLeadForm } from './log-form';
 
@@ -52,7 +53,14 @@ export default async function LeadInboxPage({ searchParams }: { searchParams: Se
   if (!list.data) throw new Error(`crm leads: HTTP ${list.response.status}`);
   const leads = list.data.leads;
   const next = list.data.nextCursor;
-  const names = agentNames(agents.data?.agents ?? []);
+  // Agents by name; a lead held by someone who is no longer an agent is named too where the
+  // viewer may read names (FI-15). The names read never rejects, and the id shows instead.
+  const agentsByName = agentNames(agents.data?.agents ?? []);
+  const others = await peopleNames(
+    staff,
+    leads.map((l) => l.assignedTo).filter((id) => id !== null && !agentsByName.has(id)),
+  );
+  const names = new Map([...others, ...agentsByName]);
   const canManage = can(staff, 'crm:manage');
   const view = INBOX_VIEWS.find((v) => v.key === filter.view)!;
   const caption = `${view.label}${filter.status ? ` at ${STAGES[filter.status].label}` : ''}: ${countLabel(leads.length, next !== null)} leads${filter.cursor ? ' (an older page)' : ''}`;

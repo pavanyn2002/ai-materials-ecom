@@ -18,6 +18,7 @@ import {
 } from '../../../../components/ds';
 import { one, type SearchParams } from '../../../../components/flash';
 import { Badge, EmptyState, ErrorState, TableScroll } from '../../../../components/kit';
+import { NameOrId } from '../../../../components/person';
 import { TabLinks } from '../../../../components/tab-links';
 import {
   checkLine,
@@ -31,11 +32,19 @@ import {
   type CertificateQueue,
 } from '../../../../lib/certificates';
 import { moment } from '../../../../lib/orders';
+import { partyNames } from '../../../../lib/party-names';
 import { can, coreApi, requireStaff } from '../../../../lib/server';
 
 export const metadata: Metadata = { title: 'Test certificates' };
 
-function Rows({ queue }: { queue: CertificateQueue }) {
+function Rows({
+  queue,
+  parties,
+}: {
+  queue: CertificateQueue;
+  /** Businesses' legal names by org id, where the viewer may read them; else the ids show. */
+  parties: ReadonlyMap<string, string>;
+}) {
   const label = `Certificates: ${queue.certificates.length}${queue.next ? ' (more on the next page)' : ''}`;
   return (
     <TableScroll label={label}>
@@ -67,7 +76,7 @@ function Rows({ queue }: { queue: CertificateQueue }) {
                   <p className={cn(HINT, 'mt-1')}>
                     Seller{' '}
                     <Link href={`/marketplace/suppliers/${c.sellerOrgId}`} className={ROW_LINK}>
-                      <code className={CODE}>{c.sellerOrgId}</code>
+                      <NameOrId id={c.sellerOrgId} name={parties.get(c.sellerOrgId)} />
                     </Link>
                   </p>
                 </td>
@@ -101,11 +110,16 @@ export default async function CertificatesPage({ searchParams }: { searchParams:
   const standing = standingOf(one(query.standing));
   const raw = one(query.before);
   const before = raw && /^mtc_[0-9A-HJKMNP-TV-Z]{26}$/.test(raw) ? raw : undefined;
-  const read = await coreApi(staff.token)
-    .GET('/admin/commerce/certificates', {
-      params: { query: { standing, ...(before ? { before } : {}) } },
-    })
-    .catch(() => null);
+  // Businesses by legal name where the viewer may read the network (FI-15); the read never
+  // rejects, and the ids show instead.
+  const [read, parties] = await Promise.all([
+    coreApi(staff.token)
+      .GET('/admin/commerce/certificates', {
+        params: { query: { standing, ...(before ? { before } : {}) } },
+      })
+      .catch(() => null),
+    partyNames(staff),
+  ]);
   const queue = read?.data ?? null;
   return (
     <Page>
@@ -120,7 +134,7 @@ export default async function CertificatesPage({ searchParams }: { searchParams:
         ) : queue.certificates.length === 0 ? (
           <EmptyState title="None" body="No certificate stands this way." />
         ) : (
-          <Rows queue={queue} />
+          <Rows queue={queue} parties={parties} />
         )}
         <Pager
           label="Certificate pages"

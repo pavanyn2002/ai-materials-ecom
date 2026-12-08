@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { CODE, Facts, ROW_LINK } from '../../../../components/ds';
 import { Badge, EmptyState, buttonLink, type Column, type Tone } from '../../../../components/kit';
+import { NameOrId } from '../../../../components/person';
 import { WorkQueue, type QueueView } from '../../../../components/work-queue';
 import type { CsvColumn } from '../../../../lib/csv';
 
@@ -13,6 +14,8 @@ export interface HoldRow {
   disputed: boolean;
   disputeRef: string | null;
   customerRef: string;
+  /** The customer's name where the page could read it; null: the id is shown (FI-07). */
+  customerName: string | null;
   purpose: string;
   purposeRef: string;
   amount: string;
@@ -60,7 +63,7 @@ const columns: Column<HoldRow>[] = [
   {
     key: 'customer',
     header: 'Customer',
-    render: (row) => <code className={CODE}>{row.customerRef}</code>,
+    render: (row) => <NameOrId id={row.customerRef} name={row.customerName} />,
   },
   { key: 'created', header: 'Created', render: (row) => row.created, width: '11rem' },
   { key: 'amount', header: 'Amount', render: (row) => row.amount, align: 'end', width: '9rem' },
@@ -74,6 +77,7 @@ const csv: CsvColumn<HoldRow>[] = [
   { header: 'For', value: (row) => row.purpose },
   { header: 'Reference', value: (row) => row.purposeRef },
   { header: 'Customer', value: (row) => row.customerRef },
+  { header: 'Customer name', value: (row) => row.customerName },
   { header: 'Amount', value: (row) => row.amount },
   { header: 'Refunded', value: (row) => row.refunded },
   { header: 'Created', value: (row) => row.created },
@@ -119,7 +123,7 @@ function Preview({ row }: { row: HoldRow }) {
           {
             key: 'customer',
             label: 'Customer',
-            value: <code className={CODE}>{row.customerRef}</code>,
+            value: <NameOrId id={row.customerRef} name={row.customerName} />,
           },
           ...(row.autoRelease
             ? [{ key: 'release', label: 'Releases itself', value: row.autoRelease }]
