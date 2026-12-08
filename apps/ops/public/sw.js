@@ -19,8 +19,20 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+/**
+ * A fetch that fails while the device says it is online is the server out of reach for a moment (a
+ * deployment, a proxy restarting), not a lost signal: one more try before the offline notice.
+ */
+const RETRY_MS = 1500;
+const deviceOnline = () => Boolean(self.navigator && self.navigator.onLine);
+const fromNetwork = (request) =>
+  fetch(request).catch((error) => {
+    if (!deviceOnline()) throw error;
+    return new Promise((resolve) => setTimeout(resolve, RETRY_MS)).then(() => fetch(request));
+  });
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET' || request.mode !== 'navigate') return;
-  event.respondWith(fetch(request).catch(() => caches.match('/offline')));
+  event.respondWith(fromNetwork(request).catch(() => caches.match('/offline')));
 });

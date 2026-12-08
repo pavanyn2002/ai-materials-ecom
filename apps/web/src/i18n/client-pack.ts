@@ -40,6 +40,7 @@ export const CLIENT_NAMESPACES: readonly string[] = [
   'libVisualiser',
   'notices',
   'ordersPickupCode',
+  'pageError',
   'publicShowroom',
   'shopCompare',
   'shopFrame',

@@ -4,11 +4,12 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { CATEGORY_ID } from '../../../../lib/paths';
 import { coreApi, sellerOrNull } from '../../../../lib/session';
 import { templateCsv, templateFileName } from '../../../../lib/template';
+import { ownUrl } from '../../../../lib/own-url';
 
 export async function GET(request: NextRequest) {
   const seller = await sellerOrNull().catch(() => null);
   if (!seller) {
-    return NextResponse.redirect(new URL('/sign-in?next=/listings/upload', request.url));
+    return NextResponse.redirect(ownUrl('/sign-in?next=/listings/upload'));
   }
   const categoryId = request.nextUrl.searchParams.get('category') ?? '';
   if (!CATEGORY_ID.test(categoryId)) {

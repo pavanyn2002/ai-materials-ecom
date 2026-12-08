@@ -1,11 +1,15 @@
 // Where Seller Hub may send a seller back to after signing in or acting: its own pages only, so a
 // crafted link can never bounce a seller to another site.
 
-const INSIDE = /^\/(?!\/)[A-Za-z0-9/_-]*$/;
+// One leading slash, a path of plain segments, and at most a short query of ids, dates and codes
+// (a page's own filters, such as a payout month). No colon, backslash, `@` or `#` anywhere, so
+// neither part can name another site or carry text into a page.
+const INSIDE = /^\/(?!\/)[A-Za-z0-9/_-]*(\?[A-Za-z0-9=&_.%+-]{0,300})?$/;
 
-/** A path inside Seller Hub, or the overview. */
+/** A path inside Seller Hub (with its short query), or the overview. */
 export function safeNext(next: string | null | undefined): string {
-  return next && INSIDE.test(next) && !next.startsWith('/sign-in') ? next : '/';
+  if (!next || next.includes('//') || next.startsWith('/sign-in')) return '/';
+  return INSIDE.test(next) ? next : '/';
 }
 
 /** `path?key=value…`, dropping empty values. */

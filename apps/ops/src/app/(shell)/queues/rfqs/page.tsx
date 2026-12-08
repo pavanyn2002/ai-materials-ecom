@@ -4,11 +4,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CODE, ListCard, OpsHead, Page, ROW_LINK } from '../../../../components/ds';
+import { NameOrId } from '../../../../components/person';
 import { Flash, one, type SearchParams } from '../../../../components/flash';
 import { Badge, EmptyState, TableScroll } from '../../../../components/kit';
 import { TabLinks } from '../../../../components/tab-links';
 import { isRfqStatus, RFQ_VIEWS, rfqRow, type RfqStatus } from '../../../../lib/rfqs';
 import { can, coreApi, requireStaff } from '../../../../lib/server';
+import { peopleNames } from '../../../../lib/staff-names';
 
 export const metadata: Metadata = { title: 'RFQs' };
 
@@ -37,6 +39,11 @@ export default async function RfqsPage({ searchParams }: { searchParams: SearchP
   if (!res.data) throw new Error(`rfqs: HTTP ${res.response.status}`);
   // core-api sends them newest first.
   const rows = res.data.rfqs.map(rfqRow);
+  // Customers by name where the viewer may read names (FI-15); it never rejects.
+  const names = await peopleNames(
+    staff,
+    rows.map((r) => r.customerId),
+  );
   const caption = `RFQs: ${rows.length}`;
   return (
     <Page>
@@ -92,7 +99,7 @@ export default async function RfqsPage({ searchParams }: { searchParams: SearchP
                       <Badge tone={r.tone}>{r.statusLabel}</Badge>
                     </td>
                     <td>
-                      <code className={CODE}>{r.customerId}</code>
+                      <NameOrId id={r.customerId} name={names.get(r.customerId)} />
                     </td>
                   </tr>
                 ))}

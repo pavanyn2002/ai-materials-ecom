@@ -10,20 +10,20 @@ import {
   packageError,
 } from '../../../../../lib/config-packages';
 import { can, coreApi, staffOrNull } from '../../../../../lib/server';
+import { ownUrl } from '../../../../../lib/own-url';
 
 const NO_STORE = { 'cache-control': 'no-store' };
 
 export async function GET(request: NextRequest) {
   const staff = await staffOrNull();
-  if (!staff) return NextResponse.redirect(new URL('/login', request.url));
+  if (!staff) return NextResponse.redirect(ownUrl('/login'));
   if (!can(staff, 'customise:read')) {
     return new NextResponse('Your role cannot export configuration.', {
       status: 403,
       headers: NO_STORE,
     });
   }
-  const back = (error: string) =>
-    NextResponse.redirect(new URL(`${PACKAGES}?error=${error}`, request.url));
+  const back = (error: string) => NextResponse.redirect(ownUrl(`${PACKAGES}?error=${error}`));
   const query = exportQuery(request.nextUrl.searchParams);
   if (!query) return back('cpk_kinds');
   let file: { fileName: string; content: string };

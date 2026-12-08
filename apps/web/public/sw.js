@@ -50,12 +50,24 @@ const isBuildAsset = (url) =>
 const isRouteHandler = (url) =>
   url.origin === self.location.origin && url.pathname.startsWith('/api/');
 
+/**
+ * A fetch that fails while the device says it is online is the server out of reach for a moment (a
+ * deployment, a proxy restarting), not a lost signal: one more try before the offline notice.
+ */
+const RETRY_MS = 1500;
+const deviceOnline = () => Boolean(self.navigator && self.navigator.onLine);
+const fromNetwork = (request) =>
+  fetch(request).catch((error) => {
+    if (!deviceOnline()) throw error;
+    return new Promise((resolve) => setTimeout(resolve, RETRY_MS)).then(() => fetch(request));
+  });
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
   if (request.mode === 'navigate') {
     if (isRouteHandler(new URL(request.url))) return;
-    event.respondWith(fetch(request).catch(() => caches.match('/offline')));
+    event.respondWith(fromNetwork(request).catch(() => caches.match('/offline')));
     return;
   }
   // Styles, scripts and fonts the pages already used, so the offline page keeps its look.

@@ -6,7 +6,7 @@
 import type { CoreApiPaths } from '@platform/contracts/clients/core-api';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { CODE, ListCard, OPS_CONTROL, OpsHead, Page, cn } from '../../../../components/ds';
+import { ListCard, OPS_CONTROL, OpsHead, Page, cn } from '../../../../components/ds';
 import {
   Badge,
   Button,
@@ -21,6 +21,8 @@ import {
 import { Flash, one, type SearchParams } from '../../../../components/flash';
 import { errorCode } from '../../../../lib/messages';
 import { rupees } from '../../../../lib/money';
+import { NameOrId } from '../../../../components/person';
+import { partyNames } from '../../../../lib/party-names';
 import { can, coreApi, requireStaff } from '../../../../lib/server';
 import { issueAdStatements, moveCampaign, voidCampaignDay } from './actions';
 
@@ -94,7 +96,14 @@ function Moves({ campaign }: { campaign: Campaign }) {
 }
 
 /** A disputed day's clicks voided: which campaign, which day (IST), and why. */
-function VoidDayForm({ campaigns }: { campaigns: readonly Campaign[] }) {
+function VoidDayForm({
+  campaigns,
+  parties,
+}: {
+  campaigns: readonly Campaign[];
+  /** Businesses' legal names by org id, where the viewer may read them; else the ids show. */
+  parties: ReadonlyMap<string, string>;
+}) {
   return (
     <Card
       title="Void a disputed day"
@@ -105,7 +114,10 @@ function VoidDayForm({ campaigns }: { campaigns: readonly Campaign[] }) {
           label="Campaign"
           name="id"
           required
-          options={campaigns.map((c) => ({ value: c.id, label: `${c.name} (${c.sellerOrgId})` }))}
+          options={campaigns.map((c) => ({
+            value: c.id,
+            label: `${c.name} (${parties.get(c.sellerOrgId) ?? c.sellerOrgId})`,
+          }))}
         />
         <Input label="Day" name="day" type="date" required />
         <Input
@@ -130,7 +142,12 @@ export default async function AdsPage({ searchParams }: { searchParams: SearchPa
   const staff = await requireStaff();
   if (!can(staff, 'ads:read')) notFound();
   const query = await searchParams;
-  const { data, error } = await coreApi(staff.token).GET('/admin/ads/campaigns');
+  // Businesses by legal name where the viewer may read the network (FI-15); the read never
+  // rejects, and the ids show instead.
+  const [{ data, error }, parties] = await Promise.all([
+    coreApi(staff.token).GET('/admin/ads/campaigns'),
+    partyNames(staff),
+  ]);
   const campaigns = data?.campaigns ?? [];
   const manage = can(staff, 'ads:manage');
   const waiting = campaigns.filter((c) => c.status === 'review').length;
@@ -173,7 +190,7 @@ export default async function AdsPage({ searchParams }: { searchParams: SearchPa
                   <tr key={c.id}>
                     <td className="font-semibold">{c.name}</td>
                     <td>
-                      <code className={CODE}>{c.sellerOrgId}</code>
+                      <NameOrId id={c.sellerOrgId} name={parties.get(c.sellerOrgId)} />
                     </td>
                     <td>{bids(c)}</td>
                     <td className="whitespace-nowrap">
@@ -190,7 +207,7 @@ export default async function AdsPage({ searchParams }: { searchParams: SearchPa
           </TableScroll>
         )}
       </ListCard>
-      {manage && campaigns.length > 0 && <VoidDayForm campaigns={campaigns} />}
+      {manage && campaigns.length > 0 && <VoidDayForm campaigns={campaigns} parties={parties} />}
       {can(staff, 'ads:invoices:issue') && (
         <Card
           title="Ad invoices"

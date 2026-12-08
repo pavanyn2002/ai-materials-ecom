@@ -26,6 +26,10 @@ export const ordersShopOrderView = defineCatalogue('ordersShopOrderView', {
     notPaidBody: 'Nothing was taken. The items are still in your cart if you want them.',
     goToCart: 'Go to your cart',
     waitingLender: 'Waiting for the lender',
+    supplierCreditLabel: 'Nothing to pay here',
+    supplierCreditTitle: 'Placed on your supplier’s credit',
+    supplierCreditBody:
+      'We are confirming it with the supplier. Nothing is collected here: you pay the supplier directly by the due day.',
     lenderPaying: 'Your lender is paying {total}',
     lenderBody:
       'It pays from your business’s trade credit, by {when}. The sellers see the order once the money arrives; if it does not, nothing is drawn and the items wait in your cart.',
@@ -136,6 +140,10 @@ export const ordersShopOrderView = defineCatalogue('ordersShopOrderView', {
     notPaidBody: 'कुछ नहीं लिया गया। अगर आप चाहें तो सामान अब भी आपके कार्ट में है।',
     goToCart: 'अपने कार्ट पर जाएँ',
     waitingLender: 'ऋणदाता की प्रतीक्षा',
+    supplierCreditLabel: 'यहाँ कुछ चुकाना नहीं है',
+    supplierCreditTitle: 'आपके आपूर्तिकर्ता की उधारी पर दिया गया',
+    supplierCreditBody:
+      'हम आपूर्तिकर्ता से इसकी पुष्टि कर रहे हैं। यहाँ कुछ नहीं लिया जाता: आप देय तिथि तक सीधे आपूर्तिकर्ता को भुगतान करते हैं।',
     lenderPaying: 'आपका ऋणदाता {total} चुका रहा है',
     lenderBody:
       'यह {when} तक आपके व्यवसाय के ट्रेड क्रेडिट से चुकाता है। पैसा आने के बाद ही विक्रेताओं को ऑर्डर दिखता है; अगर नहीं आता, तो कुछ नहीं निकाला जाता और सामान आपके कार्ट में रहता है।',
@@ -246,6 +254,10 @@ export const ordersShopOrderView = defineCatalogue('ordersShopOrderView', {
     notPaidBody: 'ಏನನ್ನೂ ತೆಗೆದುಕೊಂಡಿಲ್ಲ. ನಿಮಗೆ ಬೇಕಿದ್ದರೆ ವಸ್ತುಗಳು ಇನ್ನೂ ನಿಮ್ಮ ಕಾರ್ಟ್‌ನಲ್ಲಿವೆ.',
     goToCart: 'ನಿಮ್ಮ ಕಾರ್ಟ್‌ಗೆ ಹೋಗಿ',
     waitingLender: 'ಸಾಲದಾತರಿಗಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ',
+    supplierCreditLabel: 'ಇಲ್ಲಿ ಪಾವತಿಸಬೇಕಾದದ್ದು ಏನೂ ಇಲ್ಲ',
+    supplierCreditTitle: 'ನಿಮ್ಮ ಪೂರೈಕೆದಾರರ ಉದ್ರಿಯ ಮೇಲೆ ಇರಿಸಲಾಗಿದೆ',
+    supplierCreditBody:
+      'ನಾವು ಇದನ್ನು ಪೂರೈಕೆದಾರರೊಂದಿಗೆ ದೃಢೀಕರಿಸುತ್ತಿದ್ದೇವೆ. ಇಲ್ಲಿ ಏನನ್ನೂ ಸಂಗ್ರಹಿಸುವುದಿಲ್ಲ: ನೀವು ಗಡುವಿನ ದಿನದೊಳಗೆ ನೇರವಾಗಿ ಪೂರೈಕೆದಾರರಿಗೆ ಪಾವತಿಸುತ್ತೀರಿ.',
     lenderPaying: 'ನಿಮ್ಮ ಸಾಲದಾತರು {total} ಪಾವತಿಸುತ್ತಿದ್ದಾರೆ',
     lenderBody:
       'ಅವರು {when} ರೊಳಗೆ ನಿಮ್ಮ ವ್ಯವಹಾರದ ಟ್ರೇಡ್ ಕ್ರೆಡಿಟ್‌ನಿಂದ ಪಾವತಿಸುತ್ತಾರೆ. ಹಣ ಬಂದ ನಂತರವೇ ಮಾರಾಟಗಾರರಿಗೆ ಆರ್ಡರ್ ಕಾಣುತ್ತದೆ; ಬರದಿದ್ದರೆ, ಏನನ್ನೂ ತೆಗೆಯುವುದಿಲ್ಲ ಮತ್ತು ವಸ್ತುಗಳು ನಿಮ್ಮ ಕಾರ್ಟ್‌ನಲ್ಲೇ ಇರುತ್ತವೆ.',

@@ -206,6 +206,10 @@ describe('the steps (F8, F9)', () => {
     expect(lib.actorWords({ actorType: 'system', actorId: null }, 'usr_me')).toBe('The system');
     expect(lib.actorWords({ actorType: 'staff', actorId: 'usr_me' }, 'usr_me')).toBe('You');
     expect(lib.actorWords({ actorType: 'staff', actorId: null }, 'usr_me')).toBe('Someone');
+    // By name where the page could read one (FI-15), else the id as before.
+    const names = new Map([['usr_x', 'Asha']]);
+    expect(lib.actorWords({ actorType: 'staff', actorId: 'usr_x' }, 'usr_me', names)).toBe('Asha');
+    expect(lib.actorWords({ actorType: 'staff', actorId: 'usr_y' }, 'usr_me', names)).toBe('usr_y');
   });
 });
 

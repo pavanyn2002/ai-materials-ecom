@@ -4,6 +4,7 @@
 import Link from 'next/link';
 import { Muted, RecordStep, STEP_FORM } from '../../../../components/ds';
 import { Button, Input, Select, TextArea, buttonLink } from '../../../../components/kit';
+import { personLabel, type Names } from '../../../../lib/people';
 import { TEAMS, type MacroStep, type StaffTicket, type Team } from '../../../../lib/support';
 import { assignTicket, escalateTicket, linkTicket, raiseDispute, setTicketStatus } from './actions';
 
@@ -151,7 +152,16 @@ export function StatusForm({ ticket }: { ticket: StaffTicket }) {
   );
 }
 
-export function AssignForm({ ticket, me }: { ticket: StaffTicket; me: string }) {
+export function AssignForm({
+  ticket,
+  me,
+  names,
+}: {
+  ticket: StaffTicket;
+  me: string;
+  /** People by user id, as the page read them: the present assignee is named, not shown by id. */
+  names: Names;
+}) {
   return (
     <RecordStep id="assign" title="Assign">
       <form action={assignTicket} className={STEP_FORM}>
@@ -170,7 +180,12 @@ export function AssignForm({ ticket, me }: { ticket: StaffTicket; me: string }) 
           options={[
             { value: 'me', label: 'Me' },
             ...(ticket.assigneeId && ticket.assigneeId !== me
-              ? [{ value: ticket.assigneeId, label: `Keep ${ticket.assigneeId}` }]
+              ? [
+                  {
+                    value: ticket.assigneeId,
+                    label: `Keep ${personLabel(ticket.assigneeId, names)}`,
+                  },
+                ]
               : []),
             { value: '', label: 'Unassigned' },
           ]}

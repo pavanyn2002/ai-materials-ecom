@@ -38,6 +38,7 @@ import {
 } from '../../../../lib/invoice-discounting';
 import { rupees } from '../../../../lib/money';
 import { moment } from '../../../../lib/orders';
+import { partyNames } from '../../../../lib/party-names';
 import { can, coreApi, requireStaff } from '../../../../lib/server';
 import { AcrossBusinesses } from './across';
 
@@ -232,13 +233,18 @@ export default async function InvoiceDiscountingPage({
   const filter = filterOf({ status: one(query.status), kind: one(query.kind) });
   const raw = one(query.before);
   const before = raw && REQUEST_ID.test(raw) ? raw : undefined;
-  const across = orgId
-    ? null
-    : await coreApi(staff.token)
-        .GET('/admin/invoice-discounting/requests', {
-          params: { query: { ...filter, ...(before ? { before } : {}) } },
-        })
-        .catch(() => null);
+  // Across every business: each by legal name where the viewer may read the network (FI-15);
+  // that read never rejects, and the ids show instead.
+  const [across, parties] = orgId
+    ? [null, new Map<string, string>()]
+    : await Promise.all([
+        coreApi(staff.token)
+          .GET('/admin/invoice-discounting/requests', {
+            params: { query: { ...filter, ...(before ? { before } : {}) } },
+          })
+          .catch(() => null),
+        partyNames(staff),
+      ]);
   const read = orgId
     ? await coreApi(staff.token)
         .GET('/admin/orgs/{orgId}/invoice-discounting', { params: { path: { orgId } } })
@@ -257,6 +263,7 @@ export default async function InvoiceDiscountingPage({
           <p className={HINT}>Type a business’s ID to see its consents too.</p>
           <AcrossBusinesses
             list={across?.data ?? null}
+            parties={parties}
             filter={filter}
             paged={before !== undefined}
           />

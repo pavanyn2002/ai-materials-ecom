@@ -18,6 +18,7 @@ import {
   type QueueFilter,
 } from '../../../lib/aftersales';
 import { can, coreApi, requireStaff } from '../../../lib/server';
+import { peopleNames } from '../../../lib/staff-names';
 import { RequestsTable } from './requests-table';
 
 export const metadata: Metadata = { title: 'Aftersales' };
@@ -86,6 +87,11 @@ export default async function AftersalesPage({ searchParams }: { searchParams: S
   });
   if (!res.data) throw new Error(`aftersales requests: HTTP ${res.response.status}`);
   const requests = res.data.requests;
+  // Customers and assignees by name where the viewer may read names (FI-15); it never rejects.
+  const names = await peopleNames(
+    staff,
+    requests.flatMap((r) => [r.assigneeId, r.customerId]),
+  );
   const breached = requests.filter((r) => r.breached).length;
   const mine = requests.filter((r) => r.assigneeId === staff.userId).length;
   const filtered = isFiltered(filter);
@@ -115,6 +121,7 @@ export default async function AftersalesPage({ searchParams }: { searchParams: S
             requests={requests}
             now={new Date()}
             me={staff.userId}
+            names={names}
             caption={`${requests.length} service requests`}
           />
         )}

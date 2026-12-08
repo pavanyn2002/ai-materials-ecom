@@ -9,6 +9,7 @@ import { notFound } from 'next/navigation';
 import { CODE, HINT, OpsHead, Page, RECORD_COLUMN, ROW_LINK } from '../../../../../components/ds';
 import { Flash, one, type SearchParams } from '../../../../../components/flash';
 import { Badge, Button, Card, TableScroll } from '../../../../../components/kit';
+import { NameOrId } from '../../../../../components/person';
 import { Facts, TimelineCard } from '../../../../../components/order-parts';
 import { DialogLink } from '../../../../../components/route-dialog';
 import {
@@ -36,6 +37,7 @@ import {
 } from '../../../../../lib/marketplace';
 import { gstRate, rupees } from '../../../../../lib/money';
 import { calendarDay, moment } from '../../../../../lib/orders';
+import { partyNames } from '../../../../../lib/party-names';
 import { can, coreApi, requireStaff } from '../../../../../lib/server';
 import { bookShipment, cancelShipment, pollShipment } from '../actions';
 
@@ -115,9 +117,14 @@ export default async function ShipmentPage({
   const { id } = await params;
   if (!SHIPMENT_ID.test(id)) notFound();
   const query = await searchParams;
-  const res = await coreApi(staff.token).GET('/admin/logistics/shipments/{id}', {
-    params: { path: { id } },
-  });
+  // Businesses by legal name where the viewer may read the network (FI-15); the read never
+  // rejects, and the ids show instead.
+  const [res, parties] = await Promise.all([
+    coreApi(staff.token).GET('/admin/logistics/shipments/{id}', {
+      params: { path: { id } },
+    }),
+    partyNames(staff),
+  ]);
   if (res.response.status === 404) notFound();
   if (!res.data) throw new Error(`shipment: HTTP ${res.response.status}`);
   const s = res.data;
@@ -189,12 +196,7 @@ export default async function ShipmentPage({
                   )}
                 </span>,
               ],
-              [
-                'Seller',
-                <code key="o" className={CODE}>
-                  {s.sellerOrgId}
-                </code>,
-              ],
+              ['Seller', <NameOrId key="o" id={s.sellerOrgId} name={parties.get(s.sellerOrgId)} />],
               ['Carrier', `${s.provider}${s.awb ? `, AWB ${s.awb}` : ''}`],
               ['Vehicle', s.vehicleClass ? VEHICLE[s.vehicleClass] : null],
               ['Ready', `${calendarDay(s.readyDate)} (${s.leadDays} lead days)`],

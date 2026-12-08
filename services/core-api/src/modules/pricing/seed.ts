@@ -17,3 +17,20 @@ export async function seedTaxRates(
   }
   return added;
 }
+
+/**
+ * A default commission for synthetic data (the demo seed): without any commission rule a release,
+ * a split or a milestone's completion stops with PRICING_RULE_MISSING, by design ("never a silent
+ * zero", pricing.md). A default that is already there, at any rate, is left alone. Returns the
+ * number added (0 or 1).
+ */
+export async function seedDefaultCommission(
+  pricing: Pick<PricingService, 'listRules' | 'addRule'>,
+  rateBps: number,
+  actor: { userId: string },
+): Promise<number> {
+  const existing = await pricing.listRules({ kind: 'commission', scope: 'default' });
+  if (existing.length > 0) return 0;
+  await pricing.addRule({ kind: 'commission', scope: 'default', rateBps }, actor);
+  return 1;
+}

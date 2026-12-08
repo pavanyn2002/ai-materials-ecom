@@ -27,7 +27,7 @@ export default async function OfflinePage() {
           This page needs a connection. Inspection reports you saved are still on this phone and go
           out by themselves when the signal is back.
         </p>
-        <a className={cn(opsCta('brand', 'lg'), 'mt-2 min-h-11 w-full sm:w-auto')} href="/field">
+        <a className={cn(opsCta('brand', 'lg'), 'mt-2 min-h-11 w-full sm:w-auto')} href="">
           Try again
         </a>
       </section>

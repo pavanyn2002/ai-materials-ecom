@@ -5,6 +5,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CODE, ListCard, OpsHead, Page, ROW_LINK } from '../../../../components/ds';
+import { NameOrId } from '../../../../components/person';
 import { Flash, one, type SearchParams } from '../../../../components/flash';
 import { Badge, EmptyState, TableScroll } from '../../../../components/kit';
 import { TabLinks } from '../../../../components/tab-links';
@@ -15,6 +16,7 @@ import {
   type DataRequestStatus,
 } from '../../../../lib/data-requests';
 import { can, coreApi, requireStaff } from '../../../../lib/server';
+import { peopleNames } from '../../../../lib/staff-names';
 
 export const metadata: Metadata = { title: 'Data requests' };
 
@@ -41,6 +43,11 @@ export default async function DataRequestsPage({ searchParams }: { searchParams:
   });
   if (!res.data) throw new Error(`data requests: HTTP ${res.response.status}`);
   const rows = res.data.requests.map(dataRequestRow);
+  // Customers by name where the viewer may read names (FI-15); it never rejects.
+  const names = await peopleNames(
+    staff,
+    rows.map((r) => r.customerId),
+  );
   const caption = `Data requests: ${rows.length}`;
   return (
     <Page>
@@ -87,7 +94,7 @@ export default async function DataRequestsPage({ searchParams }: { searchParams:
                     </td>
                     <td>{r.why}</td>
                     <td>
-                      <code className={CODE}>{r.customerId}</code>
+                      <NameOrId id={r.customerId} name={names.get(r.customerId)} />
                     </td>
                     <td className="whitespace-nowrap">{r.opened}</td>
                   </tr>

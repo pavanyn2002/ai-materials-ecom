@@ -18,6 +18,7 @@ import {
 } from '../../../lib/automation-log';
 import { moment } from '../../../lib/orders';
 import { coreApi, requireStaff } from '../../../lib/server';
+import { peopleNames } from '../../../lib/staff-names';
 import { who } from '../../../lib/settings';
 import { PendingButton } from '../../(settings)/settings/pending-button';
 import { cancelTask, completeTask } from './actions';
@@ -66,6 +67,12 @@ export default async function TasksPage({ searchParams }: { searchParams: Search
   const query = await searchParams;
   const status = taskStatusOf(one(query.status));
   const { tasks, error } = await tasksOf(staff.token, status);
+  // Whom each task is for and who closed it, by name where the viewer may read names (FI-15); it
+  // never rejects, and the ids show instead.
+  const names = await peopleNames(
+    staff,
+    tasks.flatMap((t) => [t.assigneeUserId, t.closedBy]),
+  );
   const now = new Date();
   const label = `Tasks: ${TABS.find((t) => t.key === status)!.label.toLowerCase()}`;
 
@@ -74,11 +81,16 @@ export default async function TasksPage({ searchParams }: { searchParams: Search
       <OpsHead
         title="My tasks"
         lede="Tasks automations made for you, or for anyone with a permission you hold (in a city, when the rule names one). Close a task once it is done, or cancel it when nothing is left to do."
-        eyebrow={status === 'open' ? <Badge tone="info">{tasks.length} open</Badge> : undefined}
+        // No count beside a list that did not load: the alert says why.
+        eyebrow={
+          status === 'open' && !error ? <Badge tone="info">{tasks.length} open</Badge> : undefined
+        }
       />
       <Flash notice={one(query.notice)} error={one(query.error) ?? error} />
       <ListCard toolbar={<TabLinks label="Tasks by state" tabs={TABS} current={status} />}>
-        {tasks.length === 0 ? (
+        {/* A list that did not load is not an empty one: the alert above is all there is to say
+            (FI-15), not "Nothing to do" under it. */}
+        {error ? null : tasks.length === 0 ? (
           <EmptyState
             title={status === 'open' ? 'Nothing to do' : 'None yet'}
             body="Tasks appear here when an automation makes one for you or your role."
@@ -125,7 +137,9 @@ export default async function TasksPage({ searchParams }: { searchParams: Search
                             ))}
                         </p>
                       </td>
-                      <td>{taskFor(t, staff.userId)}</td>
+                      <td title={t.assigneeUserId ?? undefined}>
+                        {taskFor(t, staff.userId, names)}
+                      </td>
                       <td>
                         {status === 'open' ? (
                           <Badge tone={due.overdue ? 'danger' : 'neutral'}>{due.text}</Badge>
@@ -133,7 +147,9 @@ export default async function TasksPage({ searchParams }: { searchParams: Search
                           <>
                             {t.closedAt ? moment(t.closedAt) : ''}
                             {t.closedBy && (
-                              <p className={HINT}>by {who(t.closedBy, staff.userId)}</p>
+                              <p className={HINT} title={t.closedBy}>
+                                by {who(t.closedBy, staff.userId, names)}
+                              </p>
                             )}
                           </>
                         )}

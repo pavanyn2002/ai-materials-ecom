@@ -5,6 +5,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CODE, HINT, OpsHead, Page, RECORD_COLUMN, ROW_LINK } from '../../../../../components/ds';
+import { NameOrId } from '../../../../../components/person';
 import { Flash, one, type SearchParams } from '../../../../../components/flash';
 import { Badge, Button, Card, TextArea } from '../../../../../components/kit';
 import { Facts } from '../../../../../components/order-parts';
@@ -19,6 +20,7 @@ import { rupees } from '../../../../../lib/money';
 import { calendarDay, moment } from '../../../../../lib/orders';
 import { mayVoid, sourceHref, WARRANTY_ID, warrantyHref } from '../../../../../lib/warranty';
 import { can, coreApi, requireStaff } from '../../../../../lib/server';
+import { peopleNames } from '../../../../../lib/staff-names';
 import { voidWarranty } from './actions';
 
 export const metadata: Metadata = { title: 'Warranty' };
@@ -49,6 +51,9 @@ export default async function WarrantyPage({
   if (res.response.status === 404) notFound();
   if (!res.data) throw new Error(`warranty: HTTP ${res.response.status}`);
   const { warranty: w, party, documents, invoices } = res.data;
+  // The customer by name where the viewer may read names (FI-15); it never rejects, and the id
+  // shows instead.
+  const names = await peopleNames(staff, [w.customerId]);
   const status = STATUS[w.status];
   const canVoid = can(staff, 'aftersales:manage') && mayVoid(w);
   const path = warrantyHref(w.id);
@@ -88,12 +93,7 @@ export default async function WarrantyPage({
                 ),
               ],
               ['Given by', party.name ?? party.orgId],
-              [
-                'Customer',
-                <code key="c" className={CODE}>
-                  {w.customerId}
-                </code>,
-              ],
+              ['Customer', <NameOrId key="c" id={w.customerId} name={names.get(w.customerId)} />],
               ['Covered now', w.covered ? 'Yes' : 'No'],
               ['Void because', w.voidReason ? VOID_REASON[w.voidReason] : null],
               ['Registered', moment(w.createdAt)],

@@ -3,6 +3,7 @@
 // the demo seed refused in production and made of synthetic data only; who made an item; and
 // `pnpm config:*`'s arguments, offline diff, promotion that never activates and refresh that
 // never activates in production (fetch injected, no network).
+import { DEMO_CONSULT_HOURS, hoursProblems, seedConsultCalendar } from '../src/modules/scheduling';
 import type { Principal } from '@platform/authz';
 import { AppError, fixedClock, wallTime } from '@platform/kernel';
 import { describe, expect, it } from 'vitest';
@@ -172,9 +173,21 @@ describe('the fixed-clock hook (§10.4, ADR-0021)', () => {
 
 describe('the demo seed (§10.4)', () => {
   it("seeds each product's data only where the edition has it (editions.md §2.2)", () => {
-    expect(demoSeedParts('combined')).toEqual({ shop: true, stageTemplates: true });
-    expect(demoSeedParts('materials')).toEqual({ shop: true, stageTemplates: false });
-    expect(demoSeedParts('projects')).toEqual({ shop: false, stageTemplates: true });
+    expect(demoSeedParts('combined')).toEqual({
+      shop: true,
+      services: true,
+      stageTemplates: true,
+    });
+    expect(demoSeedParts('materials')).toEqual({
+      shop: true,
+      services: false,
+      stageTemplates: false,
+    });
+    expect(demoSeedParts('projects')).toEqual({
+      shop: false,
+      services: true,
+      stageTemplates: true,
+    });
   });
 
   it('runs on staging and developers’ stacks only', () => {
@@ -598,5 +611,133 @@ describe('pnpm config:refresh', () => {
     expect(await runCli(['refresh', ...ARGS], io)).toBe(EXIT.ok);
     expect(calls.at(-1)).toBe(discard);
     expect(out).toContain('Nothing accepted; the import was discarded.');
+  });
+});
+
+describe('the demo seed’s default commission', () => {
+  it('adds a default once, and leaves one that is there at any rate', async () => {
+    const { seedDefaultCommission } = await import('../src/modules/pricing');
+    const rules: { kind: string; scope: string; rateBps?: number }[] = [];
+    const pricing = {
+      listRules: async (filter: { kind?: string; scope?: string }) =>
+        rules.filter((r) => r.kind === filter.kind && r.scope === filter.scope),
+      addRule: async (rule: { kind: string; scope: string; rateBps?: number }) => {
+        rules.push(rule);
+        return rule;
+      },
+    } as unknown as Parameters<typeof seedDefaultCommission>[0];
+    expect(await seedDefaultCommission(pricing, 1000, { userId: 'system' })).toBe(1);
+    expect(rules).toEqual([{ kind: 'commission', scope: 'default', rateBps: 1000 }]);
+    // A rerun, or an operator's own default, changes nothing.
+    expect(await seedDefaultCommission(pricing, 1500, { userId: 'system' })).toBe(0);
+    expect(rules).toHaveLength(1);
+  });
+});
+
+describe('the demo seed’s starter services', () => {
+  it('lists services the catalogue would accept, under trades the migration seeds', async () => {
+    const { DEMO_SERVICES, demoServiceTaxRates } = await import('../src/seed-demo-data');
+    const { SAC, SERVICE_CODE, WORK_UNITS } = await import('../src/modules/catalogue');
+    // The trades of migration 0067 the demo uses.
+    const seededTrades = ['plumbing', 'painting', 'tiling'];
+    expect(DEMO_SERVICES.length).toBeGreaterThanOrEqual(2);
+    expect(new Set(DEMO_SERVICES.map((s) => s.code)).size).toBe(DEMO_SERVICES.length);
+    for (const service of DEMO_SERVICES) {
+      expect(service.code).toMatch(SERVICE_CODE);
+      expect(service.sacCode).toMatch(SAC);
+      expect(seededTrades).toContain(service.trade);
+      expect(service.workItems.length).toBeGreaterThan(0);
+      // A service's work items are unique by name.
+      expect(new Set(service.workItems.map((w) => w.name)).size).toBe(service.workItems.length);
+      for (const item of service.workItems) expect(WORK_UNITS).toContain(item.unit);
+    }
+    // One rate per SAC code, each service's among them.
+    const rates = demoServiceTaxRates();
+    expect(new Set(rates.map((r) => r.code)).size).toBe(rates.length);
+    expect(rates.map((r) => r.code).sort()).toEqual(
+      [...new Set(DEMO_SERVICES.map((s) => s.sacCode))].sort(),
+    );
+    expect(rates.every((r) => r.rateBps === 1800)).toBe(true);
+    expect(demoServiceTaxRates([{ sacCode: '995474' }, { sacCode: '995474' }])).toEqual([
+      { code: '995474', rateBps: 1800 },
+    ]);
+  });
+
+  it('makes a missing service with its work items, and leaves one that exists alone', async () => {
+    const { seedServices } = await import('../src/modules/catalogue');
+    const made = new Map<
+      string,
+      { position: number; items: { name: string; position: number }[] }
+    >();
+    // Ops' own tiling, with no work items: the seed must not add to it.
+    made.set('tiling', { position: 5, items: [] });
+    const services = {
+      service: async (code: string) => (made.has(code) ? { code } : undefined),
+      createService: async (code: string, input: { position: number }) => {
+        made.set(code, { position: input.position, items: [] });
+        return { code };
+      },
+      createWorkItem: async (code: string, input: { name: string; position: number }) => {
+        made.get(code)?.items.push({ name: input.name, position: input.position });
+        return input;
+      },
+    } as unknown as Parameters<typeof seedServices>[0];
+    const list = [
+      {
+        code: 'tiling',
+        name: 'Tiling',
+        trade: 'tiling',
+        sacCode: '995474',
+        description: '',
+        workItems: [{ name: 'Floor tiling', unit: 'sqft' as const, includesMaterials: false }],
+      },
+      {
+        code: 'painting',
+        name: 'Painting',
+        trade: 'painting',
+        sacCode: '995473',
+        description: '',
+        workItems: [
+          { name: 'Walls', unit: 'sqft' as const, includesMaterials: true },
+          { name: 'Ceilings', unit: 'sqft' as const, includesMaterials: true },
+        ],
+      },
+    ];
+    expect(await seedServices(services, list, { userId: 'system' })).toBe(1);
+    expect(made.get('tiling')).toEqual({ position: 5, items: [] });
+    expect(made.get('painting')).toEqual({
+      position: 20,
+      items: [
+        { name: 'Walls', position: 10 },
+        { name: 'Ceilings', position: 20 },
+      ],
+    });
+    // A rerun changes nothing.
+    expect(await seedServices(services, list, { userId: 'system' })).toBe(0);
+    expect(made.get('painting')?.items).toHaveLength(2);
+  });
+
+  it('makes a consultation calendar for the named staff member once (FI-18)', async () => {
+    const calls: string[] = [];
+    let existing: { id: string } | undefined;
+    const calendars = {
+      byRef: async () => existing,
+      create: async (_kind: string, ref: string, input: { skills: string[] }) => {
+        calls.push(`create ${ref} ${input.skills.join()}`);
+        existing = { id: 'rsc_1' };
+        return existing;
+      },
+      setHours: async (id: string, hours: unknown[]) => {
+        calls.push(`hours ${id} ${hours.length}`);
+      },
+    } as unknown as Parameters<typeof seedConsultCalendar>[0];
+    const staff = 'usr_01HZZZZZZZZZZZZZZZZZZZZZZZ';
+    expect(await seedConsultCalendar(calendars, staff, { type: 'system' })).toBe(true);
+    expect(calls).toEqual([`create ${staff} consult`, 'hours rsc_1 6']);
+    expect(hoursProblems([...DEMO_CONSULT_HOURS])).toEqual([]);
+    // A rerun leaves the calendar, and whatever hours Ops has since set, alone.
+    expect(await seedConsultCalendar(calendars, staff, { type: 'system' })).toBe(false);
+    expect(calls).toHaveLength(2);
+    await expect(seedConsultCalendar(calendars, 'someone', { type: 'system' })).rejects.toThrow();
   });
 });

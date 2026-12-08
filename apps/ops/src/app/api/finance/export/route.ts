@@ -5,15 +5,15 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { exportPeriod } from '../../../../lib/finance';
 import { errorCode } from '../../../../lib/messages';
 import { can, payments, staffOrNull } from '../../../../lib/server';
+import { ownUrl } from '../../../../lib/own-url';
 
 const NO_STORE = { 'cache-control': 'no-store' };
 
-const back = (request: NextRequest, error: string) =>
-  NextResponse.redirect(new URL(`/finance/export?error=${error}`, request.url));
+const back = (error: string) => NextResponse.redirect(ownUrl(`/finance/export?error=${error}`));
 
 export async function GET(request: NextRequest) {
   const staff = await staffOrNull();
-  if (!staff) return NextResponse.redirect(new URL('/login', request.url));
+  if (!staff) return NextResponse.redirect(ownUrl('/login'));
   if (!can(staff, 'ledger:export')) {
     return new NextResponse('Your role cannot export the ledger.', {
       status: 403,
@@ -23,12 +23,12 @@ export async function GET(request: NextRequest) {
   const from = request.nextUrl.searchParams.get('from') ?? '';
   const to = request.nextUrl.searchParams.get('to') ?? '';
   const period = exportPeriod(from, to);
-  if (!period) return back(request, 'period');
+  if (!period) return back('period');
   const res = await payments(staff.token).GET('/v1/ledger/export', {
     params: { query: period },
     parseAs: 'stream',
   });
-  if (!res.response.ok || !res.data) return back(request, errorCode(res.error));
+  if (!res.response.ok || !res.data) return back(errorCode(res.error));
   return new NextResponse(res.data, {
     headers: {
       ...NO_STORE,

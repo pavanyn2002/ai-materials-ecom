@@ -4,8 +4,9 @@
 // (TF-UI-30): the projects' table, then the step that starts one.
 import Link from 'next/link';
 import { randomUUID } from 'node:crypto';
-import { CODE, Muted, RecordStep, ROW_LINK } from '../../../../components/ds';
+import { Muted, RecordStep, ROW_LINK } from '../../../../components/ds';
 import { Badge, Button, Card, Input, Select, TableScroll } from '../../../../components/kit';
+import { NameOrId } from '../../../../components/person';
 import type { StaffLead } from '../../../../lib/crm';
 import { canStartProject, leadServices, type LeadProject } from '../../../../lib/lead-handoff';
 import { moment } from '../../../../lib/orders';
@@ -57,7 +58,7 @@ function Projects({ projects }: { projects: LeadProject[] | null }) {
   );
 }
 
-function StartForm({ lead }: { lead: StaffLead }) {
+function StartForm({ lead, customerName }: { lead: StaffLead; customerName: string | undefined }) {
   const services = leadServices(lead).map((code) => ({ value: code, label: serviceName(code) }));
   return (
     <RecordStep
@@ -70,8 +71,8 @@ function StartForm({ lead }: { lead: StaffLead }) {
         <input type="hidden" name="idempotencyKey" value={randomUUID()} />
         {lead.userId ? (
           <Muted>
-            For the customer’s account <code className={CODE}>{lead.userId}</code>, linked to the
-            lead.
+            For the customer’s account <NameOrId id={lead.userId} name={customerName} />, linked to
+            the lead.
           </Muted>
         ) : (
           <Input
@@ -103,10 +104,13 @@ function StartForm({ lead }: { lead: StaffLead }) {
 
 export function LeadProjectsCard({
   lead,
+  customerName,
   projects,
   canStart,
 }: {
   lead: StaffLead;
+  /** The linked customer account's name where the viewer may read names; else the id shows. */
+  customerName?: string | undefined;
   /** Null when they did not load, or the viewer cannot read projects. */
   projects: LeadProject[] | null;
   /** The viewer works leads and projects (crm:manage and projects:manage). */
@@ -118,7 +122,7 @@ export function LeadProjectsCard({
       <div className="flex flex-col gap-5 [&>*+*]:border-t [&>*+*]:border-border [&>*+*]:pt-5">
         <Projects projects={projects} />
         {startable ? (
-          <StartForm lead={lead} />
+          <StartForm lead={lead} customerName={customerName} />
         ) : (
           canStart &&
           projects?.length === 0 && (

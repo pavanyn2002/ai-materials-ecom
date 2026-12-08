@@ -1,5 +1,6 @@
 // Environment is parsed once at startup; a missing or malformed value stops the process with a
 // message that names the variable but never echoes its value (plan §5.7).
+import { domainsWith, type BrandDomains } from '@brand/config';
 import {
   DEFAULT_EDITION,
   DEFAULT_PLATFORM_MODE,
@@ -58,6 +59,14 @@ const Config = z
     STAFF_SSO_ACCOUNT_CHOOSER: z.enum(['true', 'false']).default('true'),
     /** Which brand domains to use for links (development, staging, production). */
     APP_ENV: z.enum(['development', 'staging', 'production']).default('development'),
+    /**
+     * This deployment's own app addresses (FI-13): where the links in its messages open. Each one
+     * unset means the brand's domain for APP_ENV, which suits only an install on those domains.
+     */
+    WEB_URL: z.url().optional(),
+    PRO_URL: z.url().optional(),
+    SELLER_URL: z.url().optional(),
+    OPS_URL: z.url().optional(),
     /**
      * The deployment mode (docs/design/platform-mode.md, TV-01): `saas` (a marketplace for many
      * businesses) or `company` (one construction company owns it). Unset means `saas`. Set the
@@ -168,6 +177,18 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
   }
   return result.data;
 }
+
+/**
+ * The addresses links are built on: each app's configured address, else the brand's domain for
+ * the environment (FI-13).
+ */
+export const appDomains = (config: Config): BrandDomains =>
+  domainsWith(config.APP_ENV, {
+    web: config.WEB_URL,
+    pro: config.PRO_URL,
+    seller: config.SELLER_URL,
+    ops: config.OPS_URL,
+  });
 
 const list = (value: string | undefined): string[] =>
   (value ?? '')

@@ -33,7 +33,7 @@ describe('the installable site', () => {
     expect(worker).toContain("startsWith('/_next/static/')");
     // Navigations go to the network, falling back to the offline page; only build assets are put.
     expect(worker).toContain(
-      "event.respondWith(fetch(request).catch(() => caches.match('/offline')))",
+      "event.respondWith(fromNetwork(request).catch(() => caches.match('/offline')))",
     );
     expect(worker.match(/cache\.put\(/g)).toHaveLength(1);
     expect(worker.indexOf('cache.put(')).toBeGreaterThan(worker.indexOf('if (isBuildAsset('));
@@ -41,7 +41,7 @@ describe('the installable site', () => {
     // keeps its Sec-Fetch headers: the worker returns before answering it.
     expect(worker).toContain("url.pathname.startsWith('/api/')");
     expect(worker.indexOf('if (isRouteHandler(new URL(request.url))) return;')).toBeLessThan(
-      worker.indexOf("event.respondWith(fetch(request).catch(() => caches.match('/offline')))"),
+      worker.indexOf("event.respondWith(fromNetwork(request).catch(() => caches.match('/offline')))"),
     );
   });
 

@@ -150,11 +150,11 @@ function Product({ line, index }: { line: ShownLine; index: number }) {
       </span>
     </>
   );
-  if (!line.slug) return <div className="flex min-w-0 items-start gap-4">{inner}</div>;
+  if (!line.slug) return <div className="flex min-w-0 flex-1 items-start gap-4">{inner}</div>;
   return (
     <Link
       href={serverHref(productPath(line.slug, { sku: line.sku }))}
-      className="flex min-w-0 items-start gap-4 rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-focus-ring [&:hover_[data-slot=cart-line-title]]:text-brand-ink [&:hover_[data-slot=cart-line-title]]:underline"
+      className="flex min-w-0 flex-1 items-start gap-4 rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-focus-ring [&:hover_[data-slot=cart-line-title]]:text-brand-ink [&:hover_[data-slot=cart-line-title]]:underline"
     >
       {inner}
     </Link>
@@ -204,7 +204,9 @@ function Line({ line, index, brandName }: { line: ShownLine; index: number; bran
     >
       <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
         <Product line={line} index={index} />
-        <div className="flex shrink-0 flex-col gap-0.5 text-sm sm:items-end sm:text-right">
+        {/* The prices may hold whole sentences (the next level, the trade price): they wrap in at
+            most 45% of the row, so the product keeps the rest and its name stays readable. */}
+        <div className="flex min-w-0 flex-col gap-0.5 text-sm sm:max-w-[45%] sm:items-end sm:text-right">
           {line.unitText ? <p className="text-ink-muted">{line.unitText}</p> : null}
           {line.tradeText ? (
             <p data-slot="cart-line-trade" className="font-medium text-success-fg">
@@ -216,7 +218,7 @@ function Line({ line, index, brandName }: { line: ShownLine; index: number; bran
               {line.nextLevelText}
             </p>
           ) : null}
-          <p className="text-base font-semibold text-ink tabular-nums">
+          <p className="text-base font-semibold whitespace-nowrap text-ink tabular-nums">
             {line.totalPaise === null ? t('noPrice') : rupees(line.totalPaise)}
           </p>
         </div>

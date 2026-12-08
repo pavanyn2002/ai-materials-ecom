@@ -32,6 +32,7 @@ import {
 } from '../../../../../lib/exception-workspace';
 import { EXCEPTION_ID } from '../../../../../lib/order-exceptions';
 import { can, coreApi, identity, requireStaff, type Staff } from '../../../../../lib/server';
+import { peopleNames } from '../../../../../lib/staff-names';
 import { ExceptionSummaryPanel } from '../../orders/[id]/exception-summary-panel';
 import { assignException, respondException, resolveException, takeException } from './actions';
 
@@ -67,8 +68,19 @@ export default async function OrderExceptionPage({
   if (!res.data) throw new Error(`order exception: HTTP ${res.response.status}`);
   const e = res.data;
   const steps = exceptionSteps(e, staff.userId, can(staff, 'commerce:manage'));
-  const people = steps.includes('assign') ? await staffOptions(staff) : [];
-  const names = new Map(people.map((p) => [p.value, p.label]));
+  // The owner and everyone in the history by name where the viewer may read names (FI-15); the
+  // names read never rejects, and the ids show instead.
+  const [people, known] = await Promise.all([
+    steps.includes('assign') ? staffOptions(staff) : [],
+    peopleNames(staff, [
+      e.ownerId,
+      ...e.actions.flatMap((a) => [
+        a.actorId,
+        typeof a.detail.to === 'string' ? a.detail.to : null,
+      ]),
+    ]),
+  ]);
+  const names = new Map([...known, ...people.map((p) => [p.value, p.label] as const)]);
   const path = exceptionHref(e.id);
   const open = openDialog(query);
   const closeHref = dialogHref(path, query);
@@ -108,7 +120,7 @@ export default async function OrderExceptionPage({
             <ExceptionSummaryPanel exceptionId={e.id} />
           </Card>
           <Card id="history" title="History" description="Everything that happened, oldest first.">
-            <ExceptionHistory e={e} me={staff.userId} />
+            <ExceptionHistory e={e} me={staff.userId} names={names} />
           </Card>
         </div>
         <aside className={RECORD_COLUMN} aria-label="Steps">

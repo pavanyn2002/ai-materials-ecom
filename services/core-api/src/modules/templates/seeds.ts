@@ -150,7 +150,7 @@ const LEAD_SLA_BREACHED: MessageSeed = {
   example: {
     brand,
     dueAt: '2026-10-14T04:45:00.000Z',
-    link: `${OPS}/crm/leads/led_01M4T000000000000000000001`,
+    link: `${OPS}/crm/led_01M4T000000000000000000001`,
   },
 };
 
@@ -986,7 +986,7 @@ const REFERRAL_REWARDED: MessageSeed = {
     reward: { type: 'string' },
     link: { type: 'string', format: 'uri' },
   }),
-  example: { brand, reward: 'a coupon', link: `${WEB}/account/referrals` },
+  example: { brand, reward: 'a coupon', link: `${WEB}/account/refer` },
 };
 
 /** Support desk messages to the customer (docs/design/support.md §5): email, and push. */

@@ -2,7 +2,7 @@
 // be offered to a lender (E2 to E9), the request's state machine, whether a consent stands (L3),
 // the checks a lender's key fact statement must pass before it is shown (L4), what an acceptance
 // needs, and when the lender is owed a status update under the consent. Pure.
-import { AppError, stateMachine } from '@platform/kernel';
+import { AppError, istDate, stateMachine } from '@platform/kernel';
 
 export const INVOICE_REQUEST_STATUSES = [
   'submitted',
@@ -210,7 +210,7 @@ export function kfsProblems(
   const advance = BigInt(kfs.advancePaise);
   if (advance <= 0n || advance > invoicePaise)
     problems.push('the advance is not within the invoice');
-  if (kfs.repayOn <= now.toISOString().slice(0, 10)) {
+  if (kfs.repayOn <= istDate(now)) {
     problems.push('the repayment day is not after today');
   }
   if (kfs.coolingOffDays < minCoolingOffDays) problems.push('the cooling-off period is too short');

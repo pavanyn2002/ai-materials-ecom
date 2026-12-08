@@ -36,6 +36,8 @@ export interface DecisionRow {
   what: string;
   note: string;
   requestedBy: string;
+  /** The asker's name where the screen could read it; null: the id is shown (FI-07). */
+  requestedByName: string | null;
   requested: string;
   role: DecisionRole;
   /** A split's parts in rupees; the vendor's only when the screen knows what is held. */
@@ -58,12 +60,16 @@ function splitParts(d: Decision, heldPaise: string | undefined): DecisionRow['sp
   return { refund: rupees(refund), vendor: rest !== null && rest > 0n ? rupees(rest) : null };
 }
 
-/** A request as Ops read it; `heldPaise` is what its subject holds, when the screen has it. */
+/**
+ * A request as Ops read it; `heldPaise` is what its subject holds, when the screen has it, and
+ * `names` the people's names it could read, by user id.
+ */
 export function decisionRow(
   d: Decision,
   staffUserId: string,
   mayDecide: boolean,
   heldPaise?: string,
+  names?: ReadonlyMap<string, string>,
 ): DecisionRow {
   return {
     subjectId: d.subjectId,
@@ -72,6 +78,7 @@ export function decisionRow(
     what: DECISION_KIND[d.kind],
     note: d.note,
     requestedBy: d.requestedBy,
+    requestedByName: names?.get(d.requestedBy) ?? null,
     requested: moment(d.requestedAt),
     role: !mayDecide ? 'view' : d.requestedBy === staffUserId ? 'own' : 'decide',
     split: splitParts(d, heldPaise),

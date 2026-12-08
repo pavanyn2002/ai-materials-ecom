@@ -66,6 +66,9 @@ export const projectsNextAction = defineCatalogue('projectsNextAction', {
     confirmingTitle: 'Confirming your payment',
     confirmingBody: 'For {milestone}. If you closed the payment page, open it again.',
     openAgain: 'Open the payment again',
+    lenderTitle: 'Your lender is paying this',
+    lenderBody:
+      'For {milestone}. It shows as paid once their transfer arrives; there is nothing for you to do.',
     fundTitle: 'Pay {amount} for {milestone}',
     nextMilestone: 'the next milestone',
     fundBody:
@@ -148,6 +151,9 @@ export const projectsNextAction = defineCatalogue('projectsNextAction', {
     confirmingTitle: 'आपके भुगतान की पुष्टि हो रही है',
     confirmingBody: '{milestone} के लिए। अगर आपने भुगतान पेज बंद कर दिया था, तो उसे फिर से खोलें।',
     openAgain: 'भुगतान फिर से खोलें',
+    lenderTitle: 'आपका ऋणदाता इसका भुगतान कर रहा है',
+    lenderBody:
+      '{milestone} के लिए। उनका ट्रांसफ़र पहुँचते ही यह भुगतान किया हुआ दिखेगा; आपको कुछ नहीं करना है।',
     fundTitle: '{milestone} के लिए {amount} चुकाएँ',
     nextMilestone: 'अगले माइलस्टोन',
     fundBody:
@@ -233,6 +239,9 @@ export const projectsNextAction = defineCatalogue('projectsNextAction', {
     confirmingTitle: 'ನಿಮ್ಮ ಪಾವತಿಯನ್ನು ದೃಢೀಕರಿಸಲಾಗುತ್ತಿದೆ',
     confirmingBody: '{milestone} ಗಾಗಿ. ನೀವು ಪಾವತಿ ಪುಟವನ್ನು ಮುಚ್ಚಿದ್ದರೆ, ಅದನ್ನು ಮತ್ತೆ ತೆರೆಯಿರಿ.',
     openAgain: 'ಪಾವತಿಯನ್ನು ಮತ್ತೆ ತೆರೆಯಿರಿ',
+    lenderTitle: 'ನಿಮ್ಮ ಸಾಲದಾತರು ಇದನ್ನು ಪಾವತಿಸುತ್ತಿದ್ದಾರೆ',
+    lenderBody:
+      '{milestone} ಗಾಗಿ. ಅವರ ವರ್ಗಾವಣೆ ತಲುಪಿದ ಕೂಡಲೇ ಇದು ಪಾವತಿಯಾಗಿದೆ ಎಂದು ತೋರಿಸುತ್ತದೆ; ನೀವು ಏನೂ ಮಾಡಬೇಕಾಗಿಲ್ಲ.',
     fundTitle: '{milestone} ಗಾಗಿ {amount} ಪಾವತಿಸಿ',
     nextMilestone: 'ಮುಂದಿನ ಮೈಲ್‌ಸ್ಟೋನ್',
     fundBody:

@@ -3,8 +3,9 @@
 // In the admin's look (TF-UI-40): a plain table in the list card, a missed deadline flagged.
 // The deadlines (components/request-deadlines.tsx) are shared and not rebuilt here.
 import Link from 'next/link';
-import { CODE, FLAGGED_ROW, HINT, ROW_LINK, cn } from '../../../components/ds';
+import { FLAGGED_ROW, HINT, ROW_LINK, cn } from '../../../components/ds';
 import { Badge, TableScroll } from '../../../components/kit';
+import { NameOrId, Person } from '../../../components/person';
 import { RequestDeadlines } from '../../../components/request-deadlines';
 import {
   assigneeLabel,
@@ -14,6 +15,7 @@ import {
   WARRANTY_KIND,
   type RequestSummary,
 } from '../../../lib/aftersales';
+import type { Names } from '../../../lib/people';
 
 const HEADERS = ['Request', 'Route', 'Status', 'Deadlines', 'Level', 'Assignee', 'Customer'];
 
@@ -21,11 +23,14 @@ export function RequestsTable({
   requests,
   now,
   me,
+  names,
   caption,
 }: {
   requests: readonly RequestSummary[];
   now: Date;
   me: string;
+  /** Customers and assignees by user id, where the viewer may read names; else the ids show. */
+  names: Names;
   caption: string;
 }) {
   return (
@@ -73,14 +78,14 @@ export function RequestsTable({
                     r.assigneeId === me ? (
                       assigneeLabel(r.assigneeId, me)
                     ) : (
-                      <code className={CODE}>{r.assigneeId}</code>
+                      <Person id={r.assigneeId} names={names} role="Staff" />
                     )
                   ) : (
                     <span className="text-ink-muted">Unassigned</span>
                   )}
                 </td>
                 <td>
-                  <code className={CODE}>{r.customerId}</code>
+                  <NameOrId id={r.customerId} name={names.get(r.customerId)} />
                 </td>
               </tr>
             );

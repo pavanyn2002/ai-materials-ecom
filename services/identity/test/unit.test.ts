@@ -1,7 +1,8 @@
 import { createCipheriv } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { testSigningKey } from './harness';
-import { loadConfig, staffSsoConfig, testHooks } from '../src/config';
+import { domainsFor } from '@brand/config';
+import { appDomains, loadConfig, staffSsoConfig, testHooks } from '../src/config';
 import { normaliseContact } from '../src/contact';
 import { createCrypto, otpCode, randomToken, sha256 } from '../src/crypto';
 import { logMessenger } from '../src/messenger';
@@ -26,6 +27,27 @@ describe('loadConfig', () => {
       OTP_SENDER: 'log',
       RETENTION_INTERVAL_MS: 3_600_000,
     });
+  });
+
+  it("builds links on the deployment's own app addresses, else the brand's (FI-13)", () => {
+    const unset = loadConfig(baseEnv);
+    expect(unset.WEB_URL).toBeUndefined();
+    expect(appDomains(unset)).toEqual(domainsFor('development'));
+    const set = loadConfig({
+      ...baseEnv,
+      WEB_URL: 'https://demo.example.org',
+      PRO_URL: 'https://pro.demo.example.org',
+      SELLER_URL: 'https://seller.demo.example.org',
+      OPS_URL: 'https://ops.demo.example.org',
+    });
+    expect(appDomains(set)).toEqual({
+      ...domainsFor('development'),
+      web: 'https://demo.example.org',
+      pro: 'https://pro.demo.example.org',
+      seller: 'https://seller.demo.example.org',
+      ops: 'https://ops.demo.example.org',
+    });
+    expect(() => loadConfig({ ...baseEnv, SELLER_URL: 'not a url' })).toThrow(/SELLER_URL/);
   });
 
   it('fails fast and names the problem without echoing values', () => {
@@ -209,6 +231,7 @@ describe('logMessenger', () => {
       kind: 'email',
       to: 'a@b.in',
       orgName: 'Sharma Interiors',
+      orgKind: 'vendor',
       role: 'member',
       inviterName: null,
       days: 7,

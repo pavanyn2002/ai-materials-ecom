@@ -19,6 +19,7 @@ import {
 import { Flash, one, type SearchParams } from '../../../../components/flash';
 import { Badge, Card } from '../../../../components/kit';
 import { Facts } from '../../../../components/order-parts';
+import { NameOrId, Person } from '../../../../components/person';
 import { RequestDeadlines } from '../../../../components/request-deadlines';
 import {
   actionsFor,
@@ -33,7 +34,9 @@ import {
 } from '../../../../lib/aftersales';
 import { errorCode } from '../../../../lib/messages';
 import { moment } from '../../../../lib/orders';
+import type { Names } from '../../../../lib/people';
 import { can, coreApi, requireStaff, type Staff } from '../../../../lib/server';
+import { peopleNames } from '../../../../lib/staff-names';
 import { STATUSES, type TicketStatus } from '../../../../lib/support';
 import { RequestSteps, type Slots } from './steps';
 
@@ -189,7 +192,7 @@ function Tickets({ tickets }: { tickets: StaffRequest['tickets'] }) {
   );
 }
 
-function Holder({ request, me }: { request: StaffRequest; me: string }) {
+function Holder({ request, me, names }: { request: StaffRequest; me: string; names: Names }) {
   const breach = (at: string | null) => (at ? `missed, recorded ${moment(at)}` : null);
   const deadlines = deadlinesOf(request, new Date(), request.respondedAt !== null);
   return (
@@ -206,16 +209,14 @@ function Holder({ request, me }: { request: StaffRequest; me: string }) {
           [
             'Assignee',
             request.assigneeId && request.assigneeId !== me ? (
-              <code className={CODE}>{request.assigneeId}</code>
+              <Person id={request.assigneeId} names={names} role="Staff" />
             ) : (
               assigneeLabel(request.assigneeId, me)
             ),
           ],
           [
             'Customer',
-            <code key="c" className={CODE}>
-              {request.customerId}
-            </code>,
+            <NameOrId key="c" id={request.customerId} name={names.get(request.customerId)} />,
           ],
           [
             request.route === 'seller' ? 'Seller' : 'Vendor',
@@ -261,7 +262,12 @@ export default async function ServiceRequestPage({
   const status = REQUEST_STATUS[request.status];
   const canManage = can(staff, 'aftersales:manage');
   const actions = actionsFor(request, canManage, staff.userId);
-  const slots = actions.visit ? await slotsFor(staff, id) : null;
+  // The customer and the assignee by name where the viewer may read names (FI-15); the names
+  // read never rejects, and the ids show instead.
+  const [slots, names] = await Promise.all([
+    actions.visit ? slotsFor(staff, id) : null,
+    peopleNames(staff, [request.customerId, request.assigneeId]),
+  ]);
   const anyStep = actions.assign || actions.visit || actions.override || actions.close;
   return (
     <Page>
@@ -291,7 +297,7 @@ export default async function ServiceRequestPage({
           <Tickets tickets={request.tickets} />
         </div>
         <aside className={RECORD_COLUMN} aria-label="Request details and steps">
-          <Holder request={request} me={staff.userId} />
+          <Holder request={request} me={staff.userId} names={names} />
           {anyStep ? (
             <Card title="Steps">
               <RequestSteps

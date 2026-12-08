@@ -207,6 +207,7 @@ const deps: PaymentsDeps = {
   edition: config.PLATFORM_EDITION,
   intentTtlMs: config.INTENT_TTL_MINUTES * 60_000,
   reconcileToday: config.RECONCILE_TODAY,
+  mockAutoConfirm: config.MOCK_AUTO_CONFIRM,
   bankTransferWindowMs: config.BANK_TRANSFER_WINDOW_HOURS * 3_600_000,
   logger,
 };

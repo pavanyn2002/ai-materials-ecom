@@ -133,6 +133,12 @@ const env: Record<
     // The mock IdP has no account chooser: it answers prompt=select_account with a login form.
     STAFF_SSO_ACCOUNT_CHOOSER: 'false',
     APP_ENV: 'development',
+    // Where the links in messages open (FI-13); a deployed install rewrites these to its own
+    // addresses.
+    WEB_URL: url(3000),
+    PRO_URL: url(3001),
+    SELLER_URL: url(3002),
+    OPS_URL: url(3003),
     PLATFORM_MODE,
     PLATFORM_EDITION,
     // Codes go through Comms to Mailpit, as in production; the smoke suite reads them there.
@@ -211,6 +217,12 @@ const env: Record<
     VAPID_PRIVATE_KEY: vapid.privateKey,
     VAPID_SUBJECT: 'mailto:ops@brand.example',
     APP_ENV: 'development',
+    // Where the links in messages open (FI-13); a deployed install rewrites these to its own
+    // addresses.
+    WEB_URL: url(3000),
+    PRO_URL: url(3001),
+    SELLER_URL: url(3002),
+    OPS_URL: url(3003),
     EVENTS_QUEUE_URL: `${QUEUES}/comms-events`,
     EVENT_ROUTES: eventRoutesSetting('comms', QUEUES),
     ...aws,
@@ -314,6 +326,8 @@ const env: Record<
     // (docs/design/project-home.md §6); refused in production.
     MOCK_ESIGN_WEBHOOK_SECRET: ESIGN_WEBHOOK_SECRET,
     MOCK_PAYMENTS_WEBHOOK_SECRET: PAYMENTS_MOCK_SECRET,
+    // Where the mock signing page sends a vendor back to (Pro's own PRO_URL below).
+    PRO_URL: url(3001),
     APP_ENV: 'development',
   },
   // Pro, the vendors' app (docs/design/pro-app.md): photos go from the phone straight to S3.

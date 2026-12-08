@@ -19,6 +19,7 @@ import {
   type ExceptionQuery,
 } from '../../../../lib/exception-workspace';
 import { can, coreApi, requireStaff, type Staff } from '../../../../lib/server';
+import { peopleNames } from '../../../../lib/staff-names';
 
 export const metadata: Metadata = { title: 'Order exceptions' };
 
@@ -120,6 +121,11 @@ export default async function OrderExceptionsPage({
   };
   const filtered = isFiltered(raw);
   const rows = await exceptions(staff, exceptionQuery(raw));
+  // Owners by name where the viewer may read names (FI-15); it never rejects.
+  const names = await peopleNames(
+    staff,
+    (rows ?? []).map((r) => r.ownerId),
+  );
   const now = new Date();
   return (
     <Page>
@@ -151,7 +157,13 @@ export default async function OrderExceptionsPage({
         toolbar={<Filters raw={raw} filtered={filtered} />}
       >
         {rows ? (
-          <ExceptionQueue rows={rows} me={staff.userId} now={now} filtered={filtered} />
+          <ExceptionQueue
+            rows={rows}
+            me={staff.userId}
+            names={names}
+            now={now}
+            filtered={filtered}
+          />
         ) : (
           <div className="p-5">
             <ErrorState title="Exceptions did not load" body="Refresh the page in a moment." />

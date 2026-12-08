@@ -544,6 +544,8 @@ describe('Ops’ task queue', () => {
     expect(taskFor(t, A)).toBe('Anyone with crm:manage in Pune');
     expect(taskFor({ ...t, assigneeUserId: A }, A)).toBe('You');
     expect(taskFor({ ...t, assigneeUserId: B }, A)).toBe(B);
+    // By name where the page could read one (FI-15).
+    expect(taskFor({ ...t, assigneeUserId: B }, A, new Map([[B, 'Bina Rao']]))).toBe('Bina Rao');
     expect(taskStatusOf('done')).toBe('done');
     expect(taskStatusOf('<x>')).toBe('open');
     expect(recordHref('crm_leads', 'led_1')).toBe('/crm/led_1');

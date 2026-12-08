@@ -4,7 +4,7 @@
 // It records what the seller declared and what a buyer-side person saw; it never decides that
 // goods are genuine (P8).
 import { createHash } from 'node:crypto';
-import { AppError, newId, type Clock } from '@platform/kernel';
+import { AppError, istDate, newId, type Clock } from '@platform/kernel';
 import type { Db } from '@platform/outbox';
 import { and, asc, desc, eq, inArray, isNull } from 'drizzle-orm';
 import type { SettingsReader } from '../settings';
@@ -348,7 +348,7 @@ export function createMaterialProof(deps: {
       return replay;
     }
     const known = new Set(order.lines.map((l) => l.lineNo));
-    const today = clock.now().toISOString().slice(0, 10);
+    const today = istDate(clock.now());
     const problems = [
       ...(lineNos.length === 0 || lineNos.some((n) => !known.has(n)) ? ['lineNos'] : []),
       ...(normaliseBatch(input.batch) === '' ? ['batch'] : []),

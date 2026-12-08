@@ -176,4 +176,20 @@ describe('handoff links (messaging.md M7)', () => {
       'https://pro.brand.example/projects/prj_1/snags',
     );
   });
+
+  it('open an order in Ops for staff, and an invitation in the app that lists it (FI-13)', () => {
+    expect(appLink(domains, { kind: 'staff_materials_order', orderId: 'mto_1' })).toBe(
+      'https://ops.brand.example/queues/materials-orders/mto_1',
+    );
+    expect(appLink(domains, { kind: 'staff_marketplace_order', orderId: 'mto_1' })).toBe(
+      'https://ops.brand.example/marketplace/orders/mto_1',
+    );
+    const invitation = (orgKind: 'household' | 'vendor' | 'seller' | 'trade_buyer' | 'platform') =>
+      appLink(domains, { kind: 'invitation', orgKind });
+    expect(invitation('vendor')).toBe('https://pro.brand.example/setup');
+    expect(invitation('seller')).toBe('https://seller.brand.example/account');
+    expect(invitation('trade_buyer')).toBe('https://brand.example/account/trade');
+    expect(invitation('household')).toBe('https://brand.example/account/projects');
+    expect(invitation('platform')).toBe('https://brand.example/account/projects');
+  });
 });

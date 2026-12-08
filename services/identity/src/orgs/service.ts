@@ -527,7 +527,7 @@ export function createOrgService({
           });
         }
         await membershipEvent(tx, { id, orgId, userId: null, role: input.role }, 'invited', actor);
-        return { id, orgName: org.displayName };
+        return { id, orgName: org.displayName, orgKind: org.kind };
       });
 
       const [inviter] = await db
@@ -538,6 +538,7 @@ export function createOrgService({
         kind: input.kind,
         to: normalised,
         orgName: result.orgName,
+        orgKind: result.orgKind,
         role: input.role,
         inviterName: inviter?.displayName ?? null,
         days,

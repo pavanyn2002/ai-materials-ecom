@@ -49,7 +49,7 @@ describe('routing', () => {
         recipients: ['list:presales'],
         variables: {
           dueAt: '2026-10-14T04:45:00.000Z',
-          link: 'https://ops.brand.example/crm/leads/led_1',
+          link: 'https://ops.brand.example/crm/led_1',
         },
       },
     ]);
@@ -1062,7 +1062,12 @@ describe('routing', () => {
     ).toEqual([
       ['materials.claim_resolved', 'usr_c', customer],
       ['materials.claim_resolved', 'org_s', seller],
-      ['materials.claim_refund_due', 'list:finance', customer],
+      // Finance open the order in Ops, not the customer's page (FI-13).
+      [
+        'materials.claim_refund_due',
+        'list:finance',
+        `${DOMAINS.ops}/queues/materials-orders/mto_1`,
+      ],
     ]);
     expect(
       seen('commerce.materials_order.claim_resolved.v1', {
@@ -1249,7 +1254,8 @@ describe('routing', () => {
     ).toEqual([
       ['marketplace.claim_resolved', 'usr_c', customer],
       ['marketplace.claim_resolved', 'org_s', seller],
-      ['marketplace.claim_refund_due', 'list:finance', customer],
+      // Finance open the seller's part in Ops, not the customer's page (FI-13).
+      ['marketplace.claim_refund_due', 'list:finance', `${DOMAINS.ops}/marketplace/orders/mto_1`],
     ]);
     expect(seen('commerce.seller_order.released.v1', { ...part, payoutIds: ['pay_1'] })).toEqual([
       ['marketplace.order_released', 'org_s', seller],

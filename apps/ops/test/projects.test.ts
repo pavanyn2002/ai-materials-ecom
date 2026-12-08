@@ -6,6 +6,8 @@ import {
   exceptionRow,
   invitationsLine,
   lateOrderRow,
+  milestoneInFlight,
+  MILESTONE_STATUS,
   milestoneStatus,
   requestPhotos,
   serviceName,
@@ -114,6 +116,11 @@ describe('projects board', () => {
     expect(milestoneStatus('issue')).toEqual({ label: 'Issue raised', tone: 'danger' });
     expect(milestoneStatus('new_state')).toEqual({ label: 'new_state', tone: 'neutral' });
     expect(serviceName('wall-painting')).toBe('Wall painting');
+  });
+
+  it('reads the project again only while a milestone’s money is moving by itself (FI-07)', () => {
+    const moving = Object.keys(MILESTONE_STATUS).filter((status) => milestoneInFlight({ status }));
+    expect(moving).toEqual(['approved', 'settling', 'refunding']);
   });
 });
 

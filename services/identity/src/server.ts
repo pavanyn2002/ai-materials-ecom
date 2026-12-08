@@ -1,7 +1,6 @@
 // `pnpm start`: runs the Identity service. Migrations are a separate step (`pnpm db:migrate`).
 import { startTelemetry, telemetryFromEnv } from '@platform/telemetry';
 import { SQSClient } from '@aws-sdk/client-sqs';
-import { domainsFor } from '@brand/config';
 import { createServiceDb } from '@platform/db-kit';
 import { systemClock } from '@platform/kernel';
 import { createLogger, emitMetric } from '@platform/kernel/logger';
@@ -9,7 +8,7 @@ import { runUntilAborted, sqsRoutes, startEventRelay } from '@platform/outbox';
 import { buildApp, SERVICE_NAME } from './app';
 import { createServiceTokenSigner } from './auth/service-tokens';
 import { commsMessenger } from './comms-messenger';
-import { loadConfig, staffSsoConfig, testHooks } from './config';
+import { appDomains, loadConfig, staffSsoConfig, testHooks } from './config';
 import { createCrypto } from './crypto';
 import { logMessenger } from './messenger';
 import { createRetention } from './retention';
@@ -30,7 +29,7 @@ const messenger =
     ? commsMessenger({
         commsUrl: config.COMMS_URL as string,
         signer,
-        invitationsUrl: `${domainsFor(config.APP_ENV).web}/invitations`,
+        domains: appDomains(config),
       })
     : logMessenger();
 

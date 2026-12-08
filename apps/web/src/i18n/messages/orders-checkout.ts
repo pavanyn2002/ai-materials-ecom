@@ -31,6 +31,8 @@ export const ordersCheckout = defineCatalogue('ordersCheckout', {
       'Pay it to place the order. If you leave it, it lapses by {when}, nothing is taken, and its items wait in your cart for a new checkout.',
     pay: 'Pay {amount}',
     cartUnavailable: 'Your cart is unavailable for a moment; refresh to try again.',
+    addressesUnavailable:
+      'Your saved addresses are unavailable for a moment; refresh to try again, or give the address below.',
     whereTitle: 'Where should it be delivered?',
     yourAddresses: 'Your addresses',
     newAddressBelow: 'A new address (below)',
@@ -120,6 +122,8 @@ export const ordersCheckout = defineCatalogue('ordersCheckout', {
     pay: '{amount} चुकाएँ',
     cartUnavailable:
       'आपका कार्ट कुछ देर के लिए उपलब्ध नहीं है; फिर से कोशिश करने के लिए रीफ़्रेश करें।',
+    addressesUnavailable:
+      'आपके सहेजे हुए पते कुछ देर के लिए उपलब्ध नहीं हैं; फिर से कोशिश करने के लिए रीफ़्रेश करें, या नीचे पता दें।',
     whereTitle: 'इसे कहाँ डिलीवर करें?',
     yourAddresses: 'आपके पते',
     newAddressBelow: 'नया पता (नीचे)',
@@ -207,6 +211,8 @@ export const ordersCheckout = defineCatalogue('ordersCheckout', {
       'ಆರ್ಡರ್ ಮಾಡಲು ಇದನ್ನು ಪಾವತಿಸಿ. ನೀವು ಇದನ್ನು ಬಿಟ್ಟರೆ, ಇದು {when} ರೊಳಗೆ ರದ್ದಾಗುತ್ತದೆ, ಏನನ್ನೂ ತೆಗೆದುಕೊಳ್ಳುವುದಿಲ್ಲ, ಮತ್ತು ಇದರ ವಸ್ತುಗಳು ಹೊಸ ಚೆಕ್‌ಔಟ್‌ಗಾಗಿ ನಿಮ್ಮ ಕಾರ್ಟ್‌ನಲ್ಲಿರುತ್ತವೆ.',
     pay: '{amount} ಪಾವತಿಸಿ',
     cartUnavailable: 'ನಿಮ್ಮ ಕಾರ್ಟ್ ಸ್ವಲ್ಪ ಹೊತ್ತು ಲಭ್ಯವಿಲ್ಲ; ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಲು ರಿಫ್ರೆಶ್ ಮಾಡಿ.',
+    addressesUnavailable:
+      'ನಿಮ್ಮ ಉಳಿಸಿದ ವಿಳಾಸಗಳು ಸ್ವಲ್ಪ ಹೊತ್ತು ಲಭ್ಯವಿಲ್ಲ; ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಲು ರಿಫ್ರೆಶ್ ಮಾಡಿ, ಅಥವಾ ಕೆಳಗೆ ವಿಳಾಸ ನೀಡಿ.',
     whereTitle: 'ಇದನ್ನು ಎಲ್ಲಿಗೆ ತಲುಪಿಸಬೇಕು?',
     yourAddresses: 'ನಿಮ್ಮ ವಿಳಾಸಗಳು',
     newAddressBelow: 'ಹೊಸ ವಿಳಾಸ (ಕೆಳಗೆ)',

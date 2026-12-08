@@ -8,7 +8,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
-  CODE,
   Facts,
   OpsHead,
   Page,
@@ -40,6 +39,8 @@ import {
 } from '../../../../../lib/offers';
 import { moment } from '../../../../../lib/orders';
 import { ORG_ID } from '../../../../../lib/price-list';
+import { NameOrId } from '../../../../../components/person';
+import { partyNames } from '../../../../../lib/party-names';
 import { can, coreApi, requireStaff } from '../../../../../lib/server';
 
 export const metadata: Metadata = { title: 'Seller offer' };
@@ -107,12 +108,22 @@ function Movements({ movements }: { movements: readonly Movement[] }) {
   );
 }
 
-function RankedRow({ o, rank, mine }: { o: Ranked; rank: string; mine: boolean }) {
+function RankedRow({
+  o,
+  rank,
+  mine,
+  parties,
+}: {
+  o: Ranked;
+  rank: string;
+  mine: boolean;
+  parties: ReadonlyMap<string, string>;
+}) {
   return (
     <tr>
       <td>{mine ? <Badge tone="info">{rank}, this offer</Badge> : rank}</td>
       <td>
-        <code className={CODE}>{o.sellerOrgId}</code>
+        <NameOrId id={o.sellerOrgId} name={parties.get(o.sellerOrgId)} />
       </td>
       <td data-align="end">{rupees(o.pricePaise)}</td>
       <td data-align="end">{o.deliveryDays}</td>
@@ -122,7 +133,16 @@ function RankedRow({ o, rank, mine }: { o: Ranked; rank: string; mine: boolean }
   );
 }
 
-function BuyBoxTable({ box, offerId }: { box: BuyBox; offerId: string }) {
+function BuyBoxTable({
+  box,
+  offerId,
+  parties,
+}: {
+  box: BuyBox;
+  offerId: string;
+  /** Businesses' legal names by org id, where the viewer may read them; else the ids show. */
+  parties: ReadonlyMap<string, string>;
+}) {
   const ranked = [...(box.winner ? [box.winner] : []), ...box.others];
   return (
     <>
@@ -160,6 +180,7 @@ function BuyBoxTable({ box, offerId }: { box: BuyBox; offerId: string }) {
                   o={o}
                   rank={i === 0 && box.winner ? 'Winner' : `${i + 1}`}
                   mine={o.offerId === offerId}
+                  parties={parties}
                 />
               ))}
             </tbody>
@@ -183,7 +204,7 @@ function BuyBoxTable({ box, offerId }: { box: BuyBox; offerId: string }) {
               {box.excluded.map((e) => (
                 <tr key={e.offerId}>
                   <td>
-                    <code className={CODE}>{e.sellerOrgId}</code>
+                    <NameOrId id={e.sellerOrgId} name={parties.get(e.sellerOrgId)} />
                     {e.offerId === offerId ? ' (this offer)' : ''}
                   </td>
                   <td data-align="end">{rupees(e.pricePaise)}</td>
@@ -212,9 +233,12 @@ export default async function OfferPage({
   const sellerOrgId = one(query.sellerOrgId)?.trim() ?? '';
   if (!OFFER_ID.test(offerId) || !ORG_ID.test(sellerOrgId)) notFound();
   const api = coreApi(staff.token);
-  const [listed, moved] = await Promise.all([
+  // Businesses by legal name where the viewer may read the network (FI-15); the read never
+  // rejects, and the ids show instead.
+  const [listed, moved, parties] = await Promise.all([
     api.GET('/admin/commerce/offers', { params: { query: { sellerOrgId } } }),
     api.GET('/admin/commerce/offers/{offerId}/movements', { params: { path: { offerId } } }),
+    partyNames(staff),
   ]);
   if (moved.error?.error.code === 'NOT_FOUND') notFound();
   const offer = listed.data?.offers.find((o) => o.id === offerId);
@@ -335,7 +359,7 @@ export default async function OfferPage({
                 </div>
               </form>
               {box?.data ? (
-                <BuyBoxTable box={box.data} offerId={offerId} />
+                <BuyBoxTable box={box.data} offerId={offerId} parties={parties} />
               ) : (
                 <ErrorState
                   title="The buy box did not load"

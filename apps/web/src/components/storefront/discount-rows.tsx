@@ -6,6 +6,7 @@ import { shopCart } from '../../i18n/messages/shop-cart';
 import { serverT } from '../../i18n/server';
 import { rupees } from '../../lib/account/format';
 import { promotionLabel } from '../../lib/storefront/promotions';
+import { figures } from '../account/ds';
 
 interface ShownPromotion {
   name: string;
@@ -31,13 +32,13 @@ export function DiscountRows({ promotions, discountPaise }: DiscountRowsProps) {
       {promotions.map((p) => (
         <div key={`${p.name}|${p.code ?? ''}`} data-slot="discount">
           <dt>{promotionLabel(p)}</dt>
-          <dd>{rupees(-BigInt(p.amountPaise))}</dd>
+          <dd>{figures(rupees(-BigInt(p.amountPaise)))}</dd>
         </div>
       ))}
       {promotions.length === 1 ? null : (
         <div data-slot="discount">
           <dt>{promotions.length > 1 ? t('discountInAll') : t('discount')}</dt>
-          <dd>{rupees(-discount)}</dd>
+          <dd>{figures(rupees(-discount))}</dd>
         </div>
       )}
     </>

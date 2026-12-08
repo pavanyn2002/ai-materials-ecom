@@ -13,7 +13,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { moveGuestCart } from '../actions/cart';
-import { AccountHead, AccountPage, Breakdown, Notice, Surface } from '../../components/account/ds';
+import {
+  AccountHead,
+  AccountPage,
+  Breakdown,
+  Notice,
+  Surface,
+  figures,
+} from '../../components/account/ds';
 import { MyCoupons } from '../../components/account/my-coupons';
 import { cta, TEXT_LINK } from '../../components/ds/styles';
 import { BuyerChoice } from '../../components/storefront/buyer-choice';
@@ -33,6 +40,7 @@ import {
 } from '../../components/storefront/shop-ds';
 import { SHOP_CRUMB, ShopFrame } from '../../components/storefront/shop-frame';
 import type { Locale, TranslatorOf } from '../../i18n/catalogue';
+import { ordersCheckout } from '../../i18n/messages/orders-checkout';
 import { shopCart } from '../../i18n/messages/shop-cart';
 import { localeHref } from '../../i18n/routing';
 import { getLocale, getT } from '../../i18n/server';
@@ -70,12 +78,12 @@ import { placeText, skippedSlugs } from '../../lib/storefront/shared-carts';
 import {
   alternativesOf,
   guestCart,
-  myCart,
   myCartBuyer,
   myCartEmiOptions,
   myCoupons,
   offersFor,
   products,
+  readMyCart,
   sessionCookie,
   storefrontSettings,
   visitorPlace,
@@ -304,12 +312,12 @@ function CartSummary({
         {saving ? (
           <div data-slot="discount">
             <dt>{t('tradeDiscount')}</dt>
-            <dd>{rupees(saving)}</dd>
+            <dd>{figures(rupees(saving))}</dd>
           </div>
         ) : null}
         <div>
           <dt>{t('goodsWithGst')}</dt>
-          <dd>{total === null ? t('shownOncePriced') : rupees(total)}</dd>
+          <dd>{total === null ? t('shownOncePriced') : figures(rupees(total))}</dd>
         </div>
         {mine?.sellerPromotions?.map((p) => (
           // A seller's own offer (seller-promotions.md S4): already in the prices above.
@@ -317,7 +325,7 @@ function CartSummary({
             <dt>
               {p.code ? t('sellerCoupon', { code: p.code }) : t('sellerOffer', { name: p.name })}
             </dt>
-            <dd>{t('inThePrice', { amount: rupees(-BigInt(p.amountPaise)) })}</dd>
+            <dd>{figures(t('inThePrice', { amount: rupees(-BigInt(p.amountPaise)) }))}</dd>
           </div>
         ))}
         {mine ? (
@@ -328,12 +336,12 @@ function CartSummary({
           <>
             <div>
               <dt>{t('installationWithGst')}</dt>
-              <dd>{rupees(mine.installationWorkPaise ?? mine.installationPaise)}</dd>
+              <dd>{figures(rupees(mine.installationWorkPaise ?? mine.installationPaise))}</dd>
             </div>
             {mine.installationFeePaise && mine.installationFeePaise !== '0' ? (
               <div>
                 <dt>{t('installationFee', { brand: brand.names.product })}</dt>
-                <dd>{rupees(mine.installationFeePaise)}</dd>
+                <dd>{figures(rupees(mine.installationFeePaise))}</dd>
               </div>
             ) : null}
           </>
@@ -341,12 +349,12 @@ function CartSummary({
         {mine?.payPaise != null ? (
           <div data-slot="cart-summary-pay" data-total="">
             <dt>{t('youPay')}</dt>
-            <dd>{rupees(mine.payPaise)}</dd>
+            <dd>{figures(rupees(mine.payPaise))}</dd>
           </div>
         ) : discounted !== null ? (
           <div data-slot="cart-summary-pay" data-total="">
             <dt>{t('afterDiscount')}</dt>
-            <dd>{rupees(discounted)}</dd>
+            <dd>{figures(rupees(discounted))}</dd>
           </div>
         ) : null}
       </Breakdown>
@@ -394,15 +402,31 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
     storefrontSettings(),
     runtimeBrand(),
   ]);
-  const [mine, buyer, coupons, emi] = token
+  const [read, buyer, coupons, emi] = token
     ? await Promise.all([
-        myCart(token),
+        readMyCart(token),
         myCartBuyer(token),
         myCoupons(token),
         // EMI, no-cost EMI, pay-later and bank offers for the cart (financing.md §5).
         myCartEmiOptions(token),
       ])
     : [null, null, [], null];
+  // Signed in, but the cart could not be read: said so. The visitor's own cart (usually empty
+  // since it was merged at sign-in) would read as "your cart is empty".
+  if (read?.state === 'unavailable') {
+    const tCheckout = await getT(ordersCheckout);
+    return (
+      <ShopFrame siteUrl={siteUrl()} crumbs={[SHOP_CRUMB, { name: t('crumb'), path: '/cart' }]}>
+        <AccountPage>
+          <AccountHead eyebrow={t('eyebrow')} title={t('title')} />
+          <Notice tone="danger" data-slot="cart-unavailable">
+            {tCheckout('cartUnavailable')}
+          </Notice>
+        </AccountPage>
+      </ShopFrame>
+    );
+  }
+  const mine = read?.state === 'ok' ? read.cart : null;
   const notice =
     cartNotice(param(query, 'cart'), locale) ??
     sampleNotice(param(query, 'cart'), locale, mine?.samples.max ?? settings.samplesPerOrder) ??

@@ -5,8 +5,10 @@
 import type { ReactNode } from 'react';
 import { rupees } from '../lib/money';
 import { claimLabel, moment, type ClaimStatus, type Step } from '../lib/orders';
-import { CODE, Facts as FactList, TEXT_LINK, cn } from './ds';
+import type { Names } from '../lib/people';
+import { Facts as FactList, TEXT_LINK, cn } from './ds';
 import { Badge, Card } from './kit';
+import { NameOrId } from './person';
 
 export const fileLink = (id: string, label: string) => (
   <a href={`/files/${id}`} target="_blank" rel="noopener noreferrer" className={TEXT_LINK}>
@@ -51,7 +53,14 @@ export interface ClaimOrder {
 export const describeLine = (order: Pick<ClaimOrder, 'lines'>, lineNo: number) =>
   order.lines.find((l) => l.lineNo === lineNo)?.description ?? `Line ${lineNo}`;
 
-export function ClaimFacts({ order }: { order: ClaimOrder }) {
+export function ClaimFacts({
+  order,
+  names,
+}: {
+  order: ClaimOrder;
+  /** Staff by user id, where the viewer may read names; else the ids show. */
+  names?: Names;
+}) {
   const claim = order.claim;
   if (!claim) return null;
   return (
@@ -100,17 +109,17 @@ export function ClaimFacts({ order }: { order: ClaimOrder }) {
         [
           'Rejection asked by',
           claim.status === 'rejected' && order.claimRejectRequest ? (
-            <code key="a" className={CODE}>
-              {order.claimRejectRequest.requestedBy}
-            </code>
+            <NameOrId
+              key="a"
+              id={order.claimRejectRequest.requestedBy}
+              name={names?.get(order.claimRejectRequest.requestedBy)}
+            />
           ) : null,
         ],
         [
           'Decided by',
           order.claimDecidedBy ? (
-            <code key="d" className={CODE}>
-              {order.claimDecidedBy}
-            </code>
+            <NameOrId key="d" id={order.claimDecidedBy} name={names?.get(order.claimDecidedBy)} />
           ) : null,
         ],
       ]}

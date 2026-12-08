@@ -8,6 +8,7 @@ import { HOLD_STATUS, isRef, statusOf } from '../../../../lib/finance';
 import { rupees } from '../../../../lib/money';
 import { moment } from '../../../../lib/orders';
 import { can, payments, requireStaff } from '../../../../lib/server';
+import { peopleNames } from '../../../../lib/staff-names';
 import { HoldsQueue, type HoldRow } from './queue';
 
 export const metadata: Metadata = { title: 'Holds' };
@@ -41,6 +42,12 @@ export default async function HoldsPage({ searchParams }: { searchParams: Search
   if (!all.data) throw new Error(`holds: HTTP ${all.response.status}`);
   if (!disputed.data) throw new Error(`disputed holds: HTTP ${disputed.response.status}`);
   const byId = new Map([...disputed.data.holds, ...all.data.holds].map((h) => [h.id, h]));
+  // Customers by name where the viewer may read names (FI-07); it never rejects, and it looks up
+  // only so many people a page, so the rest show their ids.
+  const names = await peopleNames(
+    staff,
+    [...byId.values()].map((h) => h.customerRef),
+  );
   const rows: HoldRow[] = [...byId.values()]
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .map((hold) => {
@@ -53,6 +60,7 @@ export default async function HoldsPage({ searchParams }: { searchParams: Search
         disputed: hold.disputed,
         disputeRef: hold.disputeRef,
         customerRef: hold.customerRef,
+        customerName: names.get(hold.customerRef) ?? null,
         purpose: PURPOSE[hold.purpose] ?? hold.purpose,
         purposeRef: hold.purposeRef,
         amount: rupees(hold.amount.amountPaise),

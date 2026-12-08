@@ -161,11 +161,12 @@ export default async function ShopOrderPage({
   const updates = new Map(
     await Promise.all(
       checkout.orders.map(async (order) => {
-        const res = await coreApi(customer.token).GET(
-          '/v1/checkouts/{id}/orders/{orderId}/fulfilment',
-          { params: { path: { id, orderId: order.id } } },
-        );
-        return [order.id, res.data ?? null] as const;
+        const res = await coreApi(customer.token)
+          .GET('/v1/checkouts/{id}/orders/{orderId}/fulfilment', {
+            params: { path: { id, orderId: order.id } },
+          })
+          .catch(() => null);
+        return [order.id, res?.data ?? null] as const;
       }),
     ),
   );
@@ -176,11 +177,12 @@ export default async function ShopOrderPage({
       ? []
       : await Promise.all(
           checkout.orders.map(async (order) => {
-            const res = await coreApi(customer.token).GET(
-              '/v1/checkouts/{id}/orders/{orderId}/receiving',
-              { params: { path: { id, orderId: order.id } } },
-            );
-            return [order.id, res.data ?? null] as const;
+            const res = await coreApi(customer.token)
+              .GET('/v1/checkouts/{id}/orders/{orderId}/receiving', {
+                params: { path: { id, orderId: order.id } },
+              })
+              .catch(() => null);
+            return [order.id, res?.data ?? null] as const;
           }),
         ),
   );
@@ -208,11 +210,12 @@ export default async function ShopOrderPage({
           ['delivered', 'returning', 'refunded', 'released'].includes(order.status),
         )
         .map(async (order) => {
-          const res = await coreApi(customer.token).GET(
-            '/v1/checkouts/{id}/orders/{orderId}/returns',
-            { params: { path: { id, orderId: order.id } } },
-          );
-          return [order.id, res.data ?? null] as const;
+          const res = await coreApi(customer.token)
+            .GET('/v1/checkouts/{id}/orders/{orderId}/returns', {
+              params: { path: { id, orderId: order.id } },
+            })
+            .catch(() => null);
+          return [order.id, res?.data ?? null] as const;
         }),
     ),
   );
@@ -223,17 +226,18 @@ export default async function ShopOrderPage({
       checkout.orders.map(async (order) => {
         const path = { params: { path: { id, orderId: order.id } } };
         const [list, booked] = await Promise.all([
-          coreApi(customer.token).GET('/v1/checkouts/{id}/orders/{orderId}/handovers', path),
+          coreApi(customer.token)
+            .GET('/v1/checkouts/{id}/orders/{orderId}/handovers', path)
+            .catch(() => null),
           order.deliveryMode === 'pickup'
-            ? coreApi(customer.token).GET(
-                '/v1/checkouts/{id}/orders/{orderId}/pickup-booking',
-                path,
-              )
+            ? coreApi(customer.token)
+                .GET('/v1/checkouts/{id}/orders/{orderId}/pickup-booking', path)
+                .catch(() => null)
             : Promise.resolve(null),
         ]);
         return [
           order.id,
-          { handovers: list.data?.handovers ?? [], booking: booked?.data?.booking ?? null },
+          { handovers: list?.data?.handovers ?? [], booking: booked?.data?.booking ?? null },
         ] as const;
       }),
     ),
@@ -245,11 +249,12 @@ export default async function ShopOrderPage({
       checkout.orders
         .filter((order) => order.deliveryMode === 'seller' && order.status === 'dispatched')
         .map(async (order) => {
-          const { data } = await coreApi(customer.token).GET(
-            '/v1/checkouts/{id}/orders/{orderId}/delivery-codes',
-            { params: { path: { id, orderId: order.id } } },
-          );
-          return [order.id, data ?? null] as const;
+          const res = await coreApi(customer.token)
+            .GET('/v1/checkouts/{id}/orders/{orderId}/delivery-codes', {
+              params: { path: { id, orderId: order.id } },
+            })
+            .catch(() => null);
+          return [order.id, res?.data ?? null] as const;
         }),
     ),
   );
@@ -258,11 +263,12 @@ export default async function ShopOrderPage({
   const paid = new Map(
     await Promise.all(
       checkout.orders.map(async (order) => {
-        const res = await coreApi(customer.token).GET(
-          '/v1/checkouts/{id}/orders/{orderId}/payment',
-          { params: { path: { id, orderId: order.id } } },
-        );
-        return [order.id, res.data ?? null] as const;
+        const res = await coreApi(customer.token)
+          .GET('/v1/checkouts/{id}/orders/{orderId}/payment', {
+            params: { path: { id, orderId: order.id } },
+          })
+          .catch(() => null);
+        return [order.id, res?.data ?? null] as const;
       }),
     ),
   );

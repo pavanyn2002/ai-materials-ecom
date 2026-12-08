@@ -4,12 +4,14 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { CODE, OpsHead, Page, RECORD_COLUMN, RECORD_LAYOUT } from '../../../../../components/ds';
+import { NameOrId } from '../../../../../components/person';
 import { Flash, one, type SearchParams } from '../../../../../components/flash';
 import { Badge, Card } from '../../../../../components/kit';
 import { Facts } from '../../../../../components/order-parts';
 import { calendarDay, moment } from '../../../../../lib/orders';
 import { canCancelRfq, RFQ_ID, RFQ_STATUS } from '../../../../../lib/rfqs';
 import { can, coreApi, requireStaff } from '../../../../../lib/server';
+import { peopleNames } from '../../../../../lib/staff-names';
 import { BidsCards, CancelCard, LinesCard } from './sections';
 
 export const metadata: Metadata = { title: 'RFQ' };
@@ -30,6 +32,9 @@ export default async function RfqPage({
   if (res.response.status === 404) notFound();
   if (!res.data) throw new Error(`rfq: HTTP ${res.response.status}`);
   const rfq = res.data;
+  // The customer by name where the viewer may read names (FI-15); it never rejects, and the id
+  // shows instead.
+  const names = await peopleNames(staff, [rfq.customerId]);
   const status = RFQ_STATUS[rfq.status];
   return (
     <Page>
@@ -61,9 +66,7 @@ export default async function RfqPage({
               rows={[
                 [
                   'Customer',
-                  <code key="c" className={CODE}>
-                    {rfq.customerId}
-                  </code>,
+                  <NameOrId key="c" id={rfq.customerId} name={names.get(rfq.customerId)} />,
                 ],
                 ['Site', `${rfq.city} ${rfq.pincode}`],
                 ['Posted', moment(rfq.createdAt)],

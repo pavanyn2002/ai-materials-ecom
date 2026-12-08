@@ -2,6 +2,7 @@
 // on a materials order. Media checks the staff member may read it (media:read).
 import { NextResponse, type NextRequest } from 'next/server';
 import { coreApi, staffOrNull } from '../../../lib/server';
+import { ownUrl } from '../../../lib/own-url';
 
 const MEDIA_ID = /^med_[0-9A-HJKMNP-TV-Z]{26}$/;
 
@@ -12,7 +13,7 @@ export async function GET(
   const { mediaId } = await params;
   if (!MEDIA_ID.test(mediaId)) return new NextResponse(null, { status: 404 });
   const staff = await staffOrNull();
-  if (!staff) return NextResponse.redirect(new URL('/login', request.url));
+  if (!staff) return NextResponse.redirect(ownUrl('/login'));
   const { data } = await coreApi(staff.token).GET('/v1/media/{mediaId}', {
     params: { path: { mediaId } },
   });

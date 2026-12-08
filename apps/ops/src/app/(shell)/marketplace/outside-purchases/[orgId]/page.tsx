@@ -4,18 +4,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import {
-  CODE,
-  EmptyState,
-  HINT,
-  ListCard,
-  OpsHead,
-  Page,
-  ROW_LINK,
-} from '../../../../../components/ds';
+import { EmptyState, HINT, ListCard, OpsHead, Page, ROW_LINK } from '../../../../../components/ds';
 import { ErrorState } from '../../../../../components/kit';
+import { NameOrId } from '../../../../../components/person';
 import { rupees } from '../../../../../lib/money';
 import { OUTSIDE_STATUS, ORG_ID } from '../../../../../lib/outside-purchases';
+import { partyNames } from '../../../../../lib/party-names';
 import { can, coreApi, requireStaff } from '../../../../../lib/server';
 
 export const metadata: Metadata = { title: 'Outside purchases' };
@@ -29,9 +23,16 @@ export default async function OutsidePurchasesPage({
   if (!ORG_ID.test(orgId)) notFound();
   const staff = await requireStaff();
   if (!can(staff, 'commerce:read')) notFound();
-  const res = await coreApi(staff.token)
-    .GET('/admin/orgs/{orgId}/outside-purchase-orders', { params: { path: { orgId }, query: {} } })
-    .catch(() => null);
+  // Businesses by legal name where the viewer may read the network (FI-15); the read never
+  // rejects, and the ids show instead.
+  const [res, parties] = await Promise.all([
+    coreApi(staff.token)
+      .GET('/admin/orgs/{orgId}/outside-purchase-orders', {
+        params: { path: { orgId }, query: {} },
+      })
+      .catch(() => null),
+    partyNames(staff),
+  ]);
   const orders = res?.data?.orders;
   return (
     <Page>
@@ -40,7 +41,7 @@ export default async function OutsidePurchasesPage({
         lede="What this business recorded of its purchases from suppliers outside the platform: orders, receipts, invoices and payments. Read only."
       />
       <p className={HINT}>
-        <code className={CODE}>{orgId}</code> ·{' '}
+        <NameOrId id={orgId} name={parties.get(orgId)} /> ·{' '}
         <Link href={`/queues/network/${orgId}`} className={ROW_LINK}>
           Its network record
         </Link>

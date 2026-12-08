@@ -17,6 +17,7 @@ import {
 } from '../src/lib/storefront/cart';
 import {
   canCheckOut,
+  cartReadOf,
   canPay,
   cartGroups,
   deliveryText,
@@ -343,4 +344,23 @@ describe('the cart as shown', () => {
     expect(guestLinePrice({ offerId: null, quantity: 1 }, { ...box, winner: null })).toBeNull();
     expect(guestLinePrice({ offerId: null, quantity: 1 }, null)).toBeNull();
   });
+});
+
+describe('reading the customer’s cart', () => {
+  const cart = { lines: [] } as unknown as CartView;
+
+  it('is the cart when core-api answers with one, even an empty one', () => {
+    expect(cartReadOf(cart, 200)).toEqual({ state: 'ok', cart });
+  });
+
+  it.each([401, 403])('shows the visitor’s own cart when the session is refused (%i)', (status) => {
+    expect(cartReadOf(undefined, status)).toEqual({ state: 'signed_out' });
+  });
+
+  it.each([500, 502, 503, 429, null])(
+    'is unavailable, never an empty cart, when core-api fails (%s)',
+    (status) => {
+      expect(cartReadOf(undefined, status)).toEqual({ state: 'unavailable' });
+    },
+  );
 });

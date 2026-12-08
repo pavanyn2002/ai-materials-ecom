@@ -41,6 +41,7 @@ import { createEarnService } from './holds/earn';
 import { createSubMerchantService, type PaymentsKeys } from './releases/submerchants';
 import { createLimits } from './limits';
 import { createSettingsReader, type SettingsSource } from './settings';
+import { createMockConfirmer } from './mock-confirms';
 import { createWebhookService } from './webhooks';
 import { createBillingService } from './billing/subscriptions';
 import type { WagePayoutProvider } from './wage-payouts/provider';
@@ -105,6 +106,8 @@ export interface PaymentsDeps {
   intentTtlMs?: number;
   /** Local rehearsals only (config's RECONCILE_TODAY): today may be imported and reconciled. */
   reconcileToday?: boolean | undefined;
+  /** A demo on the mock aggregator (config's MOCK_AUTO_CONFIRM): it confirms what it is asked. */
+  mockAutoConfirm?: boolean | undefined;
   /** How long a bank-transfer intent stays open (bank-transfers.md Q1); 72 hours by default. */
   bankTransferWindowMs?: number;
   /** Renders invoice PDFs through core-api; without it invoices are issued without PDFs. */
@@ -203,6 +206,7 @@ export function createServices(deps: PaymentsDeps) {
     provider,
     providers: aggregators,
     keys: deps.keys,
+    mockAutoConfirm: deps.mockAutoConfirm,
     logger: deps.logger,
   });
   const links = createLinkService({
@@ -224,7 +228,7 @@ export function createServices(deps: PaymentsDeps) {
     keys: deps.keys,
     provider: deps.wagePayouts,
   });
-  return {
+  const built = {
     wagePayouts,
     /** The aggregator's providers (§8): the one taking new work, each record's own, all in force. */
     aggregators,
@@ -356,6 +360,17 @@ export function createServices(deps: PaymentsDeps) {
       // The bank's webhooks: the environment's bank and its instances (§8).
       escrow: { provider: deps.escrowBank, banks, service: escrow },
       logger: deps.logger,
+    }),
+  };
+  return {
+    ...built,
+    /** A demo's mock aggregator announcing what it was instructed to do (MOCK_AUTO_CONFIRM). */
+    mockConfirms: createMockConfirmer({
+      db,
+      clock,
+      provider,
+      webhooks: built.webhooks,
+      enabled: deps.mockAutoConfirm === true,
     }),
   };
 }

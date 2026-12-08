@@ -102,6 +102,8 @@ export interface TicketRow {
   team: Team;
   level: number;
   customerId: string | null;
+  /** The customer's name where the viewer may read names (FI-15); the id shows without one. */
+  customerName?: string | undefined;
   assigneeId: string | null;
   mine: boolean;
   breached: boolean;

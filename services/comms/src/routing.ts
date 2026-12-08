@@ -807,7 +807,11 @@ export function routesFor(event: KnownEvent, domains: AppDomains): Route[] {
                 templateKey: 'materials.claim_refund_due',
                 recipients: ['list:finance'],
                 variables: {
-                  link: appLink(domains, { kind: 'materials_order', orderId: event.data.orderId }),
+                  // Finance work the refund in Ops; the customer's page is not theirs to open.
+                  link: appLink(domains, {
+                    kind: 'staff_materials_order',
+                    orderId: event.data.orderId,
+                  }),
                 },
               },
             ]
@@ -1015,7 +1019,11 @@ export function routesFor(event: KnownEvent, domains: AppDomains): Route[] {
                 templateKey: 'marketplace.claim_refund_due',
                 recipients: ['list:finance'],
                 variables: {
-                  link: appLink(domains, { kind: 'checkout', checkoutId: event.data.checkoutId }),
+                  // Finance work the refund on the seller's part of the order, in Ops.
+                  link: appLink(domains, {
+                    kind: 'staff_marketplace_order',
+                    orderId: event.data.orderId,
+                  }),
                 },
               },
             ]

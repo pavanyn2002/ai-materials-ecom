@@ -5,19 +5,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import {
-  CODE,
-  HINT,
-  ListCard,
-  OpsHead,
-  Page,
-  ROW_LINK,
-  cn,
-  opsCta,
-} from '../../../../../components/ds';
+import { HINT, ListCard, OpsHead, Page, ROW_LINK, cn, opsCta } from '../../../../../components/ds';
 import { ErrorState } from '../../../../../components/kit';
+import { NameOrId } from '../../../../../components/person';
 import { pageFor } from '../../../../../lib/invoice-discounting';
 import { rupees } from '../../../../../lib/money';
+import { partyNames } from '../../../../../lib/party-names';
 import { can, coreApi, requireStaff } from '../../../../../lib/server';
 import {
   breakText,
@@ -35,7 +28,9 @@ export default async function SupplierPage({ params }: { params: Promise<{ orgId
   const staff = await requireStaff();
   if (!can(staff, 'commerce:read')) notFound();
   const api = coreApi(staff.token);
-  const [statement, performance] = await Promise.all([
+  // Businesses by legal name where the viewer may read the network (FI-15); the read never
+  // rejects, and the ids show instead.
+  const [statement, performance, parties] = await Promise.all([
     api
       .GET('/admin/suppliers/{orgId}/account/statement', {
         params: { path: { orgId }, query: {} },
@@ -44,6 +39,7 @@ export default async function SupplierPage({ params }: { params: Promise<{ orgId
     api
       .GET('/admin/suppliers/{orgId}/performance', { params: { path: { orgId }, query: {} } })
       .catch(() => null),
+    partyNames(staff),
   ]);
   const s = statement?.data;
   const p = performance?.data;
@@ -54,7 +50,7 @@ export default async function SupplierPage({ params }: { params: Promise<{ orgId
         lede="What is kept for this supplier’s marketplace orders this month, read from Payments’ own records, and its figures worked out from its orders’ records. Nothing here moves money."
       />
       <p className={HINT}>
-        <code className={CODE}>{orgId}</code> ·{' '}
+        <NameOrId id={orgId} name={parties.get(orgId)} /> ·{' '}
         <Link href={`/queues/network/${orgId}`} className={ROW_LINK}>
           Its network record
         </Link>{' '}

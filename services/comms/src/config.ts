@@ -1,4 +1,5 @@
 // Communications environment, parsed once at startup (plan §5.7).
+import { domainsWith, type BrandDomains } from '@brand/config';
 import { DEFAULT_EDITION, PLATFORM_EDITIONS } from '@platform/kernel';
 import { z } from 'zod';
 import { SNS_TOPIC_ARN } from './sns';
@@ -112,6 +113,14 @@ const Config = z
     MESSAGING_WEBHOOK_SECRET: z.string().min(24).optional(),
     /** Picks the app domains for deep links (messaging.md M7); staging runs NODE_ENV=production. */
     APP_ENV: z.enum(['development', 'staging', 'production']).default('development'),
+    /**
+     * This deployment's own app addresses (FI-13): where the links in its messages open. Each one
+     * unset means the brand's domain for APP_ENV, which suits only an install on those domains.
+     */
+    WEB_URL: z.url().optional(),
+    PRO_URL: z.url().optional(),
+    SELLER_URL: z.url().optional(),
+    OPS_URL: z.url().optional(),
     /** This service's queue of subscribed events (Templates, Payments); unset means none. */
     EVENTS_QUEUE_URL: z.url().optional(),
     /** Event fan-out for local and dev (see @platform/outbox sqsRoutes); unset means no relay. */
@@ -190,3 +199,15 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
   }
   return result.data;
 }
+
+/**
+ * The addresses links are built on: each app's configured address, else the brand's domain for
+ * the environment (FI-13).
+ */
+export const appDomains = (config: Config): BrandDomains =>
+  domainsWith(config.APP_ENV, {
+    web: config.WEB_URL,
+    pro: config.PRO_URL,
+    seller: config.SELLER_URL,
+    ops: config.OPS_URL,
+  });

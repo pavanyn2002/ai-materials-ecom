@@ -2,8 +2,9 @@
 // number in full only for staff who work leads (L2), the brief likewise. Server components, in
 // The admin's look (TF-UI-30): key-and-value lists (`Facts`) and a timeline of entries.
 import type { ReactNode } from 'react';
-import { CODE, Facts as FactList, Muted, TEXT_LINK } from '../../../../components/ds';
+import { Facts as FactList, Muted, TEXT_LINK } from '../../../../components/ds';
 import { Card } from '../../../../components/kit';
+import { NameOrId } from '../../../../components/person';
 import {
   activityLabel,
   activitySummary,
@@ -152,7 +153,7 @@ export function Facts({
           {
             key: 'account',
             label: 'Customer account',
-            value: <code className={CODE}>{lead.userId}</code>,
+            value: <NameOrId id={lead.userId} name={agents.get(lead.userId)} />,
           },
         ]
       : []),

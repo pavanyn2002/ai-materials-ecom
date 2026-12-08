@@ -3,6 +3,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { AutoRefresh } from '../../../../../components/auto-refresh';
 import {
   cn,
   CODE,
@@ -21,10 +22,12 @@ import {
   hasTradeTier,
   KIND_LABEL,
   PARTY_STATUS,
+  payoutAccountInFlight,
   scopedChecks,
 } from '../../../../../lib/network';
 import { periodOf } from '../../../../../lib/scorecard';
 import { can, coreApi, edition, requireStaff, type Staff } from '../../../../../lib/server';
+import { peopleNames } from '../../../../../lib/staff-names';
 import {
   ApplicationFacts,
   ChecksCard,
@@ -98,6 +101,13 @@ export default async function PartyPage({
   const decisions = allowedDecisions(party.status);
   const scorecard =
     party.kind === 'vendor' ? await scorecardOf(staff, orgId, periodOf(one(query.period))) : null;
+  // Checked team members, and whoever wrote a warning or left a record out, by name where the
+  // viewer may read names (FI-15); it never rejects, and the ids show instead.
+  const names = await peopleNames(staff, [
+    ...checks.map((c) => c.memberUserId),
+    ...warnings.map((w) => w.createdBy),
+    ...(scorecard?.exclusions ?? []).map((x) => x.createdBy),
+  ]);
   return (
     <Page>
       <OpsHead
@@ -141,6 +151,8 @@ export default async function PartyPage({
         }
       />
       <Flash notice={one(query.notice)} error={one(query.error)} />
+      {/* The aggregator activates a created payout account by itself: read again until it does. */}
+      {payoutAccountInFlight(party) && <AutoRefresh />}
       <div className={RECORD_LAYOUT}>
         <div className={RECORD_COLUMN}>
           <Card title="Application">
@@ -160,7 +172,7 @@ export default async function PartyPage({
             />
           )}
           {(party.kind === 'vendor' || checks.length > 0) && (
-            <ChecksCard orgId={party.orgId} checks={checks} canManage={canManage} />
+            <ChecksCard orgId={party.orgId} checks={checks} canManage={canManage} names={names} />
           )}
           {(party.kind === 'vendor' || res.data.licences.length > 0) && (
             <LicencesCard
@@ -170,7 +182,7 @@ export default async function PartyPage({
               canManage={canManage}
             />
           )}
-          <WarningsCard warnings={warnings} />
+          <WarningsCard warnings={warnings} names={names} />
           {party.kind === 'vendor' &&
             (scorecard ? (
               <ScorecardCard
@@ -179,6 +191,7 @@ export default async function PartyPage({
                 exclusions={scorecard.exclusions}
                 history={scorecard.history}
                 canManage={canManage}
+                names={names}
               />
             ) : (
               <Card title="Operational scorecard">

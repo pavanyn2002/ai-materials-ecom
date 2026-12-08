@@ -6,7 +6,9 @@ import { stateName } from '@platform/contracts/gst-states';
 import type { ReactNode } from 'react';
 import { CODE, Facts, Muted, ROW_LINK } from '../../../../../components/ds';
 import { Badge, Card } from '../../../../../components/kit';
+import { NameOrId } from '../../../../../components/person';
 import { moment } from '../../../../../lib/orders';
+import type { Names } from '../../../../../lib/people';
 import {
   awaitingReview,
   BUSINESS_TYPE_LABEL,
@@ -154,7 +156,7 @@ export function EligibilityCard({
   );
 }
 
-function CheckFacts({ check }: { check: ScopedCheck }) {
+function CheckFacts({ check, names }: { check: ScopedCheck; names: Names | undefined }) {
   const status = CHECK_STATUS[check.status];
   const member = check.scope === 'member';
   return (
@@ -165,7 +167,10 @@ function CheckFacts({ check }: { check: ScopedCheck }) {
           label: 'About',
           value: member ? (
             <>
-              Team member <code className={CODE}>{check.memberUserId}</code>
+              Team member{' '}
+              {check.memberUserId ? (
+                <NameOrId id={check.memberUserId} name={names?.get(check.memberUserId)} />
+              ) : null}
             </>
           ) : (
             'The business'
@@ -230,10 +235,13 @@ export function ChecksCard({
   orgId,
   checks,
   canManage,
+  names,
 }: {
   orgId: string;
   checks: ScopedCheck[];
   canManage: boolean;
+  /** People by user id, where the viewer may read names; else the ids show. */
+  names?: Names;
 }) {
   return (
     <Card
@@ -252,7 +260,7 @@ export function ChecksCard({
         <div className={RECORDS}>
           {checks.map((check) => (
             <div key={check.id} className={RECORD}>
-              <CheckFacts check={check} />
+              <CheckFacts check={check} names={names} />
               {canManage && awaitingReview(check) && (
                 <CheckReviewForm orgId={orgId} check={check} />
               )}
@@ -264,7 +272,14 @@ export function ChecksCard({
   );
 }
 
-export function WarningsCard({ warnings }: { warnings: OpsWarning[] }) {
+export function WarningsCard({
+  warnings,
+  names,
+}: {
+  warnings: OpsWarning[];
+  /** Staff by user id, where the viewer may read names; else the ids show. */
+  names?: Names;
+}) {
   return (
     <Card
       id="warnings"
@@ -280,7 +295,7 @@ export function WarningsCard({ warnings }: { warnings: OpsWarning[] }) {
             <li key={w.id} className="flex flex-col gap-1">
               <p>
                 <strong>{WARNING_REASON[w.reason]}</strong> · {moment(w.createdAt)} ·{' '}
-                <code className={CODE}>{w.createdBy}</code>
+                <NameOrId id={w.createdBy} name={names?.get(w.createdBy)} />
               </p>
               <p className="break-words whitespace-pre-wrap">{w.note}</p>
             </li>

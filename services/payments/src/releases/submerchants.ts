@@ -102,6 +102,12 @@ export function createSubMerchantService(deps: {
   /** The aggregator's instances (adaptability.md §8); unset: the environment's alone. */
   providers?: KindProviders<PaymentProvider> | undefined;
   keys: PaymentsKeys;
+  /**
+   * A demo or a local stack on the mock aggregator (config's MOCK_AUTO_CONFIRM): the mock has
+   * no KYC desk and sends no `submerchant.updated`, so an account would wait for ever. With this an
+   * account at the mock is activated as soon as it is opened, as that webhook would.
+   */
+  mockAutoConfirm?: boolean | undefined;
   logger?: Logger | false | undefined;
 }) {
   const { db, clock, provider, keys } = deps;
@@ -442,6 +448,20 @@ export function createSubMerchantService(deps: {
     });
   }
 
+  /** The mock aggregator's answer to a new account where a demo asks for it: activated at once. */
+  async function activatedAtMock(row: SubMerchant): Promise<SubMerchant> {
+    const waits = row.status === 'created' && !row.providerInstance && !row.closedAt;
+    if (!deps.mockAutoConfirm || provider.name !== 'mock' || !waits) return row;
+    await db.transaction((tx) =>
+      service.onUpdated(tx, {
+        type: 'submerchant.updated',
+        providerAccountRef: row.providerAccountRef,
+        status: 'activated',
+      }),
+    );
+    return (await findOpen(row.partyRef)) ?? row;
+  }
+
   const service = {
     /**
      * A party onboards once; the same request again returns the account, a different one 409.
@@ -451,7 +471,7 @@ export function createSubMerchantService(deps: {
       const hash = requestHash(input);
       const row = await onboardHere(input, hash, actor);
       await extend(input, hash, actor);
-      return row;
+      return activatedAtMock(row);
     },
 
     /** The party's open sub-merchant. */
@@ -480,7 +500,7 @@ export function createSubMerchantService(deps: {
     async replace(input: OnboardInput, actor: Actor): Promise<SubMerchant> {
       const row = await replaceHere(input, actor);
       await extend(input, requestHash(input), actor);
-      return row;
+      return activatedAtMock(row);
     },
 
     /** The 194-O return's PAN, opened for Finance's report only. */

@@ -17,6 +17,20 @@ export type CartLine = CartView['lines'][number];
 export type Consignment = CartView['consignments'][number];
 export type LineProblem = CartLine['problems'][number];
 
+/**
+ * What reading the customer's cart came to: the cart; `signed_out` when the session is no longer
+ * accepted (the visitor's own cart is then the one to show); `unavailable` when core-api answered
+ * with an error or not at all — never to be shown as an empty cart.
+ */
+export type CartRead =
+  { state: 'ok'; cart: CartView } | { state: 'signed_out' } | { state: 'unavailable' };
+
+/** A cart read's outcome from its answer: the body, else the status (none when nothing answered). */
+export function cartReadOf(cart: CartView | undefined, status: number | null): CartRead {
+  if (cart) return { state: 'ok', cart };
+  return status === 401 || status === 403 ? { state: 'signed_out' } : { state: 'unavailable' };
+}
+
 /** Each problem core-api reports on a line, in words a customer can act on. */
 export const lineProblemText = (problem: LineProblem, locale: Locale): string =>
   translator(locale, libShopCartView)(problem);

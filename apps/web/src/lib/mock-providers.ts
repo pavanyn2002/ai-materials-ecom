@@ -126,11 +126,13 @@ export async function postLenderCredit(vaRef: string, amountPaise: string): Prom
 /** Only paths inside the customer area are returned to. */
 export { returnPath } from './account/paths';
 
-/**
- * A vendor signing from Pro goes back to its project there (docs/design/pro-app.md §3): only a
- * project page on Pro's own domain for this environment, never anywhere else.
- */
-export function vendorReturn(value: string | null | undefined): string | null {
+const ULID = '[0-9A-HJKMNP-TV-Z]{26}';
+const PRO_PROJECT = new RegExp(`^/projects/prj_${ULID}$`);
+/** Where a vendor pays from in Pro: a project's purchases, or a machine hire. */
+const PRO_PAID_FROM = new RegExp(`^/(projects/prj_${ULID}/purchases|machines/rqb_${ULID})$`);
+
+/** `value` when it is a page on Pro's own address whose path matches, without query or hash. */
+function proPage(value: string | null | undefined, path: RegExp): string | null {
   if (!value) return null;
   let url: URL;
   try {
@@ -138,7 +140,22 @@ export function vendorReturn(value: string | null | undefined): string | null {
   } catch {
     return null;
   }
-  const pro = new URL(domainsFor(env().APP_ENV).pro);
-  const project = /^\/projects\/prj_[0-9A-HJKMNP-TV-Z]{26}$/.test(url.pathname);
-  return url.origin === pro.origin && project && !url.search && !url.hash ? url.toString() : null;
+  // Pro's address as this install names it; the brand's domain only where none is named.
+  const pro = new URL(env().PRO_URL ?? domainsFor(env().APP_ENV).pro);
+  const known = path.test(url.pathname);
+  return url.origin === pro.origin && known && !url.search && !url.hash ? url.toString() : null;
 }
+
+/**
+ * A vendor signing from Pro goes back to its project there (docs/design/pro-app.md §3): only a
+ * project page on Pro's own domain for this environment, never anywhere else.
+ */
+export const vendorReturn = (value: string | null | undefined): string | null =>
+  proPage(value, PRO_PROJECT);
+
+/**
+ * A vendor paying from Pro (materials for a project, a machine hire's deposit) goes back to the
+ * page in Pro it paid from: only those pages on Pro's own address, never anywhere else.
+ */
+export const vendorPaidReturn = (value: string | null | undefined): string | null =>
+  proPage(value, PRO_PAID_FROM);

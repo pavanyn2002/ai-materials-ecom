@@ -82,7 +82,29 @@ export const RETURN_TEXT: Record<string, string> = {
   withdrawn: 'Withdrawn by the buyer',
 };
 
+/**
+ * A shortfall credit (returns.md R2) has no goods to collect, so its first two states read
+ * without a pickup; the later ones read as a return's do.
+ */
+const SHORTFALL_TEXT: Record<string, string> = {
+  requested: 'The buyer asked for a credit for goods that never arrived; waiting to be agreed',
+  received: 'Agreed; the buyer’s refund is next',
+};
+
+type ReturnFacts = Pick<NonNullable<SellerOrder['return']>, 'kind' | 'status'>;
+
+/** What the buyer asked for, as a title: a return, or a credit with nothing to send back. */
+export const returnTitle = (r: Pick<ReturnFacts, 'kind'>) =>
+  r.kind === 'shortfall' ? 'Shortfall credit' : 'Return';
+
+/** A return's or a shortfall credit's state in the seller's words. */
+export const returnText = (r: ReturnFacts) =>
+  (r.kind === 'shortfall' ? SHORTFALL_TEXT[r.status] : undefined) ??
+  RETURN_TEXT[r.status] ??
+  r.status;
+
 export const RETURN_REASON_TEXT: Record<string, string> = {
+  not_delivered: 'Never arrived',
   damaged: 'Arrived damaged',
   defective: 'Defective',
   wrong_item: 'Wrong item sent',
@@ -146,8 +168,11 @@ export function allowedSteps(order: SellerOrder, now: Date, isOwner: boolean) {
       pickup &&
       (order.status === 'confirmed' ||
         (order.status === 'dispatched' && order.counterPickup?.state === 'not_issued')),
+    // A shortfall credit has no goods to come back, and core-api refuses the step for one.
     returnReceived:
-      ownReturn && (order.return?.status === 'requested' || order.return?.status === 'picked_up'),
+      ownReturn &&
+      order.return?.kind !== 'shortfall' &&
+      (order.return?.status === 'requested' || order.return?.status === 'picked_up'),
     returnReplaced: ownReturn && order.return?.status === 'replacing',
   };
   if (isOwner) return steps;

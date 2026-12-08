@@ -23,7 +23,7 @@ import { Flash, one, type SearchParams } from '../../../../components/flash';
 import { Badge, SlaBadge } from '../../../../components/kit';
 import { moment } from '../../../../lib/orders';
 import type { Names } from '../../../../lib/people';
-import { can, coreApi, requireStaff, type Staff } from '../../../../lib/server';
+import { can, coreApi, edition, requireStaff, type Staff } from '../../../../lib/server';
 import { peopleNames } from '../../../../lib/staff-names';
 import {
   CHANNELS,
@@ -293,7 +293,8 @@ export default async function SupportTicketPage({
   const customerId = ticket.customerId;
   const [macro, feedback, warranties, names] = await Promise.all([
     canManage ? macros(staff, ticket, one(query.macro)) : null,
-    customerId && can(staff, 'feedback:read')
+    // Feedback is Projects': where the edition leaves it out, there is none to read.
+    customerId && can(staff, 'feedback:read') && (await edition()).parts.feedback
       ? coreApi(staff.token).GET('/admin/customers/{userId}/feedback', {
           params: { path: { userId: customerId } },
         })
@@ -394,7 +395,7 @@ export default async function SupportTicketPage({
             <Panel id="ticket-steps" title="Steps">
               <div className="flex flex-col divide-y divide-border [&>*]:py-5 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
                 <StatusForm ticket={ticket} />
-                <AssignForm ticket={ticket} me={staff.userId} />
+                <AssignForm ticket={ticket} me={staff.userId} names={names} />
                 <EscalateForm ticket={ticket} />
                 <LinkForm ticket={ticket} />
               </div>

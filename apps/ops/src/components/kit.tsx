@@ -3,9 +3,12 @@
 // Table, Badge, SlaBadge, AiDraftNote), so a screen moves over by its import and keeps its words,
 // labels and roles (the e2e suites find them by those). Native elements styled through the tokens'
 // roles on the console surface; each container is a `data-ds` root. No 'use client': a server page
-// and a client form may both use them (`useId` works in either).
+// and a client form may both use them (`useId` works in either); the one part that must run in the
+// browser, a submit button reading its form's pending state, is its own client module.
 import { Badge as BaseBadge, cn, type BadgeProps } from '@brand/site-ui';
 import { useId, type ComponentProps, type ReactNode } from 'react';
+import { ButtonFace } from './button-face';
+import { SubmitButton } from './submit-button';
 import type { QueueColumn } from './work-queue';
 import { DataTable, FIELD, HINT, OPS_CONTROL, opsCta, type CtaTone } from './ds';
 
@@ -25,7 +28,10 @@ export interface ButtonProps extends ComponentProps<'button'> {
   loading?: boolean;
 }
 
-/** A native button: primary in the console's blue, secondary outlined, as the admin's. */
+/**
+ * A native button: primary in the console's blue, secondary outlined, as the admin's. A submit
+ * button also follows its form: blocked and spinning while the form's action is in flight (FI-14).
+ */
 export function Button({
   variant = 'primary',
   size = 'md',
@@ -36,21 +42,23 @@ export function Button({
   type = 'button',
   ...rest
 }: ButtonProps) {
+  const look = cn(opsCta(BUTTON_TONE[variant], size), className);
+  if (type === 'submit') {
+    return (
+      <SubmitButton className={look} loading={loading} disabled={disabled} {...rest}>
+        {children}
+      </SubmitButton>
+    );
+  }
   return (
     <button
       type={type}
-      className={cn(opsCta(BUTTON_TONE[variant], size), className)}
+      className={look}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       {...rest}
     >
-      {loading && (
-        <span
-          aria-hidden="true"
-          className="size-3.5 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none"
-        />
-      )}
-      <span>{children}</span>
+      <ButtonFace loading={loading}>{children}</ButtonFace>
     </button>
   );
 }

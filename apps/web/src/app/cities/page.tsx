@@ -19,6 +19,7 @@ import { getLocale, getT, pageAlternates } from '../../i18n/server';
 import { registryCities } from '../../lib/cities';
 import { chooserGroups, type RegistryCity } from '../../lib/city-registry';
 import { siteUrl } from '../../lib/content';
+import { partOn } from '../../lib/edition';
 import { param, type Search } from '../../lib/site';
 import { PLACE_COOKIE } from '../../lib/storefront/place';
 
@@ -42,9 +43,12 @@ function CityCard({
   mine,
   locale,
   t,
+  pages,
 }: {
   city: RegistryCity;
   mine: boolean;
+  /** Whether this install has city pages at all: they are the service catalogue's. */
+  pages: boolean;
   locale: Locale;
   t: TranslatorOf<typeof publicPlaces>;
 }) {
@@ -58,12 +62,16 @@ function CityCard({
       )}
     >
       <h3 className="font-heading text-xl font-semibold [overflow-wrap:anywhere] text-ink">
-        <Link
-          href={localeHref(locale, contentPath.city(city.slug))}
-          className="rounded-sm underline-offset-4 outline-none hover:text-brand-ink hover:underline focus-visible:ring-3 focus-visible:ring-focus-ring"
-        >
-          {city.name}
-        </Link>
+        {pages ? (
+          <Link
+            href={localeHref(locale, contentPath.city(city.slug))}
+            className="rounded-sm underline-offset-4 outline-none hover:text-brand-ink hover:underline focus-visible:ring-3 focus-visible:ring-focus-ring"
+          >
+            {city.name}
+          </Link>
+        ) : (
+          city.name
+        )}
       </h3>
       <p className="text-sm text-ink-muted">{state}</p>
       {city.status === 'live' ? (
@@ -89,7 +97,8 @@ function CityCard({
 }
 
 export default async function CitiesPage({ searchParams }: { searchParams: Promise<Search> }) {
-  const [search, registry, jar, locale, t] = await Promise.all([
+  const [pages, search, registry, jar, locale, t] = await Promise.all([
+    partOn('catalogue.services'),
     searchParams,
     registryCities(),
     cookies(),
@@ -119,7 +128,14 @@ export default async function CitiesPage({ searchParams }: { searchParams: Promi
               <SectionHead id="cities-now" title={t('whereWeWork')} />
               <ul className={CARDS}>
                 {working.map((city) => (
-                  <CityCard key={city.slug} city={city} mine={isMine(city)} locale={locale} t={t} />
+                  <CityCard
+                    key={city.slug}
+                    city={city}
+                    mine={isMine(city)}
+                    locale={locale}
+                    t={t}
+                    pages={pages}
+                  />
                 ))}
               </ul>
             </section>
@@ -128,7 +144,14 @@ export default async function CitiesPage({ searchParams }: { searchParams: Promi
                 <SectionHead id="cities-soon" title={t('comingSoon')} />
                 <ul className={CARDS}>
                   {soon.map((city) => (
-                    <CityCard key={city.slug} city={city} mine={false} locale={locale} t={t} />
+                    <CityCard
+                      key={city.slug}
+                      city={city}
+                      mine={false}
+                      locale={locale}
+                      t={t}
+                      pages={pages}
+                    />
                   ))}
                 </ul>
               </section>

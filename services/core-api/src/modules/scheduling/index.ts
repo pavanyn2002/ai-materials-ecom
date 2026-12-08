@@ -9,6 +9,7 @@ export {
   schedulingTimeOff,
   type BookingStatus,
 } from './schema';
+export { DEMO_CONSULT_HOURS, seedConsultCalendar } from './seed';
 export * from './settings';
 export { BOOKING } from './store';
 export {

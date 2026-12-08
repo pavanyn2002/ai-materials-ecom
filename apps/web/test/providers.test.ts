@@ -96,4 +96,30 @@ describe('where a signer goes back to', () => {
     expect(providers.vendorReturn(undefined)).toBeNull();
     expect(providers.returnPath('/account/projects/prj_1')).toBe('/account/projects/prj_1');
   });
+
+  it('returns a vendor who paid from Pro only to the page it paid from', () => {
+    const purchases = 'http://localhost:3001/projects/prj_01HZZZZZZZZZZZZZZZZZZZZZZZ/purchases';
+    const hire = 'http://localhost:3001/machines/rqb_01HZZZZZZZZZZZZZZZZZZZZZZZ';
+    expect(providers.vendorPaidReturn(purchases)).toBe(purchases);
+    expect(providers.vendorPaidReturn(hire)).toBe(hire);
+    expect(providers.vendorPaidReturn(`${hire}?x=1`)).toBeNull();
+    expect(providers.vendorPaidReturn(hire.replace('localhost:3001', 'evil.example'))).toBeNull();
+    expect(providers.vendorPaidReturn('http://localhost:3001/money')).toBeNull();
+    expect(providers.vendorPaidReturn('/account/orders/chk_1')).toBeNull();
+  });
+
+  it('takes Pro’s address from PRO_URL where the install names one', () => {
+    const before = settings.current;
+    settings.current = { ...before, PRO_URL: 'https://pro.demo.example' } as typeof before;
+    try {
+      const project = 'https://pro.demo.example/projects/prj_01HZZZZZZZZZZZZZZZZZZZZZZZ';
+      expect(providers.vendorReturn(project)).toBe(project);
+      // The brand's own domain is no longer Pro here.
+      expect(
+        providers.vendorReturn('http://localhost:3001/projects/prj_01HZZZZZZZZZZZZZZZZZZZZZZZ'),
+      ).toBeNull();
+    } finally {
+      settings.current = before;
+    }
+  });
 });
