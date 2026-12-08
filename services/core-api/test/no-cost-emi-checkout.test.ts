@@ -154,6 +154,22 @@ describe('a no-cost EMI checkout (the Verify: contribution = the interest subven
     expect(reserved).toMatchObject({ amountPaise: subvention, status: 'reserved' });
   });
 
+  it('pays again with the same intent, its plan and all (marketplace-orders.md §5)', async () => {
+    await noCostPromotion();
+    const { totals, payPaise } = await cart();
+    const subvention = subventionPaise(BigInt(totals.goodsPaise), HDFC_6);
+    const placed = await checkOutWith({
+      emiPlan: { issuer: 'HDFC', tenureMonths: 6 },
+      expectedPayPaise: String(payPaise - subvention),
+    });
+    expect(placed.response.status, JSON.stringify(placed.error)).toBe(201);
+    const again = await m.customer().POST('/v1/checkouts/{id}/pay', {
+      params: { path: { id: placed.data!.checkout.id } },
+    });
+    expect(again.response.status, JSON.stringify(again.error)).toBe(200);
+    expect(again.data!.intentId).toBe(placed.data!.intentId);
+  });
+
   it('refuses a plan the aggregator does not offer, a 0% plan, and one no promotion covers', async () => {
     await noCostPromotion();
     await cart();

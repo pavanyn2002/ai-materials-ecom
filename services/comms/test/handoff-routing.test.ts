@@ -2,7 +2,7 @@
 // it now waits for, with the template, the link to the screen where they act and nothing else.
 import type { KnownEvent } from '@platform/contracts';
 import { describe, expect, it } from 'vitest';
-import { routesFor } from '../src/routing';
+import { routesFor, variablesFor } from '../src/routing';
 
 const DOMAINS = {
   web: 'https://brand.example',
@@ -61,6 +61,47 @@ describe('rentals (H1)', () => {
     ]);
   });
 
+  it('opens a hire in Pro for a vendor’s team, where the edition has hiring from Pro', () => {
+    const [due] = routesFor(
+      event('rentals.booking.moved.v1', { ...booking, from: 'requested', to: 'awaiting_deposit' }),
+      DOMAINS,
+    );
+    const PRO_LINK = 'https://pro.brand.example/machines/rqb_1';
+    expect(variablesFor(due!, ['vendor'])['link']).toBe(PRO_LINK);
+    expect(variablesFor(due!, ['household', 'vendor'], 'combined')['link']).toBe(PRO_LINK);
+    // Anyone else, and everyone where Pro has no hiring, opens the customer site.
+    expect(variablesFor(due!, [])['link']).toBe(RENTER_LINK);
+    expect(variablesFor(due!, ['seller'])['link']).toBe(RENTER_LINK);
+    expect(variablesFor(due!, null)['link']).toBe(RENTER_LINK);
+    expect(variablesFor(due!, ['vendor'], 'materials')['link']).toBe(RENTER_LINK);
+    // The owner's link is Seller Hub's, whoever reads it.
+    const [asked] = routesFor(
+      event('rentals.booking.moved.v1', { ...booking, from: null, to: 'requested' }),
+      DOMAINS,
+    );
+    expect(variablesFor(asked!, ['vendor'])['link']).toBe(OWNER_LINK);
+  });
+
+  it('opens a checkout in Pro for a vendor’s team, on the customer site for anyone else', () => {
+    const [lapsed] = routesFor(
+      event('commerce.seller_order.dispatched.v1', {
+        orderId: 'mor_1',
+        checkoutId: 'chk_1',
+        customerId: 'usr_c',
+        sellerOrgId: 'org_s',
+      }),
+      DOMAINS,
+    );
+    expect(lapsed).toBeDefined();
+    expect(variablesFor(lapsed!, ['vendor'])['link']).toBe(
+      'https://pro.brand.example/purchases/chk_1',
+    );
+    expect(variablesFor(lapsed!, [])['link']).toBe('https://brand.example/account/orders/chk_1');
+    expect(variablesFor(lapsed!, ['vendor'], 'projects')['link']).toBe(
+      'https://brand.example/account/orders/chk_1',
+    );
+  });
+
   it('tells the other side of a cancellation', () => {
     expect(rental('confirmed', 'cancelled', { cancelledBy: 'renter' })).toEqual([
       ['rental.booking_cancelled_owner', 'org_o', OWNER_LINK],
@@ -80,7 +121,7 @@ describe('rentals (H1)', () => {
       }),
       DOMAINS,
     );
-    expect(route).toEqual({
+    expect(route).toMatchObject({
       templateKey: 'rental.claim_raised',
       recipients: ['usr_r'],
       variables: { amount: { amountPaise: '150000', currency: 'INR' }, link: RENTER_LINK },

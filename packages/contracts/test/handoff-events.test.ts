@@ -157,6 +157,13 @@ describe('handoff links (messaging.md M7)', () => {
     expect(
       appLink(domains, { kind: 'rental_booking', bookingId: 'rqb_1', audience: 'renter' }),
     ).toBe('https://brand.example/account/rentals/rqb_1');
+    // A vendor's team hires and buys from Pro.
+    expect(
+      appLink(domains, { kind: 'rental_booking', bookingId: 'rqb_1', audience: 'vendor_renter' }),
+    ).toBe('https://pro.brand.example/machines/rqb_1');
+    expect(appLink(domains, { kind: 'vendor_checkout', checkoutId: 'chk_1' })).toBe(
+      'https://pro.brand.example/purchases/chk_1',
+    );
     expect(
       appLink(domains, { kind: 'rental_booking', bookingId: 'rqb_1', audience: 'owner' }),
     ).toBe('https://seller.brand.example/rentals/bookings/rqb_1');

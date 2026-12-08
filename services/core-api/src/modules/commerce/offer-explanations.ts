@@ -3,7 +3,7 @@
 // note over them. Suppliers are named by letter to the model (their names never reach it); the
 // citations carry the names back to the buyer, who already sees them. Nothing is written,
 // ranked or chosen: the comparison's own arithmetic stays the authority.
-import type { Clock } from '@platform/kernel';
+import { istDate, type Clock } from '@platform/kernel';
 import type { AiDrafts } from '../ai';
 import type { SettingsReader } from '../settings';
 import { ASSIST_NOTE_POINTS, ASSIST_OFFER_EXPLANATIONS } from './assist-settings';
@@ -41,7 +41,8 @@ const FRESHNESS_WORDS = {
   stale: 'the stock count is old',
 } as const;
 
-const day = (at: Date) => at.toISOString().slice(0, 10);
+/** India's date: a bid that stands until 02:00 IST on the 5th stands until the 5th. */
+const day = istDate;
 
 /** "Supplier A", "Supplier B", … in the order the comparison first shows each. */
 export const supplierLetter = (index: number) =>

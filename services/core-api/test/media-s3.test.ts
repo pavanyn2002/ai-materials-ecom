@@ -32,6 +32,37 @@ describe('S3 media store, offline', () => {
     expect(photo.searchParams.has('response-content-disposition')).toBe(false);
   });
 
+  it('signs uploads and reads for the address clients reach, not the one core-api uses', async () => {
+    const credentials = { accessKeyId: 'AKIDTEST', secretAccessKey: 'test-secret' };
+    const inner = new S3Client({
+      region: 'ap-south-1',
+      credentials,
+      endpoint: 'http://storage:9000',
+      forcePathStyle: true,
+    });
+    const store = s3MediaStore({
+      bucket: 'brand-media',
+      publicBaseUrl: 'https://files.example/brand-media',
+      client: inner,
+      signer: new S3Client({
+        region: 'ap-south-1',
+        credentials,
+        endpoint: 'https://files.example',
+        forcePathStyle: true,
+      }),
+    });
+    const read = new URL(await store.presignGet('private/kyc/med_X', 60));
+    expect(read.origin).toBe('https://files.example');
+    expect(read.pathname).toBe('/brand-media/private/kyc/med_X');
+    const upload = await store.presignPut('private/kyc/med_X', 'image/jpeg', 10, 60);
+    expect(new URL(upload.url).origin).toBe('https://files.example');
+    // Without a public address the links are for the one core-api uses, as before.
+    const same = s3MediaStore({ bucket: 'brand-media', publicBaseUrl: 'x', client: inner });
+    expect(new URL(await same.presignGet('private/kyc/med_X', 60)).origin).toBe(
+      'http://storage:9000',
+    );
+  });
+
   it('reads only the first bytes of an object to check what it is', async () => {
     const sent: GetObjectCommand[] = [];
     const client = {

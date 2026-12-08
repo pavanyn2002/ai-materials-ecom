@@ -10,8 +10,9 @@ import {
   RefundFailedV1,
 } from '@platform/contracts';
 import { AppError, newId, type Clock } from '@platform/kernel';
+import type { Logger } from '@platform/kernel/logger';
 import { enqueueEvent, type Db, type Tx } from '@platform/outbox';
-import { and, asc, desc, eq, inArray, isNull, lt, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, type SQL } from 'drizzle-orm';
 import {
   holdDisputes,
   holds,
@@ -56,6 +57,8 @@ const OPEN: RefundStatus[] = ['awaiting_approval', 'requested', 'instructed'];
 const INSTRUCT_BATCH = 50;
 /** The sweep stops retrying a refund after this many attempts; Finance sees it as stuck. */
 export const MAX_INSTRUCT_ATTEMPTS = 10;
+/** The failure code of a refund the aggregator never accepted (a payout's `instruct_failed`). */
+export const INSTRUCT_FAILED = 'instruct_failed';
 
 /** Raised while processing a webhook that refers to something not recorded yet; retried later. */
 export class ParkedEventError extends Error {
@@ -151,6 +154,8 @@ export function createRefundService(deps: {
    * these refunds), hence a holder.
    */
   hooks?: { platformRefundFailed?: (tx: Tx, refundId: string, actor: Actor) => Promise<void> };
+  /** The alarm when a refund runs out of attempts; the daily error check reads the line. */
+  logger?: Pick<Logger, 'error'> | false | undefined;
 }) {
   const { db, clock, provider } = deps;
   const providers = deps.providers ?? kindProviders('payments', provider, (p) => p.name);
@@ -560,10 +565,21 @@ export function createRefundService(deps: {
                   })
                 ).providerRefundRef;
         } catch (error) {
-          return patchRefund(tx, refundId, {
-            attempts: refund.attempts + 1,
-            lastError: error instanceof Error ? error.message : String(error),
-          });
+          const attempts = refund.attempts + 1;
+          const lastError = error instanceof Error ? error.message : String(error);
+          const tried = await patchRefund(tx, refundId, { attempts, lastError });
+          if (attempts < MAX_INSTRUCT_ATTEMPTS) return tried;
+          // The sweep asks no more: the refund fails as if the aggregator had refused it, so the
+          // money is held again, its owner is told and Finance sees it failed, never `requested`
+          // for good (as a payout after MAX_PAYOUT_ATTEMPTS).
+          await service.fail(
+            tx,
+            { refundId, providerRefundRef: '', failureCode: INSTRUCT_FAILED },
+            SYSTEM,
+          );
+          if (deps.logger) deps.logger.error({ refundId, attempts, lastError }, 'refund failed');
+          const [failed] = await tx.select().from(refunds).where(eq(refunds.id, refundId));
+          return failed as Refund;
         }
         return moveTo(tx, refund, 'instructed', {
           providerRefundRef,
@@ -579,17 +595,21 @@ export function createRefundService(deps: {
       return current;
     },
 
-    /** Retries refunds the aggregator has not accepted yet; returns how many it instructed. */
+    /**
+     * Retries refunds the aggregator has not accepted yet; returns how many it instructed. One
+     * already past its attempts (left `requested` before they ended in `failed`) gets a last try.
+     */
     async instructPending(): Promise<number> {
       const pending = await db
         .select({ id: refunds.id })
         .from(refunds)
-        .where(and(eq(refunds.status, 'requested'), lt(refunds.attempts, MAX_INSTRUCT_ATTEMPTS)))
+        .where(eq(refunds.status, 'requested'))
         .orderBy(asc(refunds.createdAt))
         .limit(INSTRUCT_BATCH);
       let instructed = 0;
       for (const { id } of pending) {
-        if ((await service.instruct(id)).status !== 'requested') instructed += 1;
+        const { status } = await service.instruct(id);
+        if (status === 'instructed' || status === 'completed') instructed += 1;
       }
       return instructed;
     },

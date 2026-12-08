@@ -7,6 +7,7 @@ import { payoutText, releaseLines, releaseNotes } from '../src/lib/money';
 import {
   acceptWindow,
   allowedSteps,
+  cappedNote,
   DELIVERY_TEXT,
   deliveryFrom,
   dispatchFrom,
@@ -14,6 +15,7 @@ import {
   groupOrders,
   ORDER_STATUS,
   orderStatus,
+  ORDERS_CAP,
   projectSteps,
   promiseBounds,
   promisedDateFrom,
@@ -141,6 +143,13 @@ describe('an order in the seller’s words', () => {
       ['delivered', ['c']],
       ['closed', ['d']],
     ]);
+  });
+
+  it('says under a full list that older closed orders are not listed', () => {
+    expect(cappedNote(199, 'shop orders')).toBeNull();
+    expect(cappedNote(ORDERS_CAP, 'shop orders')).toBe(
+      'Showing 200 shop orders: those still open first, then the newest. Older closed ones are not listed.',
+    );
   });
 });
 

@@ -6,6 +6,7 @@
 // supplier's account is absent (SC7).
 import type { Metadata } from 'next';
 import { randomUUID } from 'node:crypto';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
   Alert,
@@ -23,6 +24,7 @@ import {
   ListCard,
   Muted,
   Page,
+  ROW_LINK,
   StateBadge,
   TABLE,
   TableBox,
@@ -105,7 +107,9 @@ function Entries({ detail, today }: { detail: CreditDetail; today: string }) {
               return (
                 <tr key={e.id} data-standing={e.standing}>
                   <td className={TABLE.td}>
-                    <code className={CODE}>{e.orderId}</code>
+                    <Link href={`/seller-orders/${e.orderId}`} className={ROW_LINK}>
+                      <code className={CODE}>{e.orderId}</code>
+                    </Link>
                     <span className={CELL_SUB}>Placed {day(e.createdAt)}</span>
                   </td>
                   <td className={`${TABLE.td} ${TABLE.num}`}>{rupees(e.amountPaise)}</td>

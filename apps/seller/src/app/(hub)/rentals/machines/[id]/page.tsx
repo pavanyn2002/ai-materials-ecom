@@ -51,6 +51,8 @@ export default async function MachinePage({
   const list = await api.GET('/v1/orgs/{orgId}/rentals/equipment', {
     params: { path: { orgId: seller.org.id } },
   });
+  // A failed read is the error page, never "not found" for a machine that is there.
+  if (!list.data) throw new Error(`rental equipment: HTTP ${list.response.status}`);
   const machine = list.data?.equipment.find((m) => m.id === id);
   if (!machine) notFound();
   const blocks = await api.GET('/v1/orgs/{orgId}/rentals/equipment/{id}/blocks', {

@@ -4,6 +4,7 @@
 // core-api as the seller and comes back to the order with a code. An attachment carries its own
 // idempotency key, so a form sent twice attaches once.
 import { redirect } from 'next/navigation';
+import { istToday } from '../../lib/insights';
 import { CERTIFICATE_ID, certificateFrom } from '../../lib/material-proof';
 import { errorCode, type NoticeCode } from '../../lib/messages';
 import { reasonFrom, SELLER_ORDER_ID } from '../../lib/orders';
@@ -23,7 +24,8 @@ async function context(form: FormData) {
 
 export async function attachCertificate(form: FormData) {
   const { api, orgId, id, back } = await context(form);
-  const read = certificateFrom(form, new Date().toISOString().slice(0, 10));
+  // core-api refuses an issue date after today in India (material-proof.md P1), not UTC's today.
+  const read = certificateFrom(form, istToday());
   if (!read.ok) return back({ error: read.error });
   const key = String(form.get('idempotencyKey') ?? '');
   if (!/^[A-Za-z0-9_-]{8,128}$/.test(key)) return back({ error: 'IDEMPOTENCY_KEY_REQUIRED' });

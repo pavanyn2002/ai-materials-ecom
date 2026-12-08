@@ -2,6 +2,7 @@
 // erasure order). Read in every edition of a build that holds Materials, so a request still finds
 // rows made under an earlier edition (E2).
 import { boardsPersonalData } from '../../modules/boards';
+import { cataloguePersonalData } from '../../modules/catalogue';
 import { commercePersonalData, customerShipmentReferences } from '../../modules/commerce';
 import { logisticsPersonalData } from '../../modules/logistics';
 import { rentalsPersonalData } from '../../modules/rentals';
@@ -16,5 +17,6 @@ export function materialsPersonalDataParts(base: PersonalDataBase): MaterialsPer
     boards: boardsPersonalData(base),
     rooms: roomsPersonalData(base),
     rentals: rentalsPersonalData(base),
+    catalogue: cataloguePersonalData(base),
   };
 }

@@ -85,6 +85,8 @@ export interface MaterialsPersonalData {
   boards: PersonalDataPart;
   rooms: PersonalDataPart;
   rentals: PersonalDataPart;
+  /** A person's missing-product requests (buyer-extras.md DL11). */
+  catalogue: PersonalDataPart;
 }
 
 /** Projects' personal-data parts, each placed by name in the erasure order (privacy-ports.ts). */

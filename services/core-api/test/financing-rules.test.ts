@@ -153,6 +153,10 @@ describe('the working-capital summary (working-capital-credit.md WC1)', () => {
     expect(tenureMonths(since, new Date('2026-01-14T00:00:00Z'))).toBe(11);
     expect(tenureMonths(since, new Date('2026-01-15T00:00:00Z'))).toBe(12);
     expect(tenureMonths(null, since)).toBe(0);
+    // India's day decides: 00:30 on 15 January in India is still the 14th in UTC.
+    expect(tenureMonths(new Date('2025-01-15T02:00:00Z'), new Date('2026-01-14T19:00:00Z'))).toBe(
+      12,
+    );
     fc.assert(
       fc.property(ANY_DATE, ANY_DATE, fc.integer({ min: 0, max: 4_000 }), (from, now, days) => {
         const later = new Date(now.getTime() + days * 86_400_000);

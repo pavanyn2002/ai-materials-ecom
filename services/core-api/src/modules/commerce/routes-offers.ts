@@ -30,7 +30,7 @@ import {
   SyncDto,
   termsOf,
 } from './offer-dto';
-import type { Offers } from './offers';
+import { OFFERS_SHOWN, type Offers } from './offers';
 import type { CommercePorts } from './ports';
 import type { Offer } from './schema';
 import type { Stock } from './stock';
@@ -59,6 +59,18 @@ const SavedDto = z.object({
   stale: z.array(StaleTermDto),
 });
 const OffersDto = z.object({ offers: z.array(OfferDto) });
+/**
+ * A seller's own offers by pages (offers.md §4): `cursor` is the `nextCursor` of the page before,
+ * which is null on the last page, so a seller with more than one page's offers sees them all.
+ */
+const OffersPageQuery = OffersQuery.extend({
+  cursor: z
+    .string()
+    .regex(/^[0-9]{1,7}$/)
+    .optional(),
+  limit: z.coerce.number().int().min(1).max(OFFERS_SHOWN).optional(),
+});
+const OffersPageDto = OffersDto.extend({ nextCursor: z.string().nullable() });
 const LocationsDto = z.object({ locations: z.array(LocationDto) });
 const MovementsDto = z.object({ movements: z.array(MovementDto) });
 /** §3.1: the adjustment's movement, and `stale_ignored` for a count older than the offer's. */
@@ -157,19 +169,26 @@ export function registerOfferRoutes(app: ZodApp, deps: OfferRouteDeps): void {
         operationId: 'sellerOffers',
         tags,
         params: OrgParams,
-        querystring: OffersQuery,
-        response: { 200: OffersDto },
+        querystring: OffersPageQuery,
+        response: { 200: OffersPageDto },
       },
     },
-    async (request) => ({
-      offers: await out(
-        await offers.list({
-          sellerOrgId: request.params.orgId,
-          locationId: request.query.locationId,
-          lowStock: request.query.lowStock === 'true',
-        }),
-      ),
-    }),
+    async (request) => {
+      const offset = Number(request.query.cursor ?? 0);
+      const size = request.query.limit ?? OFFERS_SHOWN;
+      // One more than the page, to know whether another follows.
+      const rows = await offers.list({
+        sellerOrgId: request.params.orgId,
+        locationId: request.query.locationId,
+        lowStock: request.query.lowStock === 'true',
+        offset,
+        limit: size + 1,
+      });
+      return {
+        offers: await out(rows.slice(0, size)),
+        nextCursor: rows.length > size ? String(offset + size) : null,
+      };
+    },
   );
 
   app.put(

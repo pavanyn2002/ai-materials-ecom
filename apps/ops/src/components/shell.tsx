@@ -6,11 +6,20 @@ import { ToastProvider } from '@brand/ui';
 import { ConsoleLayout, SearchBar, activeNavId, type ConsoleNavSection } from '@brand/site-ui';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, type ReactNode } from 'react';
+import { Suspense, useEffect, type ReactNode } from 'react';
+import { KeptInput } from './kept-input';
 import { SECTIONS, type OpsModule } from '../modules';
 
 export function Providers({ children }: { children: ReactNode }) {
-  return <ToastProvider>{children}</ToastProvider>;
+  return (
+    <ToastProvider>
+      {/* What was typed into a refused form goes back into it (lib/kept-input.ts). */}
+      <Suspense fallback={null}>
+        <KeptInput />
+      </Suspense>
+      {children}
+    </ToastProvider>
+  );
 }
 
 /** The modules the staff member may open, grouped as the sidebar shows them. */

@@ -17,6 +17,7 @@ import {
   Page,
   StateBadge,
   TABLE,
+  TEXT_LINK,
   TableBox,
   hubCta,
 } from '../../../../components/ds';
@@ -68,7 +69,10 @@ function DuesTable({ dues }: { dues: readonly MsmeDue[] }) {
                   <td className={TABLE.td}>
                     {name}
                     <span className={CELL_SUB}>
-                      <code className={CODE}>{d.orderId}</code> · delivered {dayOf(d.deliveredOn)}
+                      <Link href={`/seller-orders/${d.orderId}`} className={TEXT_LINK}>
+                        <code className={CODE}>{d.orderId}</code>
+                      </Link>{' '}
+                      · delivered {dayOf(d.deliveredOn)}
                       {' · '}
                       {d.termsDays} days{d.writtenAgreement ? ' in writing' : ''}
                     </span>

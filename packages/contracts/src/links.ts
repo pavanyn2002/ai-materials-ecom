@@ -29,6 +29,9 @@ export type LinkTarget =
   | { kind: 'seller_order'; orderId: string }
   // Marketplace orders (docs/design/marketplace-orders.md §5): the customer's checkout, the seller's part.
   | { kind: 'checkout'; checkoutId: string }
+  // The same checkout for a vendor's team, who buy for a job in Pro (procurement.md §4): Pro sends
+  // them to the job's purchases, or to the customer site for one bought there.
+  | { kind: 'vendor_checkout'; checkoutId: string }
   | { kind: 'rfq'; rfqId: string }
   // A scheduled reorder on its day (docs/design/trade-extras.md E3).
   | { kind: 'reorder'; reorderId: string }
@@ -61,8 +64,9 @@ export type LinkTarget =
     }
   // Handoffs (handoff-notifications.md, FG-10): a rental booking as its renter or owner sees it,
   // a design engagement as its customer or designer, a wage run, a purchase approval as its
-  // business, and a project's snags in Pro.
-  | { kind: 'rental_booking'; bookingId: string; audience: 'renter' | 'owner' }
+  // business, and a project's snags in Pro. A vendor's team hires machines from Pro
+  // (`vendor_renter`), where the hire's page is.
+  | { kind: 'rental_booking'; bookingId: string; audience: 'renter' | 'vendor_renter' | 'owner' }
   | { kind: 'design_engagement'; engagementId: string; audience: 'customer' | 'designer' }
   | { kind: 'wage_run'; runId: string }
   | { kind: 'purchase_approval'; approvalId: string; orgId: string }
@@ -140,6 +144,8 @@ function route(target: LinkTarget): { app: keyof AppDomains; path: string } {
     // (R1-16) and Seller Hub's marketplace order page (R1-30).
     case 'checkout':
       return { app: 'web', path: `/account/orders/${encodeURIComponent(target.checkoutId)}` };
+    case 'vendor_checkout':
+      return { app: 'pro', path: `/purchases/${encodeURIComponent(target.checkoutId)}` };
     case 'rfq':
       return { app: 'web', path: `/account/rfqs/${encodeURIComponent(target.rfqId)}` };
     case 'reorder':
@@ -190,8 +196,9 @@ function route(target: LinkTarget): { app: keyof AppDomains; path: string } {
     }
     case 'rental_booking': {
       const id = encodeURIComponent(target.bookingId);
-      return target.audience === 'owner'
-        ? { app: 'seller', path: `/rentals/bookings/${id}` }
+      if (target.audience === 'owner') return { app: 'seller', path: `/rentals/bookings/${id}` };
+      return target.audience === 'vendor_renter'
+        ? { app: 'pro', path: `/machines/${id}` }
         : { app: 'web', path: `/account/rentals/${id}` };
     }
     case 'design_engagement': {

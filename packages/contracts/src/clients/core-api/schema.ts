@@ -67680,6 +67680,7 @@ export interface operations {
                                 userId: string;
                                 name: string | null;
                             } | null;
+                            customerName: string | null;
                         }[];
                     };
                 };
@@ -98509,6 +98510,8 @@ export interface operations {
             query?: {
                 locationId?: string;
                 lowStock?: "true" | "false";
+                cursor?: string;
+                limit?: number;
             };
             header?: never;
             path: {
@@ -98571,6 +98574,7 @@ export interface operations {
                             /** Format: date-time */
                             updatedAt: string;
                         }[];
+                        nextCursor: string | null;
                     };
                 };
             };

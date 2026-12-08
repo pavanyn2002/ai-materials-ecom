@@ -14,6 +14,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   auditLog,
   commerceCartBuyers,
+  commerceInvoiceMatches,
   commerceOrderExceptions,
   commerceSupplierDocuments,
   configValues,
@@ -543,6 +544,50 @@ describe('a held payout while the figures change, and credit notes together (I6,
     const rest = await sellerRecord(id, note(11, 'CN/3'));
     expect(rest.response.status, JSON.stringify(rest.error)).toBe(201);
     expect(code(await sellerRecord(id, note(1, 'CN/4')))).toBe('DOCUMENT_INVALID');
+  });
+
+  it('never writes a check’s stale facts over a newer check’s finding, so the hold still comes', async () => {
+    const { id, line } = await firmOrder(10);
+    await dispatch(id);
+    await receive(id, 10);
+    await deliver(id);
+    const draft = await sellerRecord(
+      id,
+      invoiceOf(line, 12, 'RACE/1', await upload(seller(), SELLER)),
+    );
+    expect(draft.response.status, JSON.stringify(draft.error)).toBe(201);
+    // A check reads the order's documents (none confirmed yet); before it writes, the supplier
+    // confirms its invoice of 12 for the 10 ordered, and that confirmation's own check writes first.
+    const payments = h.milestonePayments;
+    const original = payments.releasedWith.bind(payments);
+    let raced = false;
+    payments.releasedWith = async (holdId: string) => {
+      if (!raced) {
+        raced = true;
+        const done = await sellerConfirm(id, draft.data!);
+        expect(done.response.status, JSON.stringify(done.error)).toBe(200);
+      }
+      return original(holdId);
+    };
+    try {
+      await m.commerce().matching.check(await m.order(id), null);
+    } finally {
+      payments.releasedWith = original;
+    }
+    expect(raced).toBe(true);
+    // The slower check read the facts again under the lock: the stored finding stands (a view
+    // computes its own), so its grace is not started again.
+    const [stored] = await db()
+      .select()
+      .from(commerceInvoiceMatches)
+      .where(eq(commerceInvoiceMatches.orderId, id));
+    expect(stored!.findings.map((x) => `${x.code}:${x.set ?? '-'}`)).toContain(
+      'qty_over_ordered:supplier',
+    );
+    pastGrace();
+    await m.commerce().matching.sweep();
+    expect((await asOps(id)).data).toMatchObject({ holdsPayout: true, remedy: 'hold_payout' });
+    expect(await disputed(id)).toBe(true);
   });
 
   it('lets go of a held payout once its order is cancelled, so the refund is not left disputed', async () => {

@@ -2,7 +2,7 @@
 // the routing_rules table and its admin API wait until rules need editing at runtime (ADR-0013).
 import { appLink, type AppDomains, type KnownEvent } from '@platform/contracts';
 import { handoffRoutes } from './routing-handoffs';
-import { istDate } from '@platform/kernel';
+import { DEFAULT_EDITION, istDate, partOn, type Edition, type EditionPart } from '@platform/kernel';
 import { pinned } from './template-settings';
 
 export interface Route {
@@ -10,6 +10,28 @@ export interface Route {
   /** User or organisation ids, or `list:<name>` for a staff list. */
   recipients: string[];
   variables: Record<string, unknown>;
+  /**
+   * The link for a reader who works in another app: a member of an organisation of `orgKind`
+   * opens `link` instead of the variables' own, where the part of the edition that has the page
+   * is on. A vendor's team hires machines and buys for jobs in Pro, not on the customer site.
+   */
+  memberLink?: { orgKind: 'vendor'; part: EditionPart; link: string };
+}
+
+/**
+ * A route's variables for one reader: its link is the route's `memberLink` when the reader is a
+ * member of that kind of organisation and the edition has the page; otherwise as the route says.
+ */
+export function variablesFor(
+  route: Route,
+  orgKinds: readonly string[] | null | undefined,
+  edition: Edition = DEFAULT_EDITION,
+): Record<string, unknown> {
+  const other = route.memberLink;
+  if (!other || !orgKinds?.includes(other.orgKind) || !partOn(edition, other.part)) {
+    return route.variables;
+  }
+  return { ...route.variables, link: other.link };
 }
 
 const money = (amountPaise: string) => ({ amountPaise, currency: 'INR' });
@@ -145,6 +167,12 @@ function checkoutRoute(
     variables: {
       ...variables,
       link: appLink(domains, { kind: 'checkout', checkoutId: data.checkoutId }),
+    },
+    // A vendor's team buys for a job from Pro, which has the job's purchases.
+    memberLink: {
+      orgKind: 'vendor',
+      part: 'link.siteBuying',
+      link: appLink(domains, { kind: 'vendor_checkout', checkoutId: data.checkoutId }),
     },
   };
 }

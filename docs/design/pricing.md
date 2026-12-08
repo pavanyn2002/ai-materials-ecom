@@ -140,7 +140,7 @@ The caller passes scopes from most to least specific, e.g. `['party:org_…', 's
 
 For each scope in order, the resolver looks for rows of the requested kind with `effective_from ≤ at`; the latest such row in the first scope that has one wins. **GST by HSN** (`hsnRate`, added for Catalogue in R1-05): the rate for the full HSN, else its first 6 digits, else its first 4, each the latest row in force. Catalogue refuses to publish a product without one, and goods prices use the same lookup, so the check and the price agree.
 
-For **commission**, a missing match (no `default` either) is a configuration error (`PRICING_RULE_MISSING`, 500, alarmed), never a silent zero. **Platform fees are optional**: no matching rule means no fee.
+For **commission**, a missing match (no `default` either) is a configuration error (`PRICING_RULE_MISSING`, 422, logged at error level as `commission rule missing`), never a silent zero. **Platform fees are optional**: no matching rule means no fee.
 
 ## 7. Failure modes
 

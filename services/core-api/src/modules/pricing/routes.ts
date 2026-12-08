@@ -315,7 +315,7 @@ export function registerPricingRoutes(app: ZodApp, pricing: PricingService): voi
         pricing.levyCharges('services', body.sacCode, null, at),
       ]);
       if (!levies) {
-        throw new AppError('TAX_RATE_MISSING', 500, `A levy on ${body.sacCode} has no rate.`);
+        throw new AppError('TAX_RATE_MISSING', 422, `A levy on ${body.sacCode} has no rate.`);
       }
       // R3-15: the quote shows any levy besides GST in force on the SAC (none as shipped).
       const quote = priceServiceQuote({

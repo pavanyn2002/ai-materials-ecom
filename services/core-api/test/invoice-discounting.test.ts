@@ -6,7 +6,7 @@
 // revoked or ended stops every share and ends what is not yet paid (L3); Finance's read; data
 // rights. The rules themselves are in invoice-discounting-rules.test.ts.
 import type { Principal } from '@platform/authz';
-import { newId } from '@platform/kernel';
+import { istDate, newId } from '@platform/kernel';
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
@@ -306,7 +306,7 @@ describe('consent first, then only its fields (L1, L2)', () => {
         number: 'SB/26-27/0001',
         invoicedOn: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
         amountPaise: order.amountPaise,
-        releaseOn: order.releaseAt!.toISOString().slice(0, 10),
+        releaseOn: istDate(order.releaseAt!),
       },
     });
     expect(made.data!.consent).toMatchObject({

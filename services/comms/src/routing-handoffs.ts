@@ -23,13 +23,27 @@ function rentalRoutes(event: Of<'rentals.booking.moved.v1'>, domains: AppDomains
     who: 'renter' | 'owner',
     templateKey: string,
     extra: Record<string, unknown> = {},
-  ) => ({
+  ): Route => ({
     templateKey,
     recipients: [who === 'renter' ? d.renterId : d.ownerOrgId],
     variables: {
       ...extra,
       link: appLink(domains, { kind: 'rental_booking', bookingId: d.bookingId, audience: who }),
     },
+    // A vendor's team hires from Pro, where the hire's page is.
+    ...(who === 'renter'
+      ? {
+          memberLink: {
+            orgKind: 'vendor' as const,
+            part: 'link.machineHireFromPro' as const,
+            link: appLink(domains, {
+              kind: 'rental_booking',
+              bookingId: d.bookingId,
+              audience: 'vendor_renter',
+            }),
+          },
+        }
+      : {}),
   });
   switch (d.to) {
     case 'requested':

@@ -9,7 +9,7 @@ import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { buildApp } from '../src/app';
 import { commerceCheckouts, commercePriceItems, commerceStockReservations } from './schema';
-import { CHECKOUTS_PER_HOUR } from '../src/modules/commerce';
+import { CHECKOUTS_PER_HOUR, reservationRef } from '../src/modules/commerce';
 import { CUSTOMER, SELLER, SITE } from './commerce-fixtures';
 import { startHarness, type Harness } from './harness';
 import { CONTACT, marketplaceFixtures, SELLER_TWO } from './marketplace-fixtures';
@@ -431,6 +431,44 @@ describe('acceptance and cancellation (M4, M6)', () => {
     expect((await m.order(adhesiveOrder)).status).toBe('dispatched');
     const late = await cancel(adhesiveOrder);
     expect(late.error?.error.code).toBe('ORDER_NOT_CANCELLABLE');
+  });
+
+  it('puts a sale’s units back once, however many callers restock it', async () => {
+    const { placed, tileOrder, tileOffer } = await m.paidCheckout();
+    const done = await m.customer().POST('/v1/checkouts/{id}/orders/{orderId}/cancel', {
+      params: { path: { id: placed.checkout.id, orderId: tileOrder } },
+      body: { reason: 'Ordered the wrong size' },
+    });
+    expect(done.response.status, JSON.stringify(done.error)).toBe(200);
+    expect(await stockOf(tileOffer)).toEqual({ onHand: 60, reserved: 0 });
+    // A second caller (two warranty-undo runs racing) finds the first's movement.
+    const { lines } = await m.order(tileOrder);
+    await h.service.db.transaction(async (tx) => {
+      for (const line of lines) {
+        await m.commerce().stock.restock(tx, reservationRef(tileOrder, line.lineNo), null);
+      }
+    });
+    expect(await stockOf(tileOffer)).toEqual({ onHand: 60, reserved: 0 });
+  });
+
+  it('cancels the pickup an acceptance booked for an order cancelled meanwhile', async () => {
+    const { placed, tileOrder } = await m.paidCheckout();
+    // The seller's accept read the order paid; the customer's cancellation lands before it writes.
+    const read = await m.order(tileOrder);
+    const done = await m.customer().POST('/v1/checkouts/{id}/orders/{orderId}/cancel', {
+      params: { path: { id: placed.checkout.id, orderId: tileOrder } },
+      body: { reason: 'Ordered the wrong size' },
+    });
+    expect(done.response.status, JSON.stringify(done.error)).toBe(200);
+    expect(h.logistics.cancelled.size).toBe(0);
+
+    await expect(
+      m.commerce().sellerOrders.accept(read, {}, { type: 'user', id: 'usr_seller' }),
+    ).rejects.toMatchObject({ code: 'ORDER_INVALID_STATE' });
+
+    // No vehicle comes for the refunded order, and it never took the booking.
+    expect(h.logistics.cancelled.size).toBe(1);
+    expect(await m.order(tileOrder)).toMatchObject({ status: 'refunding', shipmentId: null });
   });
 });
 

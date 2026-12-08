@@ -170,6 +170,13 @@ export function creditNoteVoucher(note: TallyCreditNote, l: Ledgers): Voucher {
   };
 }
 
+/**
+ * A release's own id (§6.1 `REMOTEID`): its hold, and a part release's number on it (money-edges.md
+ * M1), so a hold's part releases and the release of its rest are each a voucher of their own.
+ */
+export const releaseKey = (release: { holdId: string; part: number | null }): string =>
+  release.part === null ? release.holdId : `${release.holdId}:part-${release.part}`;
+
 /** A release's deductions: commission, its GST, TDS and TCS against the marketplace (§6.1). */
 export function deductionsVoucher(
   release: TallyStatement['releases'][number],
@@ -185,7 +192,7 @@ export function deductionsVoucher(
   if (total === 0n) return null;
   return {
     type: 'Journal',
-    remoteId: release.holdId,
+    remoteId: releaseKey(release),
     number: release.purposeRef,
     date: release.releasedAt,
     party: l.marketplace,

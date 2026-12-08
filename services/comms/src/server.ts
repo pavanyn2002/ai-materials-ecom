@@ -346,6 +346,7 @@ const notifier = createNotifier({
   domains,
   registered,
   settings,
+  edition: config.PLATFORM_EDITION,
   onLanguageFailed: (templateKey, err) =>
     logger.warn({ err, templateKey }, 'language template unusable; its readers get English'),
 });

@@ -31,6 +31,18 @@ const invoice = (over: Partial<r.Receivable> = {}): r.Receivable => ({
 });
 const EMPTY: r.OpenBook = { count: 0, totalPaise: 0n, orderOpen: false };
 
+describe('the days the lender is told (§4)', () => {
+  it('gives the invoice’s and the payout’s India dates, not UTC’s', () => {
+    // 02:00 IST on 1 April is still 31 March in UTC: the invoice is April's.
+    expect(
+      r.lenderDays(new Date('2027-03-31T20:30:00.000Z'), new Date('2027-04-07T18:29:59.000Z')),
+    ).toEqual({ invoicedOn: '2027-04-01', releaseOn: '2027-04-07' });
+    expect(
+      r.lenderDays(new Date('2027-03-31T18:29:59.000Z'), new Date('2027-04-07T18:30:00.000Z')),
+    ).toEqual({ invoicedOn: '2027-03-31', releaseOn: '2027-04-08' });
+  });
+});
+
 describe('which invoice may be offered (E2 to E9)', () => {
   it('takes a delivered, invoiced, escrowed and fully paid order within the limits', () => {
     expect(r.receivableProblems(invoice(), LIMITS, EMPTY, NOW)).toEqual([]);

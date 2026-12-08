@@ -18,6 +18,7 @@ import {
   table15Rows,
   type Gstr1Doc,
 } from '../src/invoices/gstr1-rules';
+import { inReportOf } from '../src/invoices/gstr1';
 
 const PLATFORM = '29AAAAA0000A1Z5';
 const THRESHOLD = 10_000_000n;
@@ -234,5 +235,20 @@ describe('notes, s.9(5) and series', () => {
         net: 1,
       },
     ]);
+  });
+});
+
+describe('one registration’s report', () => {
+  const inReport = inReportOf('29AAACB1234F1Z5');
+
+  it('holds that registration’s own documents and its state’s suppliers’, as awaitingIrn counts them', () => {
+    expect(inReport({ issuerRef: null, issuerGstin: '29AAACB1234F1Z5' })).toBe(true);
+    expect(inReport({ issuerRef: null, issuerGstin: '27AAACB1234F1Z3' })).toBe(false);
+    expect(inReport({ issuerRef: 'org_s1', issuerGstin: '29AABCS9999K1Z1' })).toBe(true);
+    expect(inReport({ issuerRef: 'org_s2', issuerGstin: '07AABCS9999K1Z9' })).toBe(false);
+  });
+
+  it('holds every document without a registration named', () => {
+    expect(inReportOf(undefined)({ issuerRef: null, issuerGstin: '27AAACB1234F1Z3' })).toBe(true);
   });
 });

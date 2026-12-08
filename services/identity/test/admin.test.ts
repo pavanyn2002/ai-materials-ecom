@@ -339,20 +339,28 @@ describe('ops console reads', () => {
           action: 'thing.checked',
           aggregate: { type: 'thing', id: 'thing_1' },
         },
-        { now: () => new Date(base + i * 1000) },
+        // Ten entries share each instant: the cursor's id keeps the rest of a tie for the next page.
+        { now: () => new Date(base + Math.floor(i / 10) * 1000) },
       );
     }
     const query = { actorId: 'usr_auditor', aggregateType: 'thing', aggregateId: 'thing_1' };
     const first = await h.client(admin).GET('/admin/audit', { params: { query } });
     expect(first.data?.entries).toHaveLength(50);
     expect(first.data?.entries[0]).toMatchObject({ before: null, after: null, actorType: 'staff' });
-    expect(first.data?.nextBefore).toBe(new Date(base + 5 * 1000).toISOString());
+    expect(first.data?.nextBefore).toMatch(/^2026-10-01T00:00:00.000Z|aud_/);
 
     const second = await h.client(admin).GET('/admin/audit', {
       params: { query: { ...query, before: first.data?.nextBefore as string } },
     });
     expect(second.data?.entries).toHaveLength(5);
     expect(second.data?.nextBefore).toBeNull();
+    const seen = [...(first.data?.entries ?? []), ...(second.data?.entries ?? [])].map((e) => e.id);
+    expect(new Set(seen).size).toBe(55);
+    // A bare time, the older cursor, still pages.
+    const older = await h.client(admin).GET('/admin/audit', {
+      params: { query: { ...query, before: new Date(base + 1000).toISOString() } },
+    });
+    expect(older.data?.entries).toHaveLength(10);
     const other = await h.client(admin).GET('/admin/audit', {
       params: { query: { aggregateId: 'thing_2' } },
     });

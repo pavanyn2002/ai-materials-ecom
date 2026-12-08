@@ -43,6 +43,7 @@ export const discoverStyle = defineCatalogue('discoverStyle', {
       'Kept on this device only. <link>Sign in</link> to keep it with your account; it moves once, by itself.',
     noScript: 'The quiz needs JavaScript turned on in your browser.',
     closed: 'The style quiz is not open just now. <link>Browse materials</link>',
+    closedServices: 'The style quiz is not open just now. <link>See our services</link>',
     accountIntro:
       'It puts the collections that suit you first on the home and category pages, and fills in the style of an interiors request for you to change. Nothing is hidden.',
     guestTitle: 'Quiz answers on this device',
@@ -103,6 +104,7 @@ export const discoverStyle = defineCatalogue('discoverStyle', {
       'सिर्फ़ इस डिवाइस पर रखा गया है। इसे अपने खाते में रखने के लिए <link>साइन इन करें</link>; यह एक बार, अपने आप चला जाता है।',
     noScript: 'क्विज़ के लिए आपके ब्राउज़र में JavaScript चालू होना चाहिए।',
     closed: 'स्टाइल क्विज़ अभी खुली नहीं है। <link>मटीरियल देखें</link>',
+    closedServices: 'स्टाइल क्विज़ अभी खुली नहीं है। <link>हमारी सेवाएँ देखें</link>',
     accountIntro:
       'यह होम और कैटेगरी पेजों पर आपके लिए सही कलेक्शन पहले रखता है, और इंटीरियर्स अनुरोध का स्टाइल भर देता है जिसे आप बदल सकते हैं। कुछ भी छिपाया नहीं जाता।',
     guestTitle: 'इस डिवाइस पर क्विज़ के जवाब',
@@ -165,6 +167,7 @@ export const discoverStyle = defineCatalogue('discoverStyle', {
       'ಈ ಸಾಧನದಲ್ಲಿ ಮಾತ್ರ ಇಡಲಾಗಿದೆ. ಇದನ್ನು ನಿಮ್ಮ ಖಾತೆಯಲ್ಲಿ ಇಡಲು <link>ಸೈನ್ ಇನ್ ಮಾಡಿ</link>; ಇದು ಒಮ್ಮೆ, ತಾನಾಗಿಯೇ ಹೋಗುತ್ತದೆ.',
     noScript: 'ಕ್ವಿಜ್‌ಗೆ ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನಲ್ಲಿ JavaScript ಆನ್ ಆಗಿರಬೇಕು.',
     closed: 'ಸ್ಟೈಲ್ ಕ್ವಿಜ್ ಈಗ ತೆರೆದಿಲ್ಲ. <link>ಸಾಮಗ್ರಿಗಳನ್ನು ನೋಡಿ</link>',
+    closedServices: 'ಸ್ಟೈಲ್ ಕ್ವಿಜ್ ಈಗ ತೆರೆದಿಲ್ಲ. <link>ನಮ್ಮ ಸೇವೆಗಳನ್ನು ನೋಡಿ</link>',
     accountIntro:
       'ಇದು ಮುಖಪುಟ ಮತ್ತು ವರ್ಗದ ಪುಟಗಳಲ್ಲಿ ನಿಮಗೆ ಹೊಂದುವ ಕಲೆಕ್ಷನ್‌ಗಳನ್ನು ಮೊದಲು ಇಡುತ್ತದೆ, ಮತ್ತು ಇಂಟೀರಿಯರ್ಸ್ ವಿನಂತಿಯ ಸ್ಟೈಲ್ ಅನ್ನು ನೀವು ಬದಲಾಯಿಸಲು ತುಂಬುತ್ತದೆ. ಏನನ್ನೂ ಮರೆಮಾಡುವುದಿಲ್ಲ.',
     guestTitle: 'ಈ ಸಾಧನದಲ್ಲಿರುವ ಕ್ವಿಜ್ ಉತ್ತರಗಳು',

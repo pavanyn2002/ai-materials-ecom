@@ -4,6 +4,7 @@
 import { ATTRIBUTION_COOKIE, decodeAttribution } from '@platform/attribution';
 import { NextRequest } from 'next/server';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { partsOf } from '@platform/kernel';
 import { describe, expect, it, vi } from 'vitest';
 import { PageFrame } from '../src/components/page-frame';
 import { catalogueService, rupees, unitLabel } from '../src/lib/catalogue';
@@ -240,6 +241,45 @@ describe('the page frame', () => {
     expect(html).toMatch(/<span aria-current="page"[^>]*>Tiling<\/span>/);
     expect(html).toMatch(/<h1[^>]*>Tiling<\/h1>/);
     expect(html.match(/application\/ld\+json/g)).toHaveLength(2);
+  });
+});
+
+describe('the sitemap in a single-product install (editions.md §4.4)', () => {
+  const at = '2026-10-14T00:00:00.000Z';
+  const input = {
+    pages: {
+      'service-pages': [{ slug: 'tiling', updatedAt: at }],
+      'material-guides': [{ slug: 'cement', updatedAt: at }],
+      articles: [{ slug: 'a', updatedAt: at }],
+    },
+    cities: [{ id: 1, slug: 'bengaluru', updatedAt: at, served: true }],
+    localities: [{ slug: 'indiranagar', updatedAt: at, city: 1 }],
+    services: [{ slug: 'tiling', updatedAt: at }],
+    quickJobs: [{ slug: 'tap-replacement' }],
+    categories: [{ slug: 'tiles' }],
+    products: [{ slug: 'grey-tile' }],
+  };
+  const paths = (edition: 'materials' | 'projects') =>
+    sitemapEntries(SITE, input, { edition, parts: partsOf(edition) }).map((e) =>
+      e.url.replace(SITE, ''),
+    );
+
+  it('lists no Projects page where the install is the shop', () => {
+    const urls = paths('materials');
+    expect(urls).toEqual(expect.arrayContaining(['/', '/products', '/categories/tiles', '/trade']));
+    const projects = ['/services', '/estimate', '/quick-jobs', '/cost-guides'];
+    expect(urls.filter((u) => projects.some((p) => u.startsWith(p)))).toEqual([]);
+    // The place pages are the services'.
+    expect(urls.some((u) => u.startsWith('/bengaluru'))).toBe(false);
+  });
+
+  it('lists no shop page where the install is Projects', () => {
+    const urls = paths('projects');
+    expect(urls).toEqual(
+      expect.arrayContaining(['/services', '/quick-jobs/tap-replacement', '/bengaluru/tiling']),
+    );
+    const shop = ['/products', '/categories', '/trade', '/guides'];
+    expect(urls.filter((u) => shop.some((p) => u.startsWith(p)))).toEqual([]);
   });
 });
 

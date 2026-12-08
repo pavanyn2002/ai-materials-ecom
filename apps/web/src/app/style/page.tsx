@@ -15,6 +15,7 @@ import { localeHref } from '../../i18n/routing';
 import { getLocale, getT, pageAlternates } from '../../i18n/server';
 import { signInPath } from '../../lib/account/paths';
 import { siteUrl } from '../../lib/content';
+import { partOn } from '../../lib/edition';
 import { param, type Search } from '../../lib/site';
 import { guestStyle, myStyle, previewStyle, sessionCookie, styleDeck } from '../../lib/site-data';
 import { STYLE_PATH, styleNotice } from '../../lib/storefront/style';
@@ -53,6 +54,7 @@ export default async function StylePage({ searchParams }: { searchParams: Promis
   const notice = styleNotice(param(query, 'notice'), locale);
   const profile = retake ? null : await profileOf(token);
   const deck = profile ? null : await styleDeck();
+  const shop = await partOn('catalogue.products');
   /** A link in running words, to the page given. */
   const link = (href: string) => (chunks: ReactNode) => (
     <Link href={href} className={TEXT_LINK}>
@@ -110,7 +112,10 @@ export default async function StylePage({ searchParams }: { searchParams: Promis
           </>
         ) : (
           <p className="max-w-prose rounded-container border border-dashed border-border bg-surface p-6 text-sm leading-relaxed text-ink-muted">
-            {t.rich('closed', { link: link(localeHref(locale, '/products')) })}
+            {/* The shop where the install has one; its services where it has not. */}
+            {shop
+              ? t.rich('closed', { link: link(localeHref(locale, '/products')) })
+              : t.rich('closedServices', { link: link(localeHref(locale, '/services')) })}
           </p>
         )}
       </AccountPage>

@@ -27,6 +27,12 @@ const Config = z
     MEDIA_BUCKET: z.string().min(3),
     /** Where public objects are served: CloudFront in AWS, the LocalStack bucket URL locally. */
     MEDIA_PUBLIC_BASE_URL: z.url(),
+    /**
+     * Where browsers and phones reach the storage for signed uploads and private reads, when
+     * core-api reaches it at an inner address (`AWS_ENDPOINT_URL_S3` in a container install).
+     * Unset in AWS, where both are S3's own address.
+     */
+    MEDIA_SIGNING_ENDPOINT: z.url().optional(),
     /** How often the media sweep runs (abandoned uploads, expired KYC files). */
     JOBS_INTERVAL_MS: z.coerce.number().int().min(1_000).default(60_000),
     /** Staging runs NODE_ENV=production; only APP_ENV=staging tells it apart from production. */

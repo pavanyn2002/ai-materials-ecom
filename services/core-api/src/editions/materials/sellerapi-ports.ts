@@ -400,6 +400,7 @@ export function sellerApiPorts(deps: {
             holdId: r.holdId,
             purpose: r.purpose,
             purposeRef: r.purposeRef,
+            part: r.part,
             releasedAt: new Date(r.releasedAt),
             commissionPaise: paise(r.commission),
             commissionGstPaise: paise(r.commissionGst),

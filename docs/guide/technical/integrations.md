@@ -108,7 +108,7 @@ Every AI call goes through the gateway: purpose switches, quotas, redaction and 
 | Capability | How | Ships with | To configure |
 |---|---|---|---|
 | Staff sign-in | Generic OIDC with PKCE (`services/identity/src/staff/sso.ts`); MFA checked from the `amr` claim | Real; a mock IdP container locally | `STAFF_SSO_ISSUER`, `STAFF_SSO_CLIENT_ID`, `STAFF_SSO_CLIENT_SECRET`, `STAFF_SSO_REDIRECT_URI`, `STAFF_SSO_RETURN_URLS`, `STAFF_EMAIL_DOMAINS`, `STAFF_SSO_REQUIRE_MFA` ([ADR-0006](../../adr/0006-staff-sign-in.md)) |
-| Media storage | S3 with presigned uploads (core-api `MEDIA_BUCKET`, `MEDIA_PUBLIC_BASE_URL`); image variants with `sharp` and PDFs with headless Chromium in workers | Real; LocalStack locally | The bucket and CloudFront come from Terraform |
+| Media storage | S3 with presigned uploads (core-api `MEDIA_BUCKET`, `MEDIA_PUBLIC_BASE_URL`; `MEDIA_SIGNING_ENDPOINT` where clients reach the storage at another address than core-api does, as in a container install); image variants with `sharp` and PDFs with headless Chromium in workers | Real; LocalStack locally | The bucket and CloudFront come from Terraform |
 | Product search | OpenSearch (`services/search/src/opensearch.ts`), `OPENSEARCH_URL`, `SEARCH_INDEX_ALIAS` | Real client. Amazon OpenSearch Service needs SigV4 request signing, which is not wired yet (see `services/search/src/server.ts`) | A domain and a request signer |
 | Analytics | `ANALYTICS_SINK=jsonl\|firehose` (`services/workers/src/sinks.ts`) | Real: Kinesis Firehose to S3; JSON lines locally | `FIREHOSE_STREAM`, `ANALYTICS_QUEUE_URL` |
 | Error reporting and tracing | `@platform/telemetry` | Real: Sentry (errors only) and OpenTelemetry to X-Ray | `SENTRY_DSN`, `SENTRY_RELEASE`, `OTEL_EXPORTER_OTLP_ENDPOINT` |

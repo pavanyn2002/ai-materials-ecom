@@ -515,8 +515,11 @@ export function createInvoiceMatching(deps: {
    */
   async function check(order: MaterialsOrder, actor: Actor | null): Promise<InvoiceMatchRow> {
     const now = clock.now();
-    const f = await factsOf(order);
-    const e = applies(f) ? evaluate(f, now) : null;
+    // The match's version before the facts are read: another check written since may have read
+    // newer facts, so this one's are read again under the lock rather than written over its own.
+    const seen = (await rowOf(order.id))?.version ?? null;
+    let f = await factsOf(order);
+    let e = applies(f) ? evaluate(f, now) : null;
     const result = await db.transaction(async (tx) => {
       await lockMatch(tx, order.id);
       await tx
@@ -538,6 +541,12 @@ export function createInvoiceMatching(deps: {
         .where(eq(commerceInvoiceMatches.orderId, order.id))
         .for('update');
       const current = await store.get(order.id, tx);
+      // A row this check made itself is at version 1; any other version means a check wrote in
+      // between, possibly from facts newer than ours: they are read again, under the lock.
+      if (row!.version !== (seen ?? 1)) {
+        f = await factsOf(current);
+        e = applies(f) ? evaluate(f, now) : null;
+      }
       // Overrides read under the lock: one decided since the facts were read counts now (M11).
       const overrides = await tx
         .select()

@@ -252,6 +252,12 @@ export function fakeCheckoutPayments(payments: ReturnType<typeof fakeMilestonePa
       if (known && wasTransfer !== (method === 'bank_transfer')) {
         throw new AppError('IDEMPOTENCY_MISMATCH', 409, 'This key was used for another request.');
       }
+      // Payments hashes an EMI plan with the request (intents.ts), so it replays only the same one.
+      const plan = (e?: { tenureMonths: number; issuer: string }) =>
+        e ? `${e.tenureMonths}|${e.issuer}` : null;
+      if (known && plan(emiOf.get(key)) !== plan(input.emi)) {
+        throw new AppError('IDEMPOTENCY_MISMATCH', 409, 'This key was used for another request.');
+      }
       const holds =
         known?.holds ??
         input.shares.map((share, i) => ({

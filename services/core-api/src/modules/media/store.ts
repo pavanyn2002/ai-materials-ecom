@@ -46,7 +46,15 @@ export interface S3StoreOptions {
   bucket: string;
   /** Where public objects are served from: CloudFront in AWS, the LocalStack bucket URL locally. */
   publicBaseUrl: string;
+  /**
+   * Where clients reach the storage, when core-api reaches it at another address (a container's
+   * inner one, `AWS_ENDPOINT_URL_S3`): signed uploads and reads are made for this address, since a
+   * signature covers the host. Unset, they are made for the address core-api itself uses.
+   */
+  signingEndpoint?: string | undefined;
   client?: S3Client;
+  /** Signs the links (tests); by default `client`, or one at `signingEndpoint`. */
+  signer?: S3Client;
 }
 
 export function s3MediaStore(options: S3StoreOptions): MediaStore {
@@ -59,6 +67,16 @@ export function s3MediaStore(options: S3StoreOptions): MediaStore {
       forcePathStyle: Boolean(process.env.AWS_ENDPOINT_URL_S3),
       requestChecksumCalculation: 'WHEN_REQUIRED',
     });
+  // Signing calls nothing: only the links' address differs from the client that reads and writes.
+  const signer =
+    options.signer ??
+    (options.signingEndpoint
+      ? new S3Client({
+          endpoint: options.signingEndpoint,
+          forcePathStyle: true,
+          requestChecksumCalculation: 'WHEN_REQUIRED',
+        })
+      : client);
   const Bucket = options.bucket;
   return {
     async presignPut(key, contentType, sizeBytes, ttlSeconds) {
@@ -68,7 +86,7 @@ export function s3MediaStore(options: S3StoreOptions): MediaStore {
         ContentType: contentType,
         ContentLength: sizeBytes,
       });
-      const url = await getSignedUrl(client, command, {
+      const url = await getSignedUrl(signer, command, {
         expiresIn: ttlSeconds,
         signableHeaders: new Set(['content-type', 'content-length']),
       });
@@ -97,7 +115,7 @@ export function s3MediaStore(options: S3StoreOptions): MediaStore {
     },
     presignGet: (key, ttlSeconds, options = {}) =>
       getSignedUrl(
-        client,
+        signer,
         new GetObjectCommand({
           Bucket,
           Key: key,

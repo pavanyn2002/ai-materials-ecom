@@ -69,7 +69,7 @@ describe('routing', () => {
         }),
         DOMAINS,
       ),
-    ).toEqual([
+    ).toMatchObject([
       {
         templateKey: 'marketplace.ready_for_pickup',
         recipients: ['usr_c'],
@@ -1177,7 +1177,7 @@ describe('routing', () => {
       }),
       DOMAINS,
     );
-    expect(delayed).toEqual([
+    expect(delayed).toMatchObject([
       {
         templateKey: 'marketplace.order_delayed',
         recipients: ['usr_c'],
@@ -1197,7 +1197,7 @@ describe('routing', () => {
       }),
       DOMAINS,
     );
-    expect(extra).toEqual([
+    expect(extra).toMatchObject([
       {
         templateKey: 'marketplace.order_extra_proposed',
         recipients: ['usr_c'],

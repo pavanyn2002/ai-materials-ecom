@@ -118,7 +118,8 @@ export default async function PromotionPage({
     offers(seller),
     promotions(seller),
   ]);
-  if (!res.data) notFound();
+  if (res.response.status === 404 || res.response.status === 403) notFound();
+  if (!res.data) throw new Error(`promotion: HTTP ${res.response.status}`);
   const promotion = res.data;
   const titleOf = new Map(listed.map((o) => [o.id, `${o.title} (${o.sku})`]));
   const given = BigInt(promotion.spentPaise) + BigInt(promotion.reservedPaise);

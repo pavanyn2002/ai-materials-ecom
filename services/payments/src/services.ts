@@ -155,6 +155,7 @@ export function createServices(deps: PaymentsDeps) {
     providers: aggregators,
     escrow: escrowGateway,
     hooks: refundHooks,
+    logger: deps.logger,
   });
   // FG-12 (money-edges.md M2): refunds after payout, owed back by the payee from its payouts.
   const setOffs = createSetOffs({
@@ -162,6 +163,7 @@ export function createServices(deps: PaymentsDeps) {
     clock,
     platformRefund: (holdId, input, actor, key) =>
       refunds.requestPlatform(holdId, input, actor, key),
+    logger: deps.logger,
   });
   refundHooks.platformRefundFailed = (tx, refundId, actor) =>
     setOffs.cancelForRefund(tx, refundId, actor);

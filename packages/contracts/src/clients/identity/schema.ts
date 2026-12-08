@@ -3707,6 +3707,7 @@ export interface operations {
                             email: string | null;
                             phone: string | null;
                             locale: string;
+                            orgKinds: string[];
                         }[];
                     };
                 };

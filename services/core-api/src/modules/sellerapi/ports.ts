@@ -156,6 +156,8 @@ export interface TallyStatement {
     holdId: string;
     purpose: string;
     purposeRef: string;
+    /** A part release's number on its hold (money-edges.md M1); null for the release of the rest. */
+    part: number | null;
     releasedAt: Date;
     commissionPaise: bigint;
     commissionGstPaise: bigint;

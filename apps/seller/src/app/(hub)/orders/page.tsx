@@ -9,6 +9,7 @@ import {
   CELL_SUB,
   EmptyState,
   HubHead,
+  HINT,
   ListCard,
   NotDone,
   Page,
@@ -27,7 +28,13 @@ import {
   sellerOrders,
 } from '../../../lib/api';
 import { moment, plural, rupees } from '../../../lib/format';
-import { acceptWindow, DELIVERY_TEXT, groupOrders, orderStatus } from '../../../lib/orders';
+import {
+  acceptWindow,
+  cappedNote,
+  DELIVERY_TEXT,
+  groupOrders,
+  orderStatus,
+} from '../../../lib/orders';
 import { requireSeller } from '../../../lib/session';
 
 export const metadata: Metadata = { title: 'Orders' };
@@ -176,14 +183,21 @@ export default async function OrdersPage() {
   const seller = await requireSeller('/orders');
   // Project orders come from a customer's project (editions.md §5 L11): Combined only.
   const { parts } = await edition();
-  const [shop, projects, settings] = await Promise.all([
+  const [shop, projectRead, settings] = await Promise.all([
     sellerOrders(seller).catch((error: unknown) => {
       if (error instanceof CoreApiUnavailable) return null;
       throw error;
     }),
-    parts['link.projectMaterials'] ? projectOrders(seller).catch(() => []) : [],
+    // An unreadable project-order list is said on the page, not shown as no orders.
+    parts['link.projectMaterials']
+      ? projectOrders(seller).catch((error: unknown) => {
+          if (error instanceof CoreApiUnavailable) return null;
+          throw error;
+        })
+      : [],
     hubSettings(),
   ]);
+  const projects = projectRead ?? [];
   const now = new Date();
   const groups = shop ? groupOrders(shop) : [];
   return (
@@ -195,7 +209,10 @@ export default async function OrdersPage() {
       {shop === null ? (
         <NotDone text="Orders are unavailable for a moment; refresh to try again." />
       ) : null}
-      {shop && shop.length === 0 && projects.length === 0 ? (
+      {projectRead === null ? (
+        <NotDone text="Project orders are unavailable for a moment; refresh to try again." />
+      ) : null}
+      {shop && shop.length === 0 && projectRead !== null && projects.length === 0 ? (
         <EmptyState title="No orders yet">
           Orders appear here once a buyer pays. Keep your{' '}
           <Link href="/offers" className={TEXT_LINK}>
@@ -212,6 +229,13 @@ export default async function OrdersPage() {
         <ShopGroup key={group.key} group={group} now={now} />
       ))}
       {projects.length > 0 ? <ProjectOrders orders={projects} /> : null}
+      {[cappedNote(shop?.length ?? 0, 'shop orders'), cappedNote(projects.length, 'project orders')]
+        .filter((note) => note !== null)
+        .map((note) => (
+          <p key={note} className={HINT} role="note">
+            {note}
+          </p>
+        ))}
     </Page>
   );
 }

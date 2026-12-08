@@ -10,6 +10,15 @@ export const mockSigningEnabled = () => Boolean(env().MOCK_ESIGN_WEBHOOK_SECRET)
 export const mockPaymentsEnabled = () =>
   Boolean(env().MOCK_PAYMENTS_WEBHOOK_SECRET && env().PAYMENTS_URL);
 
+/**
+ * The mock video provider's join links are pages on this site (`/consult/{key}`, core-api's
+ * scheduling/video.ts). The site cannot see which provider core-api runs (it may be a provider
+ * instance), so the stand-in is on wherever the mock may be: core-api refuses it in production.
+ */
+export const mockVideoEnabled = () => env().APP_ENV !== 'production';
+/** A mock meeting's key: the booking it was first made for. */
+export const MOCK_MEETING_KEY = /^bkg_[0-9A-HJKMNP-TV-Z]{26}$/;
+
 /** core-api's mock e-sign webhook: `x-mock-signature` is HMAC-SHA256 of the body, in hex. */
 export async function postSignature(
   envelopeRef: string,
@@ -123,12 +132,38 @@ export async function postLenderCredit(vaRef: string, amountPaise: string): Prom
   return res.ok;
 }
 
+/**
+ * Payments' mock aggregator: a subscription's mandate authorised (pro-subscription.md §6, project
+ * billing), as the real aggregator's `subscription.authenticated` webhook would say it. No money
+ * moves: the aggregator charges later.
+ */
+export async function postMandateAuthorised(providerSubscriptionRef: string): Promise<boolean> {
+  const secret = env().MOCK_PAYMENTS_WEBHOOK_SECRET;
+  const payments = env().PAYMENTS_URL;
+  if (!secret || !payments) return false;
+  const event = { type: 'subscription.authenticated', providerSubscriptionRef };
+  const body = JSON.stringify({ id: `evt_web_${randomUUID()}`, type: event.type, data: event });
+  const timestamp = String(Date.now());
+  const res = await fetch(new URL('/v1/webhooks/mock', payments), {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'x-mock-timestamp': timestamp,
+      'x-mock-signature': createHmac('sha256', secret).update(`${timestamp}.${body}`).digest('hex'),
+    },
+    body,
+  });
+  return res.ok;
+}
+
 /** Only paths inside the customer area are returned to. */
 export { returnPath } from './account/paths';
 
 const ULID = '[0-9A-HJKMNP-TV-Z]{26}';
 const PRO_PROJECT = new RegExp(`^/projects/prj_${ULID}$`);
 /** Where a vendor pays from in Pro: a project's purchases, or a machine hire. */
+/** Where a vendor authorises a mandate from in Pro: its plan, or its workspaces' billing. */
+const PRO_MANDATE_FROM = /^\/(plan|workspaces)$/;
 const PRO_PAID_FROM = new RegExp(`^/(projects/prj_${ULID}/purchases|machines/rqb_${ULID})$`);
 
 /** `value` when it is a page on Pro's own address whose path matches, without query or hash. */
@@ -159,3 +194,10 @@ export const vendorReturn = (value: string | null | undefined): string | null =>
  */
 export const vendorPaidReturn = (value: string | null | undefined): string | null =>
   proPage(value, PRO_PAID_FROM);
+
+/**
+ * A vendor authorising a mandate from Pro (its plan, a project's billing) goes back to the page in
+ * Pro it came from: only those pages on Pro's own address, never anywhere else.
+ */
+export const vendorMandateReturn = (value: string | null | undefined): string | null =>
+  proPage(value, PRO_MANDATE_FROM);

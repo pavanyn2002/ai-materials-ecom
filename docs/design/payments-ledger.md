@@ -152,7 +152,7 @@ A marketplace checkout pays several sellers at once (plan T4). `POST /payment-in
 
 ### 4.4 Refund
 
-`requested → instructed → completed | failed`. Refunds always go to source via the PA (D12). A refund of a disputed hold starts in `awaiting_approval` and needs a second Finance approver; a failed refund reverses its F6 entry. Partial refunds, intent states and webhook handling as built are recorded in ADR-0010.
+`requested → instructed → completed | failed`. Refunds always go to source via the PA (D12). A refund of a disputed hold starts in `awaiting_approval` and needs a second Finance approver; a failed refund reverses its F6 entry. A refund the aggregator has not accepted after 10 attempts (`MAX_INSTRUCT_ATTEMPTS`) fails as if the aggregator had refused it, with the failure code `instruct_failed`: F6 is reversed, the money is held again, `payments.refund.failed.v1` tells its owner, it shows in Finance's refund list as `failed` and the service logs `refund failed` at error level; it is never left `requested` (asking for the refund again is safe, since the adapter looks for a refund of the same id before it makes one). Partial refunds, intent states and webhook handling as built are recorded in ADR-0010.
 
 ---
 

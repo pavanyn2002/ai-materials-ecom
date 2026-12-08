@@ -188,7 +188,7 @@ interface LogisticsProvider {
 | A webhook names a shipment we do not know | Counted as not applied and logged; nothing stored |
 | A variant has no weight and its categories no default | 422 `PARCEL_UNKNOWN` naming the variants: Ops set a default (the root category covers all) |
 | The holiday list is empty | Sundays only are skipped; the promise may be a day early on a holiday Ops have not listed |
-| Pricing has no GST rate for SAC 996812 | Quotes and new shipments answer 500 `TAX_RATE_MISSING` until Ops add it (`PUT /admin/pricing/tax-rates`), as for any SAC |
+| Pricing has no GST rate for SAC 996812 | Quotes and new shipments answer 422 `TAX_RATE_MISSING` until Ops add it (`PUT /admin/pricing/tax-rates`), as for any SAC |
 | A carrier photo Media refuses (a type or bytes it does not take) | That photo is left out; with none stored, the carrier's OTP check is the proof, else the delivery waits `pending` and Ops see it on the timeline |
 | A delivery stays `pending` | Retried every run of the job (the platform's `JOBS_INTERVAL_MS`); the shipment's timeline shows it to Ops. No metric yet: R1-48's exception queue lists shipments with a pending delivery |
 

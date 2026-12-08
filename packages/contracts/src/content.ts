@@ -37,6 +37,8 @@ export const RESERVED_SLUGS = [
   'not-in-edition',
   // The EMI calculator (TF-UI-10); `about` is reserved above.
   'calculator',
+  // The mock video provider's join links (`/consult/{key}`, core-api scheduling/video.ts).
+  'consult',
   // Common alternative addresses, redirected to the pages that serve them (TF-UI-10).
   'contact-us', 'help', 'privacy-policy', 'terms-and-conditions', 'add-on',
   // Hindi and Kannada pages are /hi/... and /kn/... (R3-02, docs/design/i18n.md §4).

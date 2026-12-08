@@ -4,6 +4,7 @@
 // never more than a release pays it, or written off by two Finance people. A failed refund
 // cancels the set-off before anything is recovered (recovery waits for the refund to complete).
 import { AppError, Money, newId, type Clock } from '@platform/kernel';
+import type { Logger } from '@platform/kernel/logger';
 import type { Db, Tx } from '@platform/outbox';
 import { and, asc, desc, eq, gte, inArray, lt, ne, sql } from 'drizzle-orm';
 import {
@@ -61,6 +62,8 @@ export function createSetOffs(deps: {
     actor: Actor,
     idempotencyKey: string,
   ): Promise<Refund>;
+  /** The alarm when two asks for one source raced and both refunded the buyer. */
+  logger?: Pick<Logger, 'error'> | false | undefined;
 }) {
   const { db, clock } = deps;
 
@@ -241,8 +244,33 @@ export function createSetOffs(deps: {
       } catch (error) {
         if (!isUniqueViolation(error)) throw error;
         const winner = await byKey(key, hash);
-        if (!winner) throw error;
-        return winner;
+        if (winner) return winner;
+        // Another ask for this source, under another key, recorded its set-off first: the
+        // answer the check above gives when it comes later, never a 500. This ask's own refund
+        // was made too; it shows in Finance's refunds with no set-off and is logged.
+        const [other] = await db
+          .select()
+          .from(setOffs)
+          .where(
+            and(
+              eq(setOffs.openedBy, actor.ref),
+              eq(setOffs.sourceRef, input.sourceRef),
+              ne(setOffs.status, 'cancelled'),
+            ),
+          );
+        if (!other) throw error;
+        if (deps.logger) {
+          deps.logger.error(
+            { setOffId: other.id, refundId: refund.id, sourceRef: input.sourceRef },
+            'set-off raced: a second platform refund has no set-off',
+          );
+        }
+        throw new AppError(
+          'SET_OFF_EXISTS',
+          409,
+          `This source already has set-off ${other.id}; nothing more is refunded.`,
+          { setOffId: other.id },
+        );
       }
     },
 

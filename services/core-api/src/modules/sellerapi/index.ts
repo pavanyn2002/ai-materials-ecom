@@ -39,7 +39,14 @@ export {
   type WebhookTransport,
 } from '../automations';
 export { MAX_ENDPOINTS, RETENTION_MS, SECRET_OVERLAP_MS, type Webhooks } from './webhooks';
-export { MAX_EXPORT_DAYS, MAX_VOUCHERS, monthsBetween, type Tally } from './tally';
+export {
+  MAX_EXPORT_DAYS,
+  MAX_VOUCHERS,
+  mergeStatements,
+  monthsBetween,
+  statementMonths,
+  type Tally,
+} from './tally';
 export type * from './ports';
 export {
   sellerapiTallyImports,

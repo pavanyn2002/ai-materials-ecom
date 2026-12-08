@@ -3,6 +3,7 @@ import { and, eq } from 'drizzle-orm';
 import fc from 'fast-check';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { holds, refunds } from '../src/db/schema';
+import { MAX_INSTRUCT_ATTEMPTS } from '../src/holds/refunds';
 import { runJobsOnce } from '../src/jobs';
 import { trialBalance } from '../src/ledger/journal';
 import {
@@ -101,6 +102,44 @@ describe('refunds (F6, F7)', () => {
       attempts: 2,
       lastError: null,
     });
+  });
+
+  it('fails a refund the aggregator never accepts, and holds the money again', async () => {
+    const { hold } = await fundedHold(h, 1_000n);
+    h.provider.failNext('createRefund', MAX_INSTRUCT_ATTEMPTS);
+    const res = await refundHold(h, 'svc-commerce', hold.id, 1_000n);
+    const id = res.data?.id as string;
+    for (let attempt = 2; attempt < MAX_INSTRUCT_ATTEMPTS; attempt += 1) {
+      expect(await h.services.refunds.instructPending()).toBe(0);
+    }
+    expect(await refundRow(id)).toMatchObject({
+      status: 'requested',
+      attempts: MAX_INSTRUCT_ATTEMPTS - 1,
+    });
+    expect(await holdRow(hold.id)).toMatchObject({ status: 'refunding', refundedPaise: 1_000n });
+
+    // The last attempt: failed for good, as if the aggregator had refused it.
+    expect(await h.services.refunds.instructPending()).toBe(0);
+    expect(await refundRow(id)).toMatchObject({
+      status: 'failed',
+      failureCode: 'instruct_failed',
+      attempts: MAX_INSTRUCT_ATTEMPTS,
+    });
+    expect(await holdRow(hold.id)).toMatchObject({ status: 'held', refundedPaise: 0n });
+    expect(await balance(h, 'customer_holds', CUSTOMER)).toBe(1_000n);
+    expect(await balance(h, 'refunds_payable', CUSTOMER)).toBe(0n);
+    expect(await eventTypes(h)).toContain('payments.refund.failed.v1');
+
+    // Nothing is left for the sweep, and the money can be refunded afresh.
+    const calls = vi.spyOn(h.provider, 'createRefund');
+    try {
+      expect(await h.services.refunds.instructPending()).toBe(0);
+      expect(calls).not.toHaveBeenCalled();
+    } finally {
+      calls.mockRestore();
+    }
+    const again = await refundHold(h, 'svc-commerce', hold.id, 1_000n, 'second-ask');
+    expect(again.data?.status).toBe('instructed');
   });
 
   it('asks the aggregator once when a request and the sweep instruct the same refund at once', async () => {

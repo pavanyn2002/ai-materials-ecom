@@ -21,6 +21,7 @@ import {
   INVOICE_PURPOSE,
   INVOICE_REQUEST,
   kfsProblems,
+  lenderDays,
   OPEN_INVOICE_STATUSES,
   receivableProblems,
   RECEIVABLE_PROBLEMS,
@@ -340,9 +341,8 @@ export function createInvoiceDiscounting(deps: InvoiceDiscountingDeps) {
           invoice: {
             ref: (row.orderId ?? row.milestoneId)!,
             number: row.invoiceNumber,
-            invoicedOn: row.invoicedAt.toISOString().slice(0, 10),
             amountPaise: row.invoicePaise,
-            releaseOn: row.expectedReleaseAt.toISOString().slice(0, 10),
+            ...lenderDays(row.invoicedAt, row.expectedReleaseAt),
           },
         }),
       );

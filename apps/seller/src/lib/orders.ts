@@ -139,6 +139,19 @@ export const ORDER_GROUPS = [
   { key: 'closed', label: 'Closed', statuses: ['released', 'refunding', 'refunded', 'cancelled'] },
 ] as const;
 
+/**
+ * How many orders of each kind core-api lists (commerce/seller-orders.ts and commerce/orders.ts,
+ * listForSeller): open ones first, then the newest, with no further page. A list that comes back
+ * this long may be missing older closed orders, and the page says so.
+ */
+export const ORDERS_CAP = 200;
+
+/** What the page says under a list that came back full; nothing for a shorter one. */
+export const cappedNote = (count: number, what: string): string | null =>
+  count >= ORDERS_CAP
+    ? `Showing ${ORDERS_CAP} ${what}: those still open first, then the newest. Older closed ones are not listed.`
+    : null;
+
 /** The queue in its groups, each in core-api's order (those to accept first, by `acceptBy`). */
 export function groupOrders<T extends { status: SellerOrderStatus }>(orders: readonly T[]) {
   return ORDER_GROUPS.map((group) => ({

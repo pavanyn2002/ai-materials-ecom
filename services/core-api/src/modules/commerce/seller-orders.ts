@@ -255,6 +255,23 @@ export function createSellerOrders(deps: {
     return logistics.shipments.book(shipment.id, invoice ? { invoice } : {}, who);
   }
 
+  /**
+   * M4, M6: an acceptance that lost to a cancellation (the SLA's sweep, the customer) or found the
+   * order short booked a pickup the order never took: it is cancelled at the carrier, best effort,
+   * so no vehicle comes for a refunded order. An order still to be accepted keeps its booking (the
+   * next accept reuses it), and so does one another accept confirmed with it.
+   */
+  async function dropBooking(orderId: string, shipmentId: string, error: unknown, actor: Actor) {
+    try {
+      const now = await orders.get(orderId);
+      const kept =
+        now.shipmentId === shipmentId || (now.status === 'paid' && !isCode(error, 'STOCK_SHORT'));
+      if (!kept) await carrier().shipments.cancel(shipmentId, 'order_not_accepted', actor);
+    } catch {
+      // The carrier or the database is away: the acceptance's own refusal is what the caller hears.
+    }
+  }
+
   /** M6: what may cancel now, and refuses what may not. */
   function assertCancellable(order: MaterialsOrder, by: CancelledBy) {
     if (CANCELLABLE[by].includes(order.status)) return;
@@ -390,7 +407,7 @@ export function createSellerOrders(deps: {
         shipmentId = shipment.id;
         freightTotal = shipment.freightTotalPaise;
       }
-      return db.transaction(async (tx) => {
+      const confirm = db.transaction(async (tx) => {
         const current = await lock(tx, order.id);
         if (current.status === 'confirmed') return current;
         if (current.status !== 'paid') throw wrongState(current, 'accepted');
@@ -419,6 +436,12 @@ export function createSellerOrders(deps: {
         // purchasing.md P17: the seller's own acceptance acknowledges the terms in force.
         await deps.purchaseOrders?.accepted(tx, row, actor);
         return row;
+      });
+      if (shipmentId === null) return confirm;
+      const booked = shipmentId;
+      return confirm.catch(async (error: unknown) => {
+        await dropBooking(order.id, booked, error, actor);
+        throw error;
       });
     },
 

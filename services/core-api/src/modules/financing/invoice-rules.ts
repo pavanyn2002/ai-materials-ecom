@@ -218,6 +218,15 @@ export function kfsProblems(
   return problems;
 }
 
+/**
+ * §4: the invoice's date and its payout's day as the lender is told them: India's dates, as the
+ * invoice prints its own (an invoice issued before 05:30 IST is not the day before's).
+ */
+export const lenderDays = (invoicedAt: Date, releaseAt: Date) => ({
+  invoicedOn: istDate(invoicedAt),
+  releaseOn: istDate(releaseAt),
+});
+
 export const coolingOffEndsAt = (disbursedAt: Date, days: number) =>
   new Date(disbursedAt.getTime() + days * DAY_MS);
 

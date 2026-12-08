@@ -297,6 +297,31 @@ describe('offers (O2, O9, O10)', () => {
     expect(offers.data?.offers.map((o) => o.locationCode).sort()).toEqual(['BLR-1', null, null]);
   });
 
+  it('lists a seller’s offers by pages, each offer once, until no cursor follows', async () => {
+    const { tiles } = await f.setUp();
+    const place = await sellerLocation();
+    expect((await saveOffer(tiles, place.id, { stock: 40 })).data?.outcome).toBe('created');
+    const all = (await f.seller().GET('/v1/orgs/{orgId}/offers', sellerPath)).data;
+    expect(all?.nextCursor).toBeNull();
+    const total = all?.offers.length ?? 0;
+    expect(total).toBeGreaterThan(1);
+    const seen: string[] = [];
+    let cursor: string | undefined;
+    for (let page = 0; page <= total; page += 1) {
+      const { data } = await f.seller().GET('/v1/orgs/{orgId}/offers', {
+        params: {
+          path: sellerPath.params.path,
+          query: { limit: 1, ...(cursor ? { cursor } : {}) },
+        },
+      });
+      expect(data?.offers).toHaveLength(1);
+      seen.push(data!.offers[0]!.id);
+      if (!data?.nextCursor) break;
+      cursor = data.nextCursor;
+    }
+    expect(seen).toEqual(all?.offers.map((o) => o.id));
+  });
+
   it('creates one offer when the same new offer is saved twice at once', async () => {
     const { tiles } = await f.setUp();
     const place = await sellerLocation();

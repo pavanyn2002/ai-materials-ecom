@@ -6,12 +6,13 @@
 import { InstallPrompt } from '@brand/ui';
 import { cta } from '@brand/site-ui';
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import { LedgerMark } from '../../components/icons';
 import { HubFrame } from '../../components/nav';
 import { ServiceWorker } from '../../components/pos/service-worker';
 import { SignOut } from '../../components/sign-out';
 import { InvoicingBanner } from '../../components/invoicing-banner';
+import { KeptInput } from '../../components/kept-input';
 import {
   categories,
   invoicingAuthority,
@@ -152,6 +153,10 @@ export default async function HubLayout({ children }: { children: ReactNode }) {
         <InstallPrompt appName={brand.names.seller} storageKey="seller-install-snoozed" />
       ) : null}
       {invoicing ? <InvoicingBanner text={invoicing} blocksDispatch={invoicingBlocks} /> : null}
+      {/* What was typed into a refused form goes back into it (lib/kept-input.ts). */}
+      <Suspense fallback={null}>
+        <KeptInput />
+      </Suspense>
       {children}
       <ServiceWorker />
     </HubFrame>

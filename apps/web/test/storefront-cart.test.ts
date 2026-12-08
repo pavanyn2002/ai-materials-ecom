@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   cartNotice,
   cartQuantity,
+  cartRefusalCode,
   decodeGuestCart,
   encodeGuestCart,
   MAX_GUEST_LINES,
@@ -109,6 +110,17 @@ describe('the guest cart cookie', () => {
     expect(cartNotice('guest_full', 'en')).toContain('20');
     expect(cartNotice('nonsense', 'en')).toBeNull();
     expect(cartNotice(undefined, 'en')).toBeNull();
+  });
+
+  it('says a refusal it has no words for as failed, never as nothing', () => {
+    expect(cartRefusalCode('CART_FULL')).toBe('CART_FULL');
+    expect(cartRefusalCode('NOT_OFFERED')).toBe('NOT_OFFERED');
+    // A server error or an item gone has no words of its own: the cart would have said nothing.
+    expect(cartRefusalCode('INTERNAL')).toBe('failed');
+    expect(cartRefusalCode('NOT_FOUND')).toBe('failed');
+    // A refusal is never told as an add.
+    expect(cartRefusalCode('added')).toBe('failed');
+    expect(cartNotice(cartRefusalCode('INTERNAL'), 'en')).not.toBeNull();
   });
 });
 

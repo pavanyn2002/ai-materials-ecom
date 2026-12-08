@@ -175,12 +175,17 @@ export interface ContractorFacts {
   verifiedAt: Date | null;
 }
 
-/** Whole calendar months from `since` to `now`, counting a month only once its day is reached. */
+/** India Standard Time, UTC+05:30, with no daylight saving. */
+const IST_OFFSET_MS = 330 * 60_000;
+
+/** Whole calendar months from `since` to `now` by India's days, a month counted once its day is reached. */
 export function tenureMonths(since: Date | null, now: Date): number {
   if (!since || since.getTime() >= now.getTime()) return 0;
+  const from = new Date(since.getTime() + IST_OFFSET_MS);
+  const to = new Date(now.getTime() + IST_OFFSET_MS);
   let months =
-    (now.getUTCFullYear() - since.getUTCFullYear()) * 12 + now.getUTCMonth() - since.getUTCMonth();
-  if (now.getUTCDate() < since.getUTCDate()) months -= 1;
+    (to.getUTCFullYear() - from.getUTCFullYear()) * 12 + to.getUTCMonth() - from.getUTCMonth();
+  if (to.getUTCDate() < from.getUTCDate()) months -= 1;
   return Math.max(months, 0);
 }
 
@@ -200,9 +205,6 @@ export function contractorSummary(facts: ContractorFacts, now: Date): Contractor
     tenureMonths: tenureMonths(facts.verifiedAt, now),
   };
 }
-
-/** India Standard Time, UTC+05:30, with no daylight saving. */
-const IST_OFFSET_MS = 330 * 60_000;
 
 /** The `count` IST months ending with the one holding `now`, oldest first (`YYYY-MM`). */
 export function payoutMonths(now: Date, count = HISTORY_MONTHS): string[] {

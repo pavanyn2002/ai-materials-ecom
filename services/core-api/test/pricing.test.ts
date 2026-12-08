@@ -195,9 +195,11 @@ describe('resolution', () => {
     });
     await expect(pricing.commission(['default'], h.clock.now())).rejects.toMatchObject({
       code: 'PRICING_RULE_MISSING',
+      status: 422,
     });
     await expect(pricing.taxRate('6907', h.clock.now())).rejects.toMatchObject({
       code: 'TAX_RATE_MISSING',
+      status: 422,
     });
   });
 });

@@ -1,6 +1,6 @@
 // Background checks (docs/design/network.md §3, §6, D17): consent first (I1), the provider call,
 // results by polling, Ops' review of adverse findings, DPDP withdrawal and yearly expiry.
-import { AppError, newId } from '@platform/kernel';
+import { AppError, istDate, newId } from '@platform/kernel';
 import type { ProviderSet, Selected } from '@platform/kernel/providers';
 import { and, asc, eq, gt, inArray, isNotNull, lt, ne, notExists, or, sql } from 'drizzle-orm';
 import {
@@ -68,7 +68,7 @@ export function createCheckService(
       latest?.validUntil &&
       latest.validUntil.getTime() - now.getTime() > settings.at(CHECK_RECHECK_DAYS) * DAY_MS
     ) {
-      const until = latest.validUntil.toISOString().slice(0, 10);
+      const until = istDate(latest.validUntil);
       throw new AppError('CHECK_NOT_DUE', 409, `The current check is valid until ${until}.`);
     }
     // Checks sent to the provider in any twelve months; withdrawing does not reset it.
