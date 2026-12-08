@@ -34,7 +34,7 @@ permissions:
 jobs:
   deploy:
     name: Deploy ${{ inputs.tag }} to ${{ inputs.environment }}
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, vm4]
     timeout-minutes: 30
     environment: ${{ inputs.environment }}
     # One deploy per environment at a time; a newer one waits rather than cancelling a rollout.
