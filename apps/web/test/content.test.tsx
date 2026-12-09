@@ -284,7 +284,7 @@ describe('the sitemap in a single-product install (editions.md §4.4)', () => {
 });
 
 describe('the sitemap (C4)', () => {
-  it('lists published pages and the composed place pages of served cities', () => {
+  it('lists the shop’s own pages and the published pages, and no place page', () => {
     const at = '2026-10-14T00:00:00.000Z';
     const later = '2026-10-15T00:00:00.000Z';
     const entries = sitemapEntries(SITE, {
@@ -305,10 +305,6 @@ describe('the sitemap (C4)', () => {
     });
     expect(entries.map((e) => e.url.replace(SITE, ''))).toEqual([
       '/',
-      // Every service and group (services-and-pages.md).
-      '/services',
-      '/estimate',
-      '/quick-jobs',
       // The city chooser (cities.md §4.4).
       '/cities',
       // The materials shop's front (storefront.md §4).
@@ -327,17 +323,10 @@ describe('the sitemap (C4)', () => {
       '/policies/ranking',
       // The dark-pattern self-audit (TC-01 CP10).
       '/dark-patterns',
-      '/quick-jobs/tap-replacement',
-      '/services/tiling',
+      // The services, quick jobs and place pages are the Projects product's (editions.md §4.4).
       '/ideas/a',
-      '/bengaluru',
-      '/bengaluru/tiling',
-      '/bengaluru/indiranagar',
-      '/bengaluru/indiranagar/tiling',
     ]);
-    const of = (path: string) => entries.find((e) => e.url === `${SITE}${path}`);
-    expect(of('/bengaluru/tiling')?.lastModified).toBe(later);
-    expect(entries.at(-1)?.lastModified).toBe(later);
+    expect(entries.at(-1)?.lastModified).toBe(at);
   });
 });
 
