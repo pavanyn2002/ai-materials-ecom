@@ -211,7 +211,7 @@ describe('the machine’s page', () => {
               ],
             },
           }
-        : { data: machine },
+        : { data: machine, response: { status: 200 } },
     );
     api.POST.mockResolvedValue({ data: quote });
     const html = renderToStaticMarkup(
@@ -235,7 +235,9 @@ describe('the machine’s page', () => {
 
   it('says core-api’s refusal of the price and offers no ask', async () => {
     api.GET.mockImplementation(async (path: string) =>
-      path.endsWith('/availability') ? { data: { segments: [] } } : { data: machine },
+      path.endsWith('/availability')
+        ? { data: { segments: [] } }
+        : { data: machine, response: { status: 200 } },
     );
     api.POST.mockResolvedValue({ error: { error: { code: 'RENTAL_NOTICE_TOO_SHORT' } } });
     const html = renderToStaticMarkup(

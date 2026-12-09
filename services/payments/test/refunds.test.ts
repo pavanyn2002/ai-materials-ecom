@@ -138,7 +138,7 @@ describe('refunds (F6, F7)', () => {
     } finally {
       calls.mockRestore();
     }
-    const again = await refundHold(h, 'svc-commerce', hold.id, 1_000n, 'second-ask');
+    const again = await refundHold(h, 'svc-commerce', hold.id, 1_000n);
     expect(again.data?.status).toBe('instructed');
   });
 

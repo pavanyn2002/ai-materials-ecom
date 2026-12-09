@@ -13,6 +13,8 @@ const fake = vi.hoisted(() => ({
   get: vi.fn(),
   sellerOrders: vi.fn(),
   hubSettings: vi.fn(),
+  projectOrders: vi.fn(),
+  edition: vi.fn(),
 }));
 
 vi.mock('server-only', () => ({}));
@@ -24,6 +26,8 @@ vi.mock('../src/lib/session', () => ({
 vi.mock('../src/lib/api', () => ({
   sellerOrders: fake.sellerOrders,
   hubSettings: fake.hubSettings,
+  projectOrders: fake.projectOrders,
+  edition: fake.edition,
 }));
 
 const { PayoutStatus } = await import('../src/components/payout-status');
@@ -38,6 +42,8 @@ beforeEach(() => {
   fake.requireSeller.mockResolvedValue(owner);
   fake.sellerOrders.mockResolvedValue([]);
   fake.hubSettings.mockResolvedValue({ releaseDays: 7 });
+  fake.projectOrders.mockResolvedValue([]);
+  fake.edition.mockResolvedValue({ parts: { 'link.projectMaterials': true } });
 });
 
 const view = (over: Partial<PayoutView> = {}) =>
