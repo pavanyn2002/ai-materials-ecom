@@ -157,7 +157,9 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: docker compose up -d --wait
+      # With OpenSearch, as scripts/gate.sh starts this product's stack: the Ops e2e publishes a smart
+      # collection and waits for the storefront to resolve its rule through Search.
+      - run: docker compose --profile search up -d --wait
       - run: pnpm db:reset
       # Workers render PDFs with Playwright's Chromium (the smoke suite waits for one), and the Ops
       # e2e drives the same build, so it is installed before the platform starts.
