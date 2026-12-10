@@ -24,7 +24,7 @@ env:
 jobs:
   checks:
     name: Lint, types, contracts, build
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, vm4]
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
@@ -69,7 +69,7 @@ jobs:
   # timed out at random, ten suites and their Postgres containers at a time.
   tests:
     name: Tests (${{ matrix.group }})
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, vm4]
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -120,7 +120,7 @@ jobs:
 
   security:
     name: Secrets and dependencies
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, vm4]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
@@ -144,7 +144,7 @@ jobs:
 
   e2e:
     name: Local stack, smoke suite, Ops e2e
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, vm4]
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
@@ -158,7 +158,7 @@ jobs:
       - run: pnpm db:reset
       # Workers render PDFs with Playwright's Chromium (the smoke suite waits for one), and the Ops
       # e2e drives the same build, so it is installed before the platform starts.
-      - run: pnpm --filter @app/ops exec playwright install --with-deps chromium
+      - run: pnpm --filter @app/ops exec playwright install ${{ runner.environment == 'github-hosted' && '--with-deps' || '' }} chromium
       # The suites drive production builds of the apps they use (the dev server compiles each route
       # on its first visit, slow on a runner and reloading pages mid-test), built with the local
       # stack's settings, and the services without file watching.
