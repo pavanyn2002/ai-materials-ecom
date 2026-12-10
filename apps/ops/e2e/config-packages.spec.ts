@@ -5,16 +5,26 @@
 // to accept one first), then discards it. Two-person activation is proven by core-api's
 // config-packages test and Ops' config-packages app test; here the page's words for it are read.
 // Needs the local stack (see playwright.config.ts) with the seed: the admin holds customise:read,
-// customise:manage and config:read. Each run's export carries its own time, so its file is new to
-// the stack. Axe finds no serious violations on the pages.
+// customise:manage and config:read. The seed stores no setting a package carries (code defaults do
+// not travel), so the spec first stores the shipped product name: one setting in force, whatever ran
+// before it. Each run's export carries its own time, so its file is new to the stack. Axe finds no
+// serious violations on the pages.
 import { readFile } from 'node:fs/promises';
+import { brand } from '@brand/config';
 import { expect, test } from '@playwright/test';
-import { noSeriousViolations, signIn } from './support';
+import { coreApi, noSeriousViolations, signIn, staffSession } from './support';
 
 test('a package is exported, compared, imported and discarded from the console', async ({
   page,
 }) => {
   await signIn(page);
+  // A carried setting in force, so the package has an item: the shipped value, stored as a new value
+  // (values are never edited in place), changes nothing the apps show.
+  const stored = await coreApi(await staffSession(page)).POST('/admin/settings/{key}/values', {
+    params: { path: { key: 'brand.names.product' } },
+    body: { value: brand.names.product, note: 'E2E: a setting in force for the package' },
+  });
+  expect(stored.data?.status, JSON.stringify(stored.error)).toBe('active');
   await page.goto('/settings/packages');
   await expect(
     page.getByRole('heading', { name: 'Configuration packages', level: 1 }),
