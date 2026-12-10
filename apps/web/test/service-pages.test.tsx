@@ -2,6 +2,7 @@
 // core-api's reads, cached five minutes; the merge with R1's CMS pages by slug (Ops win); what
 // `/services/<slug>` is; plain-text paragraphs; the CMS fallback; and the parts as they render.
 import { renderToStaticMarkup } from 'react-dom/server';
+import { partsOf } from '@platform/kernel';
 import { describe, expect, it, vi } from 'vitest';
 import {
   Faqs,
@@ -321,14 +322,19 @@ describe('what `/services/<slug>` is (§7)', () => {
 });
 
 describe('the sitemap', () => {
-  it('lists the services index and Ops’ groups', () => {
-    const urls = sitemapEntries('https://brand.example', {
-      pages: { 'service-pages': mergeServices(index, []) },
-      cities: [{ id: 1, slug: 'bengaluru', updatedAt: EPOCH, served: true }],
-      localities: [],
-      services: mergeServices(index, []),
-      serviceGroups: index.groups,
-    }).map((e) => e.url.replace('https://brand.example', ''));
+  // Services are in the sitemap only where the install has them (editions.md §4.4).
+  it('lists the services index and Ops’ groups where the install has services', () => {
+    const urls = sitemapEntries(
+      'https://brand.example',
+      {
+        pages: { 'service-pages': mergeServices(index, []) },
+        cities: [{ id: 1, slug: 'bengaluru', updatedAt: EPOCH, served: true }],
+        localities: [],
+        services: mergeServices(index, []),
+        serviceGroups: index.groups,
+      },
+      { edition: 'combined', parts: partsOf('combined') },
+    ).map((e) => e.url.replace('https://brand.example', ''));
     expect(urls).toEqual(
       expect.arrayContaining([
         '/services',

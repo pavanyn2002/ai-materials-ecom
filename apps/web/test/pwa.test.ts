@@ -11,18 +11,21 @@ describe('the installable site', () => {
     const manifest = webManifest('en');
     expect(manifest).toMatchObject({
       display: 'standalone',
-      start_url: '/account/projects',
+      start_url: '/account/orders',
       scope: '/',
     });
     expect(manifest.theme_color).toBe(PAPER);
     const sizes = manifest.icons?.map((icon) => icon.sizes);
     expect(sizes).toEqual(expect.arrayContaining(['192x192', '512x512']));
     expect(manifest.icons?.some((icon) => icon.purpose === 'maskable')).toBe(true);
-    expect(manifest.shortcuts?.map((s) => s.url)).toContain('/quick-jobs');
+    expect(manifest.shortcuts?.map((s) => s.url)).toContain('/account/orders');
   });
 
   it('opens and offers only what the edition has (editions.md §4.4)', () => {
-    const view = (edition: 'materials' | 'projects') => ({ edition, parts: partsOf(edition) });
+    const view = (edition: 'combined' | 'materials' | 'projects') => ({
+      edition,
+      parts: partsOf(edition),
+    });
     const materials = webManifest('en', undefined, view('materials'));
     expect(materials.start_url).toBe('/account/orders');
     expect(materials.shortcuts?.map((s) => s.url)).toEqual(['/account/orders']);
@@ -33,8 +36,9 @@ describe('the installable site', () => {
       '/account/jobs',
       '/hi/quick-jobs',
     ]);
-    // Combined, as before editions.
-    expect(webManifest('en').shortcuts).toHaveLength(3);
+    // Combined, as before editions; and this product where no edition is read.
+    expect(webManifest('en', undefined, view('combined')).shortcuts).toHaveLength(3);
+    expect(webManifest('en').shortcuts).toHaveLength(1);
   });
 
   it('lets the service worker and the manifest load under the CSP', () => {

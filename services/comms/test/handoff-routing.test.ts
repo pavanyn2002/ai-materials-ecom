@@ -67,7 +67,7 @@ describe('rentals (H1)', () => {
       DOMAINS,
     );
     const PRO_LINK = 'https://pro.brand.example/machines/rqb_1';
-    expect(variablesFor(due!, ['vendor'])['link']).toBe(PRO_LINK);
+    expect(variablesFor(due!, ['vendor'], 'combined')['link']).toBe(PRO_LINK);
     expect(variablesFor(due!, ['household', 'vendor'], 'combined')['link']).toBe(PRO_LINK);
     // Anyone else, and everyone where Pro has no hiring, opens the customer site.
     expect(variablesFor(due!, [])['link']).toBe(RENTER_LINK);
@@ -93,7 +93,7 @@ describe('rentals (H1)', () => {
       DOMAINS,
     );
     expect(lapsed).toBeDefined();
-    expect(variablesFor(lapsed!, ['vendor'])['link']).toBe(
+    expect(variablesFor(lapsed!, ['vendor'], 'combined')['link']).toBe(
       'https://pro.brand.example/purchases/chk_1',
     );
     expect(variablesFor(lapsed!, [])['link']).toBe('https://brand.example/account/orders/chk_1');

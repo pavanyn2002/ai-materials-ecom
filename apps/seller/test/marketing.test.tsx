@@ -470,10 +470,13 @@ describe('the offer file', () => {
   });
 });
 
+/** A record's read as its page gets it: the page tells a missing record from a failed read. */
+const found = (data: unknown) => ({ data, response: { status: 200 } });
+
 describe('a promotion’s page and its edit', () => {
   const answer = (p: SellerPromotionView) =>
     fake.get.mockImplementation(async (path: string) => {
-      if (path === '/v1/orgs/{orgId}/promotions/{id}') return { data: p };
+      if (path === '/v1/orgs/{orgId}/promotions/{id}') return found(p);
       if (path === '/v1/orgs/{orgId}/promotions')
         return { data: { codePrefix: '7K3Q', promotions: [p] } };
       return { data: { offers: [offer()] } };
@@ -512,7 +515,7 @@ describe('a promotion’s page and its edit', () => {
     answer(promotion());
     fake.get.mockImplementation(async (path: string) =>
       path === '/v1/orgs/{orgId}/promotions/{id}'
-        ? { error: { error: { code: 'NOT_FOUND' } } }
+        ? { error: { error: { code: 'NOT_FOUND' } }, response: { status: 404 } }
         : path === '/v1/orgs/{orgId}/promotions'
           ? { data: { codePrefix: '7K3Q', promotions: [] } }
           : { data: { offers: [] } },
@@ -598,7 +601,7 @@ describe('a promotion’s page and its edit', () => {
 describe('a campaign’s page and its edit', () => {
   const answer = (c: AdCampaignView) =>
     fake.get.mockImplementation(async (path: string) => {
-      if (path === '/v1/orgs/{orgId}/ads/campaigns/{id}') return { data: c };
+      if (path === '/v1/orgs/{orgId}/ads/campaigns/{id}') return found(c);
       if (path === '/v1/orgs/{orgId}/network/categories') {
         return {
           data: { categories: [{ categoryId: CATEGORY, name: 'Plywood', status: 'approved' }] },
