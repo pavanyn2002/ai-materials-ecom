@@ -3,25 +3,11 @@
 // in the dead-letter queue; it starts again once OpenSearch answers and the index exists.
 import type { SQSClient } from '@aws-sdk/client-sqs';
 import type { Logger } from '@platform/kernel/logger';
-import { pollSqsOnce, runUntilAborted, type Stoppable } from '@platform/outbox';
+import { pause, pollSqsOnce, runUntilAborted, type Stoppable } from '@platform/outbox';
 import type { ProductIndex } from './product-index';
 
 /** How long to wait before asking OpenSearch again. */
 export const RETRY_MS = 5_000;
-
-const pause = (ms: number, signal: AbortSignal) =>
-  new Promise<void>((resolve) => {
-    if (signal.aborted) return resolve();
-    const timer = setTimeout(resolve, ms);
-    signal.addEventListener(
-      'abort',
-      () => {
-        clearTimeout(timer);
-        resolve();
-      },
-      { once: true },
-    );
-  });
 
 /**
  * True once OpenSearch answers and the index exists (it is created on first contact); logs each

@@ -28,6 +28,7 @@ export {
   EventRoutes,
   fanoutTransport,
   OutboxDeadEvents,
+  pause,
   runUntilAborted,
   sqsRoutes,
   startEventRelay,

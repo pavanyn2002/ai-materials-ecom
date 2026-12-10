@@ -27,7 +27,7 @@ export function fanoutTransport(routes: readonly Route[]): EventTransport {
  * service runs, so the listeners piled up (one a second for an idle relay) and adding each new one
  * walked all of them.
  */
-const pause = (ms: number, signal: AbortSignal) =>
+export const pause = (ms: number, signal: AbortSignal) =>
   new Promise<void>((resolve) => {
     if (signal.aborted) return resolve();
     const onAbort = () => {

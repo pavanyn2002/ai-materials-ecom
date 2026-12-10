@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   fanoutTransport,
   memoryTransport,
+  pause,
   runUntilAborted,
   sqsRoutes,
   startEventRelay,
@@ -39,6 +40,17 @@ describe('fanoutTransport', () => {
       { prefix: '', transport: memoryTransport({ failTimes: 1 }) },
     ]);
     await expect(transport.send(envelope('x.y.z.v1'))).rejects.toThrow('transport down');
+  });
+});
+
+describe('pause', () => {
+  it('ends at once on an abort, and at once when the signal has already aborted', async () => {
+    const controller = new AbortController();
+    const waiting = pause(60_000, controller.signal);
+    controller.abort();
+    await expect(waiting).resolves.toBeUndefined();
+    await expect(pause(60_000, controller.signal)).resolves.toBeUndefined();
+    expect(getEventListeners(controller.signal, 'abort')).toHaveLength(0);
   });
 });
 
