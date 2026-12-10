@@ -1,3 +1,4 @@
+import { getEventListeners } from 'node:events';
 import { describe, expect, it } from 'vitest';
 import {
   fanoutTransport,
@@ -42,6 +43,30 @@ describe('fanoutTransport', () => {
 });
 
 describe('runUntilAborted', () => {
+  it('leaves no abort listener on the signal after a pause that ran its time', async () => {
+    // The loops run for as long as the service does: a listener left by each idle pause piled up on
+    // the one signal, and adding the next one walks all of them, until a service that had been up
+    // for days spent a whole core doing so.
+    const controller = new AbortController();
+    let calls = 0;
+    let left = -1;
+    await runUntilAborted({
+      signal: controller.signal,
+      idleMs: 0,
+      onError: () => {},
+      work: async () => {
+        calls += 1;
+        if (calls === 50) {
+          left = getEventListeners(controller.signal, 'abort').length;
+          controller.abort();
+        }
+        return 0;
+      },
+    });
+    expect(calls).toBe(50);
+    expect(left).toBe(0);
+  });
+
   it('runs work until aborted, pausing when there is nothing to do and reporting errors', async () => {
     const controller = new AbortController();
     const results = [3, 0, new Error('boom'), 1];

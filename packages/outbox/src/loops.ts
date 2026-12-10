@@ -21,18 +21,24 @@ export function fanoutTransport(routes: readonly Route[]): EventTransport {
   };
 }
 
+/**
+ * Waits `ms`, or until the signal aborts. The abort listener is taken off again when the time runs
+ * out: `once` removes it only on an abort, and a loop pauses on one signal for as long as its
+ * service runs, so the listeners piled up (one a second for an idle relay) and adding each new one
+ * walked all of them.
+ */
 const pause = (ms: number, signal: AbortSignal) =>
   new Promise<void>((resolve) => {
     if (signal.aborted) return resolve();
-    const timer = setTimeout(resolve, ms);
-    signal.addEventListener(
-      'abort',
-      () => {
-        clearTimeout(timer);
-        resolve();
-      },
-      { once: true },
-    );
+    const onAbort = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    signal.addEventListener('abort', onAbort, { once: true });
   });
 
 export interface LoopOptions {
