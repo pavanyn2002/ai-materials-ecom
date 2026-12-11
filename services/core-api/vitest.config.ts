@@ -35,8 +35,7 @@ export default defineConfig({
       // The rest are the modules where a mistake costs money or breaks a statutory duty: 80, or,
       // where the tests are not there yet, what CI measured on 2026-12-11 (in the comment, in the
       // order lines, branches, functions, statements), so that nothing falls while they are written.
-      // payments-client has no tests of its own yet and no line here. Raise a number when its tests
-      // land; never lower one.
+      // Raise a number when its tests land; never lower one.
       thresholds: {
         // All of core-api (measured 83.13 / 71.25 / 77.34 / 80.85).
         lines: 82,
@@ -48,6 +47,12 @@ export default defineConfig({
         'src/modules/pricing/**': { lines: 80, branches: 77, functions: 78, statements: 80 }, // 78.2, 79.3
         'src/modules/financing/**': { lines: 75, branches: 57, functions: 68, statements: 71 }, // 75.6 58.1 69.1 72.4
         'src/modules/statement/**': { lines: 80, branches: 78, functions: 71, statements: 80 }, // 78.7, 72.4
+        'src/modules/payments-client/**': {
+          lines: 80,
+          branches: 80,
+          functions: 80,
+          statements: 80,
+        },
         'src/modules/pos/**': { lines: 80, branches: 80, functions: 80, statements: 80 },
         'src/modules/rentals/**': { lines: 80, branches: 79, functions: 80, statements: 80 }, // branches 80.5
         'src/modules/sellerapi/**': { lines: 80, branches: 80, functions: 80, statements: 80 },
