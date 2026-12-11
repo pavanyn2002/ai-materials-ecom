@@ -73,17 +73,23 @@ jobs:
   tests:
     name: Tests (${{ matrix.group }})
     runs-on: [self-hosted, vm4]
-    timeout-minutes: 30
+    # The core-api suite takes well over an hour on four cores (the gate runs it in two halves), so
+    # its group has a longer limit: at 30 minutes every run that tested core-api was cut off before
+    # the suite ended.
+    timeout-minutes: ${{ matrix.minutes }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - group: core-api
             filter: --filter=@svc/core-api
+            minutes: 180
           - group: services
             filter: --filter=./services/* --filter=!@svc/core-api
+            minutes: 30
           - group: apps and packages
             filter: --filter=./apps/* --filter=./packages/*
+            minutes: 30
     steps:
       - uses: actions/checkout@v5
         with:
@@ -157,7 +163,9 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: docker compose up -d --wait
+      # With OpenSearch, as scripts/gate.sh starts this product's stack: the Ops e2e publishes a smart
+      # collection and waits for the storefront to resolve its rule through Search.
+      - run: docker compose --profile search up -d --wait
       - run: pnpm db:reset
       # Workers render PDFs with Playwright's Chromium (the smoke suite waits for one), and the Ops
       # e2e drives the same build, so it is installed before the platform starts.
