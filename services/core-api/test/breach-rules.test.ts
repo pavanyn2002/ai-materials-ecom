@@ -173,6 +173,54 @@ describe('the register', () => {
     expect(rows.map((r) => r.id)).toEqual(['a', 'b', 'c', 'd', 'e']);
   });
 
+  it('orders rows of one rank by their deadline, else by when the breach was known, then by id', () => {
+    const open = (id: string, awareHours: number): Row => ({
+      id,
+      status: 'open',
+      awareAt: at(awareHours),
+      closedAt: null,
+    });
+    const closed = (id: string, closedAt: Date | null): Row => ({
+      id,
+      status: 'closed',
+      awareAt: at(0),
+      closedAt,
+    });
+    const due: Record<string, number> = { late2: 9, late1: 4, soon2: 60, soon1: 40, soonTie: 40 };
+    const mixed: Row[] = [
+      closed('z-never-stamped', null),
+      closed('y', at(30)),
+      closed('x', at(30)),
+      open('idle2', 7),
+      open('idle1', 3),
+      open('idle0', 3),
+      open('soon2', 0),
+      open('soonTie', 0),
+      open('soon1', 0),
+      open('late2', 0),
+      open('late1', 0),
+    ];
+    const state = (row: Row) =>
+      row.id in due
+        ? { overdue: row.id.startsWith('late'), nextDue: at(due[row.id]!) }
+        : { overdue: false, nextDue: null };
+
+    expect(registerOrder(mixed, state).map((r) => r.id)).toEqual([
+      'late1',
+      'late2',
+      'soon1',
+      'soonTie',
+      'soon2',
+      'idle0',
+      'idle1',
+      'idle2',
+      'x',
+      'y',
+      'z-never-stamped',
+    ]);
+    expect(registerOrder([mixed[0]!, mixed[0]!], state)).toHaveLength(2);
+  });
+
   it('is a permutation whatever the input order (property)', () => {
     fc.assert(
       fc.property(fc.shuffledSubarray(rows, { minLength: 0 }), (shuffled) => {
