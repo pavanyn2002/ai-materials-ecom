@@ -106,14 +106,18 @@ async function call(
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   const text = await res.text();
-  let data: unknown = null;
-  try {
-    data = text ? JSON.parse(text) : null;
-  } catch {
-    data = { raw: text.slice(0, 200) };
-  }
+  const data = parsed(text);
   const code = (data as { error?: { code?: string } } | null)?.error?.code;
   return { status: res.status, ok: res.ok, data, code };
+}
+/** A response body as JSON, or its first characters when it is not JSON. */
+function parsed(text: string): unknown {
+  if (!text) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return { raw: text.slice(0, 200) };
+  }
 }
 const core = (token: string) => (method: Method, path: string, body?: unknown, key?: string) =>
   call(CORE_API, token, method, path, body, key);
@@ -144,8 +148,6 @@ interface MadeOrder {
   done: boolean;
   /** Its rows were moved back in time. */
   shifted: boolean;
-  /** The supplier's invoice is in; the match is checked once the order is moved. */
-  checkMatch?: boolean;
 }
 interface SeedState {
   orders: Record<string, MadeOrder>;
@@ -555,6 +557,8 @@ async function buyer(seed: SeedBuyer, staff: Api): Promise<Buyer> {
 interface World {
   staff: Api;
   payments: Payments;
+  /** Payments as staff: the refunds list is theirs. */
+  staffPayments: Payments;
   made: Catalogue;
   suppliers: Map<string, Supplier>;
   buyers: Map<string, Buyer>;
@@ -713,6 +717,49 @@ async function overbill(order: PlannedOrder, from: Supplier, orderId: string, li
   must(confirmed, 'invoice confirmed');
 }
 
+/** The site counts what arrived: when `short`, a tenth of the first line is missing. */
+async function receipt(
+  b: Buyer,
+  order: PlannedOrder,
+  orderId: string,
+  lines: Line[],
+  short: boolean,
+) {
+  const body = {
+    receivedAt: new Date().toISOString(),
+    lines: lines.map((line, i) => {
+      const missing = short && i === 0 ? Math.max(1, Math.floor(line.quantity / 10)) : 0;
+      const counted = line.quantity - missing;
+      return { lineNo: line.lineNo, counted, accepted: counted, damaged: 0, rejected: 0, held: 0 };
+    }),
+    photoIds: [],
+  };
+  const receipts = `/v1/orgs/${b.orgId}/receiving/${orderId}/receipts`;
+  must(
+    await b.receiver('POST', receipts, body, keyOf('seed-receipt', order.label)),
+    'goods receipt',
+  );
+}
+
+/** The aggregator's word that a cancelled order's refund reached the buyer, now rather than in days. */
+async function refund(w: World, orderId: string) {
+  if ((await reaches(w, orderId, 'refunding', 'refunded')) === 'refunded') return;
+  const hold = await kit.holdOf(w.payments, orderId);
+  const due = await eventually(`refund of ${orderId}`, async () => {
+    const { data } = await w.staffPayments.GET('/v1/refunds', {
+      params: { query: { status: 'instructed' } },
+    });
+    return data?.refunds.find((r) => r.holdId === hold.id);
+  });
+  await kit.aggregator({
+    type: 'refund.processed',
+    refundId: due.id,
+    // Payments finds the refund by its id; the aggregator's own reference is not in its API.
+    providerRefundRef: `seed:${due.id}`,
+  });
+  await reaches(w, orderId, 'refunded');
+}
+
 /** Payments' auto-release, now rather than in a week: the breakdown core-api scheduled. */
 async function release(w: World, orderId: string) {
   if ((await statusOf(w, orderId)) === 'released') return;
@@ -764,30 +811,7 @@ async function playOrder(w: World, order: PlannedOrder): Promise<void> {
     if ((await statusOf(w, orderId)) !== 'dispatched') return;
     must(await seller('deliver', await handover()), 'delivery');
   };
-  /** The site counts what arrived: when `short`, a tenth of the first line is missing. */
-  const receive = async (short: boolean) => {
-    const body = {
-      receivedAt: new Date().toISOString(),
-      lines: lines.map((line, i) => {
-        const missing = short && i === 0 ? Math.max(1, Math.floor(line.quantity / 10)) : 0;
-        const counted = line.quantity - missing;
-        return {
-          lineNo: line.lineNo,
-          counted,
-          accepted: counted,
-          damaged: 0,
-          rejected: 0,
-          held: 0,
-        };
-      }),
-      photoIds: [],
-    };
-    const receipts = `/v1/orgs/${b.orgId}/receiving/${orderId}/receipts`;
-    must(
-      await b.receiver('POST', receipts, body, keyOf('seed-receipt', order.label)),
-      'goods receipt',
-    );
-  };
+  const receive = (short: boolean) => receipt(b, order, orderId, lines, short);
   const finish = (extra: Partial<MadeOrder> = {}) =>
     rememberOrder(order.label, { ...made, done: true, ...extra });
 
@@ -801,10 +825,12 @@ async function playOrder(w: World, order: PlannedOrder): Promise<void> {
       break;
     case 'declined':
       must(await seller('decline', { reason: 'Test data: out of stock this week.' }), 'declining');
+      if (order.n % 2 === 0) await refund(w, orderId);
       break;
     case 'buyer_cancelled':
       await accept();
       must(await buyerOrder('cancel', { reason: 'Test data: site work put off.' }), 'cancelling');
+      if (order.n % 2 === 0) await refund(w, orderId);
       break;
     case 'confirmed':
       await accept();
@@ -861,11 +887,15 @@ async function playOrder(w: World, order: PlannedOrder): Promise<void> {
       break;
     }
     case 'invoice_hold':
+      // The over-billing must hold the payout before the site's receipt, which otherwise lets
+      // the money go; it holds once the supplier's half hour to correct the invoice has passed.
       await deliver();
-      await receive(false);
+      if ((await statusOf(w, orderId)) !== 'delivered') break;
       await overbill(order, from, orderId, lines);
-      finish({ checkMatch: true });
-      return;
+      await ageFindings(orderId);
+      must(await w.staff('POST', `/admin/seller-orders/${orderId}/matching/check`), 'match check');
+      await receive(false);
+      break;
     case 'released':
       await deliver();
       await receive(false);
@@ -920,6 +950,24 @@ async function moves(client: pg.Client): Promise<{ sql: string; by: 'order' | 'c
   });
 }
 
+/** An invoice match's findings carry their first sight inside the JSON: it moves with the order. */
+const FIRST_SEEN = `update core_api.commerce_invoice_matches set findings = coalesce((
+  select jsonb_agg(case when f ? 'firstSeen' then jsonb_set(f, '{firstSeen}', to_jsonb(to_char(
+    ((f->>'firstSeen')::timestamptz - make_interval(days => $2::int)) at time zone 'UTC',
+    'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'))) else f end)
+  from jsonb_array_elements(findings) f), '[]'::jsonb) where order_id = $1`;
+
+/** The findings of one order's invoice match, first seen a day ago: past the grace. */
+async function ageFindings(orderId: string) {
+  const client = new pg.Client({ connectionString: localAdminUrl(NAME) });
+  await client.connect();
+  try {
+    await client.query(FIRST_SEEN, [orderId, 1]);
+  } finally {
+    await client.end();
+  }
+}
+
 // 8. Back in time: every `core_api` row of the order and its checkout, by whole days. Payments'
 // rows keep today's dates, so the move pays nothing out early.
 async function moveBack(orders: { label: string; made: MadeOrder; days: number }[]) {
@@ -927,7 +975,7 @@ async function moveBack(orders: { label: string; made: MadeOrder; days: number }
   const client = new pg.Client({ connectionString: localAdminUrl(NAME) });
   await client.connect();
   try {
-    const updates = await moves(client);
+    const updates = [...(await moves(client)), { by: 'order', sql: FIRST_SEEN }];
     for (const { label, made, days } of orders) {
       try {
         await client.query('begin');
@@ -941,7 +989,7 @@ async function moveBack(orders: { label: string; made: MadeOrder; days: number }
       } catch (error) {
         await client.query('rollback');
         rememberOrder(label, made);
-        throw new Error(`moving ${label} back ${days} days: ${String(error)}`);
+        throw new Error(`moving ${label} back ${days} days: ${String(error)}`, { cause: error });
       }
     }
   } finally {
@@ -1120,7 +1168,8 @@ for (const seed of SUPPLIERS) {
 }
 const buyers = new Map<string, Buyer>();
 for (const seed of BUYERS) buyers.set(seed.key, await buyer(seed, staff));
-const world: World = { staff, payments, made, suppliers, buyers };
+const staffPayments = kit.paymentsApi(staffToken);
+const world: World = { staff, payments, staffPayments, made, suppliers, buyers };
 const approving = buyers.get(APPROVAL_BUYER)!;
 
 // The owners place the orders themselves, so approvals stay off until the orders are in.
@@ -1151,16 +1200,6 @@ try {
   );
 } catch (error) {
   failed('moving orders back in time', error);
-}
-
-// The invoice match holds a payout once the supplier's half hour to correct the invoice has
-// passed: it has, now that the order is weeks old. Ops' check is the sweep's.
-for (const order of plan) {
-  const done = state.orders[order.label];
-  if (!done?.checkMatch || !done.shifted) continue;
-  const checked = await staff('POST', `/admin/seller-orders/${done.orderId}/matching/check`);
-  if (checked.ok) rememberOrder(order.label, { ...done, checkMatch: false });
-  else failed(`${order.label} (invoice match check)`, `HTTP ${checked.status}`);
 }
 
 for (const rfq of RFQS.filter((r) => r.end !== 'approval')) {
