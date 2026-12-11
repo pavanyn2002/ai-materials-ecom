@@ -31,6 +31,7 @@
     "load:setup": "tsx scripts/load-setup.ts",
     "rehearse:wave2": "tsx scripts/rehearsal-wave2.ts",
     "seed:demo": "pnpm --filter @svc/core-api seed:demo:local",
+    "seed:procurement": "tsx scripts/seed-procurement.ts",
     "config:diff": "tsx services/core-api/scripts/config-packages.ts diff",
     "config:promote": "tsx services/core-api/scripts/config-packages.ts promote",
     "config:refresh": "tsx services/core-api/scripts/config-packages.ts refresh",

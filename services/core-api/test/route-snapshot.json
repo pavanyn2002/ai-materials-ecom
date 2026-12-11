@@ -1499,6 +1499,7 @@
     "GET /v1/orgs/{orgId}/network/team getVendorTeam [{\"session\":[\"org:network:read\"]}]",
     "GET /v1/orgs/{orgId}/offers sellerOffers [{\"session\":[\"org:orders:read\"]}]",
     "GET /v1/orgs/{orgId}/offers/{offerId}/movements sellerOfferMovements [{\"session\":[\"org:orders:read\"]}]",
+    "GET /v1/orgs/{orgId}/orders/search searchOrders [{\"session\":[\"org:purchases:read\"]}]",
     "GET /v1/orgs/{orgId}/outside-purchase-orders outsidePurchaseOrders [{\"session\":[\"org:purchases:read\"]}]",
     "GET /v1/orgs/{orgId}/outside-purchase-orders/{poId} outsidePurchaseOrder [{\"session\":[\"org:purchases:read\"]}]",
     "GET /v1/orgs/{orgId}/outside-suppliers outsideSuppliers [{\"session\":[\"org:purchases:read\"]}]",
