@@ -593,6 +593,8 @@ import { registerSavedPurchaseRoutes } from './routes-saved-purchases';
 import { createPurchaseApprovals, type PurchaseMembers } from './purchase-approvals';
 import { registerPurchaseApprovalRoutes } from './routes-purchase-approvals';
 import { createPurchaseOrders } from './purchase-orders';
+import { createOrderSearch } from './order-search';
+import { registerOrderSearchRoutes } from './routes-order-search';
 import { createBudgetLedger, receivingBudgetReceipts, type BudgetReceipts } from './budget-ledger';
 import { createBudgetPolicies } from './budget-policies';
 import { createBudgets } from './budgets';
@@ -993,6 +995,8 @@ export function createCommerce(deps: CommerceDeps) {
   // A business's purchase orders (docs/design/purchasing.md §9): the buyer's numbered record
   // over each seller order, told of the order's placement, payment, acceptance and cancellation.
   const purchaseOrders = createPurchaseOrders({ ...deps, store: orders.store });
+  // A business's orders, searched (docs/design/purchasing.md §9.3): read only.
+  const orderSearch = createOrderSearch(deps);
   // Checkout recovery (docs/design/marketplace-orders.md §11): the cases a late payment opens.
   const recoveryCases = createRecoveryCases({ ...deps, store: orders.store });
   // TD-16 (partial-payments.md): a deposit at checkout and each order's balance later.
@@ -1462,6 +1466,7 @@ export function createCommerce(deps: CommerceDeps) {
     /** A business's budgets per site and category, and requests to overspend them (§10). */
     budgets,
     purchaseOrders,
+    orderSearch,
     /** A business's own suppliers, rate agreements and call-offs (rate-agreements.md). */
     supplierLinks,
     rateAgreements,
@@ -1761,6 +1766,8 @@ export function registerCommerceRoutes(app: ZodApp, commerce: Commerce, deps: Co
     ports: deps.ports,
     settings: deps.settings,
   });
+  // A business's order search (docs/design/purchasing.md §9.3).
+  registerOrderSearchRoutes(app, { orderSearch: commerce.orderSearch });
   // Trade buying extras (docs/design/trade-extras.md §4).
   registerTradeRoutes(app, {
     checkouts: commerce.checkouts,
