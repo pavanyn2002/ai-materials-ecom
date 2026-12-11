@@ -148,7 +148,7 @@ flowchart TB
 
 | Layer | Where | How to run |
 |---|---|---|
-| Unit | `test/` in every app, service and package; vitest with coverage thresholds of 80% for lines, branches, functions and statements in every `vitest.config.ts` | `pnpm test`, or `pnpm --filter <pkg> test` |
+| Unit | `test/` in every app, service and package; vitest with coverage thresholds of 80% for lines, branches, functions and statements in every `vitest.config.ts`. core-api is the exception while its coverage is raised to that: its `vitest.config.ts` holds a floor for the whole service and one for each money or statutory module | `pnpm test`, or `pnpm --filter <pkg> test` |
 | Integration | Service suites start a throwaway `postgres:16-alpine` (and OpenSearch where needed) with Testcontainers (`packages/testing/src/postgres.ts`). Money flows have property and reconciliation tests | Part of `pnpm test`; needs Docker. `TEST_LOGS=1` shows a service's error logs |
 | Contract | `pnpm contracts:check` holds the OpenAPI documents and clients to the code; services' tests call routes in-process through the generated client with `injectFetch` ([ADR-0002](../../adr/0002-contract-testing.md)) | `pnpm contracts:check` |
 | Smoke | `scripts/smoke.ts` against a running stack; `--env=staging` after every staging deploy | `pnpm smoke --env=local` |
