@@ -44,9 +44,9 @@ export default defineConfig({
         statements: 80,
         // Money.
         'src/modules/commerce/**': { lines: 80, branches: 76, functions: 80, statements: 80 }, // branches 77.0
-        'src/modules/pricing/**': { lines: 80, branches: 77, functions: 78, statements: 80 }, // 78.2, 79.3
+        'src/modules/pricing/**': { lines: 80, branches: 79, functions: 80, statements: 80 }, // 78.2, 79.3
         'src/modules/financing/**': { lines: 75, branches: 57, functions: 68, statements: 71 }, // 75.6 58.1 69.1 72.4
-        'src/modules/statement/**': { lines: 80, branches: 78, functions: 71, statements: 80 }, // 78.7, 72.4
+        'src/modules/statement/**': { lines: 80, branches: 80, functions: 80, statements: 80 }, // 78.7, 72.4
         'src/modules/payments-client/**': {
           lines: 80,
           branches: 80,
@@ -57,10 +57,10 @@ export default defineConfig({
         'src/modules/rentals/**': { lines: 80, branches: 79, functions: 80, statements: 80 }, // branches 80.5
         'src/modules/sellerapi/**': { lines: 80, branches: 80, functions: 80, statements: 80 },
         // Statutory duties: GST, e-way bills, personal data, breach notices, takedowns.
-        'src/modules/gst/**': { lines: 80, branches: 80, functions: 68, statements: 80 }, // functions 69.2
+        'src/modules/gst/**': { lines: 80, branches: 80, functions: 80, statements: 80 }, // functions 69.2
         'src/modules/logistics/**': { lines: 80, branches: 80, functions: 80, statements: 80 },
         'src/modules/privacy/**': { lines: 80, branches: 71, functions: 80, statements: 80 }, // branches 71.8
-        'src/modules/breaches/**': { lines: 80, branches: 78, functions: 80, statements: 80 }, // branches 79.0
+        'src/modules/breaches/**': { lines: 80, branches: 80, functions: 80, statements: 80 }, // branches 79.0
         'src/modules/takedowns/**': { lines: 45, branches: 35, functions: 29, statements: 43 }, // 45.9 36.1 29.7 43.9
       },
     },
