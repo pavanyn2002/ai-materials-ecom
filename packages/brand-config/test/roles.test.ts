@@ -108,6 +108,7 @@ describe('the contrast rule for runtime colours (ADR-0025 Q5)', () => {
     expect(problems.map((p) => p.seed)).toEqual(expect.arrayContaining(['paper', 'surface']));
   });
 
+  // 150 deterministic cases: about 5 s on a shared CI runner with coverage on, so not the default.
   it('holds for random colours: what it accepts keeps every pair at AA (property)', () => {
     // Park and Miller's generator: the same colours on every run.
     let state = 20261031;
@@ -138,5 +139,5 @@ describe('the contrast rule for runtime colours (ADR-0025 Q5)', () => {
     }
     expect(accepted).toBeGreaterThan(50);
     expect(refused).toBeGreaterThan(5);
-  });
+  }, 30_000);
 });
