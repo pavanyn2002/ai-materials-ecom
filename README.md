@@ -10,6 +10,15 @@ Hindi and Kannada.
 The product name is a placeholder ("Acme Build"). A deployment sets its own brand in
 configuration: see [docs/guide/technical/configuration.md](docs/guide/technical/configuration.md#brand-and-theme).
 
+## About this fork
+
+This repository is a public fork of the materials platform, used to build an AI procurement agent
+on top of it: a read-only assistant that answers a buying business's questions about its own
+orders, deliveries, invoice holds, approvals and budgets, through the platform's REST API. The
+starting analysis is [docs/ai-opportunities.md](docs/ai-opportunities.md). The fork runs its CI on
+GitHub-hosted runners and has no deploy workflows; the deployment guides below describe the
+upstream platform. Licensed under [Apache-2.0](LICENSE).
+
 ## The apps
 
 | App | For | Folder |

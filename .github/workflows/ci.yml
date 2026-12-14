@@ -1,8 +1,6 @@
-# CI gates (R0-12, plan §5.8). Every pull request and every push to main runs them on the
-# repository's own runner; branch protection on main requires them all. The images job needs a
-# hosted ARM machine, which uses the account's Actions minutes, so it runs only when this workflow
-# is started by hand. Started by hand on main it also pushes to ECR, and a green run triggers
-# deploy-staging.yml.
+# CI gates (R0-12, plan §5.8). Every pull request and every push to main runs them on
+# GitHub-hosted runners (this public fork has no self-hosted runner and no deploy; the image and
+# deploy workflows of the upstream platform were removed in the fork).
 name: CI
 
 on:
@@ -27,7 +25,7 @@ env:
 jobs:
   checks:
     name: Lint, types, contracts, build
-    runs-on: [self-hosted, vm4]
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
@@ -72,7 +70,7 @@ jobs:
   # timed out at random, ten suites and their Postgres containers at a time.
   tests:
     name: Tests (${{ matrix.group }})
-    runs-on: [self-hosted, vm4]
+    runs-on: ubuntu-24.04
     # The core-api suite takes well over an hour on four cores (the gate runs it in two halves), so
     # its group has a longer limit: at 30 minutes every run that tested core-api was cut off before
     # the suite ended.
@@ -129,7 +127,7 @@ jobs:
 
   security:
     name: Secrets and dependencies
-    runs-on: [self-hosted, vm4]
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
@@ -153,7 +151,7 @@ jobs:
 
   e2e:
     name: Local stack, smoke suite, Ops e2e
-    runs-on: [self-hosted, vm4]
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
@@ -191,61 +189,3 @@ jobs:
             platform.log
             apps/ops/playwright-report/
           retention-days: 7
-
-  images:
-    name: Image ${{ matrix.name }}
-    # The images run on ARM64 Fargate; building on ARM avoids emulation.
-    runs-on: ubuntu-24.04-arm
-    # Only when the workflow is started by hand (Actions tab, "Run workflow"): every other job
-    # runs on the repository's own runner, and this one would use Actions minutes on each push.
-    if: github.event_name == 'workflow_dispatch'
-    timeout-minutes: 30
-    # Runs alongside the other gates: staging deploys only after the whole run is green, so an
-    # image pushed for a failing commit is never deployed (ECR's lifecycle policy expires it).
-    permissions:
-      contents: read
-      id-token: write
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { name: identity, target: service }
-          - { name: payments, target: service }
-          - { name: comms, target: service }
-          - { name: core-api, target: service }
-          - { name: workers, target: service }
-          - { name: tools, target: tools }
-          - { name: ops, target: ops }
-    env:
-      IMAGE: local/${{ matrix.name }}:${{ github.sha }}
-    steps:
-      - uses: actions/checkout@v5
-      - uses: docker/setup-buildx-action@v3
-      - name: Build
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          target: ${{ matrix.target }}
-          build-args: SERVICE=${{ matrix.name }}
-          tags: ${{ env.IMAGE }}
-          load: true
-          cache-from: type=gha,scope=${{ matrix.name }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
-      - name: Trivy (image)
-        run: >-
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.67.2
-          image --severity HIGH,CRITICAL --ignore-unfixed --scanners vuln --exit-code 1 --quiet "$IMAGE"
-      - name: AWS credentials (push role, shared account)
-        if: github.ref == 'refs/heads/main'
-        uses: aws-actions/configure-aws-credentials@v5
-        with:
-          role-to-assume: ${{ vars.AWS_PUSH_ROLE_ARN }}
-          aws-region: ap-south-1
-      - name: Push to ECR
-        if: github.ref == 'refs/heads/main'
-        env:
-          REGISTRY: ${{ vars.ECR_REGISTRY }}
-        run: |
-          aws ecr get-login-password | docker login --username AWS --password-stdin "${REGISTRY%%/*}"
-          docker tag "$IMAGE" "$REGISTRY/${{ matrix.name }}:${{ github.sha }}"
-          docker push "$REGISTRY/${{ matrix.name }}:${{ github.sha }}"
