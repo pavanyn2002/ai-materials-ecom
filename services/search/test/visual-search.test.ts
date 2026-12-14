@@ -455,6 +455,23 @@ function recording(inner: OpenSearch) {
 /** The temporary directory's entries now. */
 const tmpEntries = () => new Set(readdirSync(tmpdir()));
 
+/** Errors that mean another process's file: one this process cannot open, or one already gone. */
+const OTHER_PROCESS_FILE = new Set(['EACCES', 'EPERM', 'ENOENT']);
+
+/**
+ * A new temporary file's bytes, or undefined when it is not a file or belongs to another process
+ * (a container runtime on a shared CI runner writes root-owned files there). A file this process
+ * wrote is always readable by it, so skipping the others cannot hide the photo.
+ */
+function readNewTmpFile(path: string): Buffer | undefined {
+  try {
+    return statSync(path).isFile() ? readFileSync(path) : undefined;
+  } catch (error) {
+    if (OTHER_PROCESS_FILE.has((error as NodeJS.ErrnoException).code ?? '')) return undefined;
+    throw error;
+  }
+}
+
 describe('the query photo is gone after the request (V1)', () => {
   it('is zeroed, sent nowhere but the provider, never written to a file or the index', async () => {
     const { c, ids: p } = shop();
@@ -491,8 +508,8 @@ describe('the query photo is gone after the request (V1)', () => {
     // No file in the temporary directory holds it.
     const head = photo.subarray(0, 64);
     for (const name of [...tmpEntries()].filter((entry) => !before.has(entry))) {
-      const path = join(tmpdir(), name);
-      if (statSync(path).isFile()) expect(readFileSync(path).includes(head)).toBe(false);
+      const contents = readNewTmpFile(join(tmpdir(), name));
+      if (contents) expect(contents.includes(head)).toBe(false);
     }
     expect(res.body).not.toContain(photo.subarray(0, 16).toString('base64'));
   });
