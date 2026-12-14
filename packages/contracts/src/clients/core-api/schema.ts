@@ -12289,6 +12289,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/orgs/{orgId}/orders/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["searchOrders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/checkouts/{id}/labels": {
         parameters: {
             query?: never;
@@ -123182,6 +123198,109 @@ export interface operations {
                             };
                             outstanding: boolean;
                         };
+                    };
+                };
+            };
+            /** @description Default Response */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                            requestId: string;
+                        };
+                    };
+                };
+            };
+            /** @description Default Response */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                            requestId: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    searchOrders: {
+        parameters: {
+            query?: {
+                siteId?: string;
+                status?: string;
+                createdFrom?: string;
+                createdTo?: string;
+                expectedFrom?: string;
+                expectedTo?: string;
+                supplierOrgId?: string;
+                categoryId?: string;
+                variantId?: string;
+                material?: string;
+                q?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        orders: {
+                            orderId: string;
+                            checkoutId: string;
+                            purchaseOrderId: string | null;
+                            purchaseOrderNumber: string | null;
+                            site: {
+                                id: string;
+                                name: string;
+                            } | null;
+                            supplier: {
+                                orgId: string;
+                                legalName: string | null;
+                            };
+                            /** @enum {string} */
+                            status: "pending_payment" | "paid" | "confirmed" | "dispatched" | "delivered" | "claimed" | "released" | "refunding" | "refunded" | "cancelled" | "returning";
+                            lineCount: number;
+                            totalPaise: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            wantedBy: string | null;
+                            promisedDate: string | null;
+                            dispatchedAt: string | null;
+                            deliveredAt: string | null;
+                            hold: {
+                                /** @enum {string} */
+                                reason: "invoice_mismatch" | "receiving_dispute";
+                                findings: string[];
+                            } | null;
+                        }[];
+                        next: string | null;
                     };
                 };
             };

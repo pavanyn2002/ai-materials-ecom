@@ -1,6 +1,5 @@
 # CI gates (R0-12, plan §5.8). Every pull request and every push to main runs them on
-# GitHub-hosted runners (this public fork has no self-hosted runner and no deploy; the image and
-# deploy workflows of the upstream platform were removed in the fork).
+# GitHub-hosted runners. This repository has no self-hosted runner and no deploy workflow.
 name: CI
 
 on:
